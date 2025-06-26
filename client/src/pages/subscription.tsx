@@ -166,6 +166,7 @@ export default function SubscriptionPage() {
       return response.json();
     },
     onSuccess: (data) => {
+      console.log("Subscription creation successful:", data);
       setClientSecret(data.clientSecret);
     },
     onError: (error: any) => {
@@ -380,6 +381,16 @@ export default function SubscriptionPage() {
             );
           })}
         </div>
+
+        {/* Debug Info */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="bg-gray-800 p-4 rounded mb-4 text-sm">
+            <p>Debug: clientSecret = {clientSecret || 'null'}</p>
+            <p>Debug: selectedTier = {selectedTier || 'null'}</p>
+            <p>Debug: playerId = {playerId || 'null'}</p>
+            <p>Debug: email = {email || 'null'}</p>
+          </div>
+        )}
 
         {/* Checkout Form */}
         {clientSecret && selectedTier && (
