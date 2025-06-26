@@ -22,9 +22,9 @@ CineRole is a revolutionary AAA-caliber cinematic narrative operating system tha
 
 ### Data Storage Solutions
 - **ORM**: Drizzle ORM with PostgreSQL dialect
-- **Database**: PostgreSQL (configured for Neon Database)
+- **Database**: PostgreSQL with persistent storage
 - **Schema**: Type-safe database schema with Zod validation
-- **Development Storage**: In-memory storage implementation for rapid prototyping
+- **Storage Implementation**: DatabaseStorage class for all data operations
 - **Migrations**: Drizzle Kit for database schema management
 
 ## Key Components
