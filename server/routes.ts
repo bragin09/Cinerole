@@ -19,6 +19,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/movies/custom", async (req, res) => {
+    try {
+      const { title } = req.body;
+      if (!title) {
+        return res.status(400).json({ error: "Movie title is required" });
+      }
+
+      // Generate custom movie based on user input
+      const customMovie = {
+        title: title.trim(),
+        genre: "Custom/Interactive",
+        description: `An immersive interactive experience based on "${title}". Navigate complex choices, emotional consequences, and forge your own legend in this AI-generated narrative adventure.`,
+        year: new Date().getFullYear(),
+        imageUrl: `https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&h=600&fit=crop&auto=format&q=80`
+      };
+
+      const movie = await storage.createMovie(customMovie);
+      
+      // Create a dynamic story for the custom movie
+      const customStory = {
+        title: `The ${title} Experience`,
+        movieId: movie.id,
+        description: `Step into the world of "${title}" and make choices that will define your legend. Every decision ripples through time, shaping not just your story but the very fabric of this cinematic universe.`,
+        currentScene: 1,
+        scenes: JSON.stringify([
+          {
+            id: 1,
+            title: "The Opening",
+            location: "Your Journey Begins",
+            narrative: `You find yourself at the heart of "${title}". The world around you pulses with possibility and danger. This is your moment to step into legend. What drives you forward?`,
+            choices: [
+              {
+                id: "seek_truth",
+                text: "Seek the ultimate truth",
+                description: "Pursue knowledge and understanding above all else",
+                riskLevel: "medium",
+                type: "analytical",
+                emotionalImpact: { determination: 15, confidence: 10, suspicion: 5 },
+                butterflyEffect: {
+                  shortTerm: "Your quest for truth opens unexpected doors",
+                  longTerm: "Your pursuit of knowledge shapes the destiny of others",
+                  generationalEcho: "Future seekers will follow the path you forge"
+                },
+                moralWeight: "heavy"
+              },
+              {
+                id: "protect_others",
+                text: "Protect those who cannot protect themselves",
+                description: "Use your power to shield the innocent from harm",
+                riskLevel: "high",
+                type: "sacrificial",
+                emotionalImpact: { honor: 20, determination: 10, fear: 5 },
+                butterflyEffect: {
+                  shortTerm: "Your protection inspires others to be brave",
+                  longTerm: "A legacy of heroism spreads through the land",
+                  generationalEcho: "Your name becomes synonymous with justice"
+                },
+                moralWeight: "legendary"
+              },
+              {
+                id: "claim_power",
+                text: "Claim the power that is rightfully yours",
+                description: "Seize control and reshape the world according to your vision",
+                riskLevel: "high",
+                type: "aggressive",
+                emotionalImpact: { confidence: 20, influence: 15, reputation: 10 },
+                butterflyEffect: {
+                  shortTerm: "Your bold move shifts the balance of power",
+                  longTerm: "The world bends to your will, for better or worse",
+                  generationalEcho: "Your empire echoes through the ages"
+                },
+                moralWeight: "heavy"
+              },
+              {
+                id: "find_balance",
+                text: "Seek harmony between opposing forces",
+                description: "Find the middle path that brings peace to all",
+                riskLevel: "medium",
+                type: "diplomatic",
+                emotionalImpact: { trust: 15, honor: 10, influence: 8 },
+                butterflyEffect: {
+                  shortTerm: "Your wisdom calms the storm around you",
+                  longTerm: "A new age of understanding begins",
+                  generationalEcho: "Peace becomes your eternal legacy"
+                },
+                moralWeight: "legendary"
+              }
+            ],
+            atmosphere: {
+              weather: "dynamic and changing",
+              sounds: ["whispers of destiny", "heartbeat of adventure"],
+              temperature: "charged with possibility",
+              lighting: "golden hour of legend",
+              mood: "electric anticipation"
+            },
+            internalMonologue: "The voice of myth whispers: 'Every legend begins with a single choice. What story will you write?'",
+            cinematicCut: "The camera pulls back as you step forward into your destiny..."
+          }
+        ])
+      };
+
+      await storage.createStory(customStory);
+      res.status(201).json(movie);
+    } catch (error) {
+      console.error("Error creating custom movie:", error);
+      res.status(500).json({ error: "Failed to create custom movie" });
+    }
+  });
+
   app.get("/api/movies/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);

@@ -9,6 +9,7 @@ import Library from "@/pages/library";
 import StoryPage from "@/pages/story";
 import ApiIntegration from "@/pages/api-integration";
 import NarrativeEngine from "@/pages/narrative-engine";
+import CustomMovie from "@/pages/custom-movie";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/library" component={Library} />
       <Route path="/story" component={StoryPage} />
       <Route path="/stories" component={StoryPage} />
+      <Route path="/custom-movie" component={CustomMovie} />
       <Route path="/api-integration" component={ApiIntegration} />
       <Route component={NotFound} />
     </Switch>

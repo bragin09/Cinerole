@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
+import { EnhancedChoiceSystem } from "@/components/enhanced-choice-system";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, PlayerArchetype } from "@shared/schema";
@@ -121,6 +122,16 @@ export default function StoryPage() {
         isLoading={makeDecisionMutation.isPending}
         directorStyle="nolan"
       />
+      
+      {/* Enhanced Choice System with Custom Input */}
+      <div className="mt-8 max-w-4xl mx-auto">
+        <EnhancedChoiceSystem
+          choices={currentScene?.choices || []}
+          onChoiceSelect={handleChoiceSelect}
+          isLoading={makeDecisionMutation.isPending}
+          allowCustomInput={true}
+        />
+      </div>
     </div>
   );
 }

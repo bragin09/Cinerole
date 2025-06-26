@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
-import { Bell } from "lucide-react";
+import { Bell, Wand2 } from "lucide-react";
 import { useGameStore } from "@/lib/store";
 
 export function Header() {
@@ -9,6 +9,7 @@ export function Header() {
 
   const navigation = [
     { name: "Library", href: "/library" },
+    { name: "Create Custom", href: "/custom-movie", icon: Wand2 },
     { name: "My Stories", href: "/stories" },
     { name: "API Integration", href: "/api-integration" }
   ];
@@ -29,10 +30,11 @@ export function Header() {
           {navigation.map((item) => (
             <Link key={item.name} href={item.href}>
               <a
-                className={`text-gray-300 hover:text-cinema-gold transition-colors ${
+                className={`text-gray-300 hover:text-cinema-gold transition-colors flex items-center ${
                   location === item.href ? "text-cinema-gold" : ""
                 }`}
               >
+                {item.icon && <item.icon className="h-4 w-4 mr-2" />}
                 {item.name}
               </a>
             </Link>

@@ -1,0 +1,257 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Pen, Sparkles, Zap, Shield, Heart, Sword } from "lucide-react";
+import type { Choice } from "@shared/schema";
+
+interface EnhancedChoiceSystemProps {
+  choices: Choice[];
+  onChoiceSelect: (choice: Choice) => void;
+  isLoading?: boolean;
+  allowCustomInput?: boolean;
+}
+
+export function EnhancedChoiceSystem({ 
+  choices, 
+  onChoiceSelect, 
+  isLoading = false,
+  allowCustomInput = true 
+}: EnhancedChoiceSystemProps) {
+  const [showCustomInput, setShowCustomInput] = useState(false);
+  const [customChoiceText, setCustomChoiceText] = useState("");
+  const [customChoiceDescription, setCustomChoiceDescription] = useState("");
+
+  const getRiskIcon = (riskLevel: string) => {
+    switch (riskLevel) {
+      case "low": return <Shield className="h-4 w-4" />;
+      case "medium": return <Zap className="h-4 w-4" />;
+      case "high": return <Sword className="h-4 w-4" />;
+      default: return <Heart className="h-4 w-4" />;
+    }
+  };
+
+  const getRiskColor = (riskLevel: string) => {
+    switch (riskLevel) {
+      case "low": return "border-green-500 text-green-400";
+      case "medium": return "border-yellow-500 text-yellow-400";
+      case "high": return "border-red-500 text-red-400";
+      default: return "border-purple-500 text-purple-400";
+    }
+  };
+
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case "analytical": return "🧠";
+      case "diplomatic": return "🤝";
+      case "aggressive": return "⚔️";
+      case "passive": return "🛡️";
+      case "mythic": return "⭐";
+      case "sacrificial": return "💝";
+      default: return "🎭";
+    }
+  };
+
+  const handleCustomChoice = () => {
+    if (!customChoiceText.trim()) return;
+
+    const customChoice: Choice = {
+      id: `custom_${Date.now()}`,
+      text: customChoiceText.trim(),
+      description: customChoiceDescription.trim() || "A custom path forged by your own will",
+      riskLevel: "medium",
+      type: "mythic",
+      emotionalImpact: {
+        determination: 15,
+        confidence: 10,
+        influence: 5
+      },
+      butterflyEffect: {
+        shortTerm: "Your unique approach creates immediate ripples",
+        longTerm: "This original choice shapes your legend in unexpected ways",
+        generationalEcho: "Future generations will remember this moment of pure creativity"
+      },
+      moralWeight: "heavy"
+    };
+
+    onChoiceSelect(customChoice);
+    setShowCustomInput(false);
+    setCustomChoiceText("");
+    setCustomChoiceDescription("");
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <h3 className="text-2xl font-bold text-cinema-gold mb-2">Choose Your Path</h3>
+        <p className="text-gray-400">Every choice shapes your legend and echoes through generations</p>
+      </div>
+
+      {/* Predefined Choices */}
+      <div className="grid gap-4">
+        {choices.map((choice, index) => (
+          <Card 
+            key={choice.id} 
+            className={`bg-gray-800/50 border-gray-600 hover:border-cinema-gold/50 transition-all duration-300 cursor-pointer transform hover:scale-105 ${
+              isLoading ? 'opacity-50 pointer-events-none' : ''
+            }`}
+            onClick={() => !isLoading && onChoiceSelect(choice)}
+          >
+            <CardHeader className="pb-3">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <CardTitle className="text-lg text-gray-100 mb-2 flex items-center">
+                    <span className="text-2xl mr-3">{getTypeIcon(choice.type)}</span>
+                    {choice.text}
+                  </CardTitle>
+                  <CardDescription className="text-gray-300">
+                    {choice.description}
+                  </CardDescription>
+                </div>
+                <div className="flex flex-col items-end space-y-2 ml-4">
+                  <Badge 
+                    variant="outline" 
+                    className={`${getRiskColor(choice.riskLevel)} border-opacity-60`}
+                  >
+                    {getRiskIcon(choice.riskLevel)}
+                    <span className="ml-1 capitalize">{choice.riskLevel} Risk</span>
+                  </Badge>
+                  <Badge variant="outline" className="border-gray-500 text-gray-400 capitalize">
+                    {choice.type}
+                  </Badge>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="space-y-3">
+                {/* Emotional Impact */}
+                {Object.keys(choice.emotionalImpact).length > 0 && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-gray-400 mb-2">Emotional Impact</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {Object.entries(choice.emotionalImpact).map(([emotion, value]) => (
+                        <Badge 
+                          key={emotion} 
+                          variant="secondary" 
+                          className={`text-xs ${
+                            value > 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'
+                          }`}
+                        >
+                          {emotion} {value > 0 ? '+' : ''}{value}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Butterfly Effect Preview */}
+                {choice.butterflyEffect && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-gray-400 mb-2">Consequences</h4>
+                    <p className="text-xs text-gray-500 italic">
+                      "{choice.butterflyEffect.shortTerm}"
+                    </p>
+                  </div>
+                )}
+
+                {/* Moral Weight */}
+                {choice.moralWeight && (
+                  <div className="flex items-center justify-end">
+                    <Badge 
+                      variant="outline" 
+                      className={`text-xs ${
+                        choice.moralWeight === 'legendary' ? 'border-purple-500 text-purple-400' :
+                        choice.moralWeight === 'heavy' ? 'border-orange-500 text-orange-400' :
+                        'border-blue-500 text-blue-400'
+                      }`}
+                    >
+                      {choice.moralWeight === 'legendary' ? '⭐' : 
+                       choice.moralWeight === 'heavy' ? '⚖️' : '🤲'} {choice.moralWeight}
+                    </Badge>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Separator className="bg-cinema-gold/20" />
+
+      {/* Custom Choice Option */}
+      {allowCustomInput && (
+        <div className="space-y-4">
+          {!showCustomInput ? (
+            <Button
+              onClick={() => setShowCustomInput(true)}
+              variant="outline"
+              className="w-full py-6 border-cinema-gold/30 hover:border-cinema-gold hover:bg-cinema-gold/10 text-cinema-gold"
+              disabled={isLoading}
+            >
+              <Pen className="h-5 w-5 mr-2" />
+              <span className="text-lg">Forge Your Own Path</span>
+              <Sparkles className="h-5 w-5 ml-2" />
+            </Button>
+          ) : (
+            <Card className="bg-gray-800/50 border-cinema-gold/30">
+              <CardHeader>
+                <CardTitle className="text-xl text-cinema-gold flex items-center">
+                  <Pen className="h-6 w-6 mr-2" />
+                  Create Your Custom Choice
+                </CardTitle>
+                <CardDescription className="text-gray-400">
+                  Write your own action and shape your legend in a completely unique way
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-sm font-semibold text-gray-300 mb-2 block">
+                    Your Action
+                  </label>
+                  <Input
+                    placeholder="e.g., Challenge the villain to single combat, Seek ancient wisdom from the oracle..."
+                    value={customChoiceText}
+                    onChange={(e) => setCustomChoiceText(e.target.value)}
+                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold"
+                  />
+                </div>
+                
+                <div>
+                  <label className="text-sm font-semibold text-gray-300 mb-2 block">
+                    Description (Optional)
+                  </label>
+                  <Textarea
+                    placeholder="Describe the motivation or details behind your choice..."
+                    value={customChoiceDescription}
+                    onChange={(e) => setCustomChoiceDescription(e.target.value)}
+                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold min-h-[80px]"
+                  />
+                </div>
+
+                <div className="flex space-x-3">
+                  <Button
+                    onClick={handleCustomChoice}
+                    disabled={!customChoiceText.trim() || isLoading}
+                    className="flex-1 bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
+                  >
+                    Make This Choice
+                  </Button>
+                  <Button
+                    onClick={() => setShowCustomInput(false)}
+                    variant="outline"
+                    className="border-gray-600 hover:border-gray-500"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -121,6 +121,8 @@ CineRole is a revolutionary AAA-caliber cinematic narrative operating system tha
 Changelog:
 - June 26, 2025. Initial setup - Basic movie roleplay system
 - June 26, 2025. Enhanced to bleeding-edge narrative engine with director styles, archetypes, butterfly effects, and advanced emotional intelligence systems
+- June 26, 2025. Added database integration with PostgreSQL for persistent data storage
+- June 26, 2025. Added custom movie creation feature with 4 rich choices plus player custom input capability
 ```
 
 ## User Preferences
