@@ -12,6 +12,8 @@ export interface StoryGenerationRequest {
   currentEmotionalState?: EmotionalState;
   playerStats?: PlayerStats;
   sceneContext?: string;
+  directorStyle?: string;
+  storyFormat?: string;
 }
 
 export interface NextSceneRequest {
@@ -23,16 +25,34 @@ export interface NextSceneRequest {
 }
 
 export class AIStoryService {
-  async generateCustomMovie(title: string) {
-    const prompt = `Create a compelling movie description for an interactive cinematic experience based on "${title}".
+  async generateCustomMovie(title: string, directorStyle: string = "nolan", storyFormat: string = "original") {
+    const directorContexts: Record<string, string> = {
+      nolan: "mind-bending narratives with non-linear storytelling and stunning cinematography",
+      tarantino: "sharp dialogue, non-linear plots, and stylized violence with pop culture references",
+      malick: "poetic, contemplative storytelling with ethereal visuals and philosophical themes",
+      kubrick: "precise, symmetrical shots with psychological depth and methodical pacing",
+      scorsese: "character-driven crime epics with dynamic camera work and intense performances",
+      wright: "fast-paced editing, visual comedy, and genre-blending with kinetic energy"
+    };
 
-Requirements:
-- Genre should reflect the movie's theme
-- Description should be immersive and cinematic (150-200 words)
-- Set the year appropriately for the movie type
-- Make it sound like a AAA interactive experience
+    const formatContexts: Record<string, string> = {
+      original: "the core narrative with enhanced interactivity",
+      sequel: "continuing the story with new adventures and consequences",
+      prequel: "exploring the backstory and origins of key characters",
+      remake: "reimagining the story with modern twists and fresh perspectives",
+      alternate: "exploring what if key events happened differently in parallel timelines",
+      spinoff: "focusing on side characters with their own compelling narratives"
+    };
 
-Return only a JSON object with: title, genre, description, year
+    const prompt = `Create a movie entry for "${title}" in the style of ${directorContexts[directorStyle] || directorContexts["nolan"]} as a ${formatContexts[storyFormat] || formatContexts["original"]}.
+
+This should be a realistic movie description with proper genre classification that reflects both the director's signature style and the story format approach.
+
+Generate a JSON object with:
+- title: The exact movie title (modified if needed for the format, e.g., "Title: Origins" for prequel)
+- genre: A specific genre that fits the director's style
+- description: A compelling 2-3 sentence description reflecting the director's approach and story format
+- year: A realistic release year
 
 Example format:
 {
@@ -61,7 +81,31 @@ Example format:
   }
 
   async generateOpeningScene(request: StoryGenerationRequest): Promise<Scene> {
+    const directorStyle = request.directorStyle || "nolan";
+    const storyFormat = request.storyFormat || "original";
+    
+    const styleNotes: Record<string, string> = {
+      nolan: "Use complex, layered storytelling with time distortions and reality-bending elements",
+      tarantino: "Include sharp, pop-culture-laden dialogue and stylized dramatic tension",
+      malick: "Focus on poetic, philosophical narration with nature and existential themes",
+      kubrick: "Create precise, methodical pacing with psychological undertones",
+      scorsese: "Emphasize character-driven intensity with dynamic urban energy",
+      wright: "Add rapid-fire visual storytelling with genre-blending elements"
+    };
+
+    const formatNotes: Record<string, string> = {
+      original: "Stay true to the source material while adding interactive elements",
+      sequel: "Continue the established world with new challenges and evolved characters",
+      prequel: "Explore the origins and setup key events that lead to the main story",
+      remake: "Modernize and reinterpret classic elements for contemporary audiences",
+      alternate: "Explore how different choices could have changed everything",
+      spinoff: "Focus on supporting characters with their own compelling arc"
+    };
+
     const prompt = `Create an immersive opening scene for an interactive experience based on "${request.movieTitle}".
+
+Director Style: ${styleNotes[directorStyle] || styleNotes["nolan"]}
+Story Format: ${formatNotes[storyFormat] || formatNotes["original"]}
 
 This is a bleeding-edge AAA cinematic narrative engine that creates living legends. The scene should:
 

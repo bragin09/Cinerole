@@ -6,27 +6,48 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Film, Sparkles, Wand2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Film, Sparkles, Wand2, Clapperboard, Camera } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
-import type { Movie, Story, Player } from "@shared/schema";
+import type { Movie, Story, Player, DirectorStyle } from "@shared/schema";
+
+const directorStyles = [
+  { id: "nolan", name: "Christopher Nolan", description: "Mind-bending narratives with non-linear storytelling and stunning cinematography" },
+  { id: "tarantino", name: "Quentin Tarantino", description: "Sharp dialogue, non-linear plots, and stylized violence with pop culture references" },
+  { id: "malick", name: "Terrence Malick", description: "Poetic, contemplative storytelling with ethereal visuals and philosophical themes" },
+  { id: "kubrick", name: "Stanley Kubrick", description: "Precise, symmetrical shots with psychological depth and methodical pacing" },
+  { id: "scorsese", name: "Martin Scorsese", description: "Character-driven crime epics with dynamic camera work and intense performances" },
+  { id: "wright", name: "Edgar Wright", description: "Fast-paced editing, visual comedy, and genre-blending with kinetic energy" }
+];
+
+const storyFormats = [
+  { id: "original", name: "Original Story", description: "Experience the movie's core narrative with enhanced interactivity" },
+  { id: "sequel", name: "Sequel", description: "Continue the story with new adventures and consequences" },
+  { id: "prequel", name: "Prequel", description: "Explore the backstory and origins of key characters" },
+  { id: "remake", name: "Remake", description: "Reimagine the story with modern twists and fresh perspectives" },
+  { id: "alternate", name: "Alternate Universe", description: "What if key events happened differently? Explore parallel timelines" },
+  { id: "spinoff", name: "Spin-off", description: "Focus on side characters with their own compelling narratives" }
+];
 
 export default function CustomMovie() {
   const [, setLocation] = useLocation();
   const { currentPlayer, setCurrentPlayer } = useGameStore();
   const [movieTitle, setMovieTitle] = useState("");
+  const [selectedDirector, setSelectedDirector] = useState("nolan");
+  const [selectedFormat, setSelectedFormat] = useState("original");
   const [isGenerating, setIsGenerating] = useState(false);
   const [customMovie, setCustomMovie] = useState<Movie | null>(null);
   const [customStory, setCustomStory] = useState<Story | null>(null);
 
   const createCustomMovieMutation = useMutation({
-    mutationFn: async (title: string) => {
+    mutationFn: async (movieData: { title: string; directorStyle: string; storyFormat: string }) => {
       // Generate a custom movie and story based on the user's input
       const response = await fetch(`/api/movies/custom`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title })
+        body: JSON.stringify(movieData)
       });
       if (!response.ok) throw new Error("Failed to create custom movie");
       return await response.json();
@@ -58,7 +79,11 @@ export default function CustomMovie() {
     
     setIsGenerating(true);
     try {
-      await createCustomMovieMutation.mutateAsync(movieTitle.trim());
+      await createCustomMovieMutation.mutateAsync({
+        title: movieTitle.trim(),
+        directorStyle: selectedDirector,
+        storyFormat: selectedFormat
+      });
     } finally {
       setIsGenerating(false);
     }
@@ -111,18 +136,88 @@ export default function CustomMovie() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Input
-                type="text"
-                placeholder="e.g., Blade Runner, Inception, The Princess Bride..."
-                value={movieTitle}
-                onChange={(e) => setMovieTitle(e.target.value)}
-                className="text-lg py-3 bg-gray-900/50 border-gray-600 focus:border-cinema-gold"
-                onKeyDown={(e) => e.key === "Enter" && handleGenerateMovie()}
-              />
-              <p className="text-sm text-gray-500">
-                The AI will create an immersive narrative experience based on your movie choice
-              </p>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Input
+                  type="text"
+                  placeholder="e.g., Blade Runner, Inception, The Princess Bride..."
+                  value={movieTitle}
+                  onChange={(e) => setMovieTitle(e.target.value)}
+                  className="text-lg py-3 bg-gray-900/50 border-gray-600 focus:border-cinema-gold"
+                  onKeyDown={(e) => e.key === "Enter" && handleGenerateMovie()}
+                />
+                <p className="text-sm text-gray-500">
+                  Enter any movie title - existing or imaginary
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-300 flex items-center">
+                    <Camera className="h-4 w-4 mr-2" />
+                    Director Style
+                  </label>
+                  <Select value={selectedDirector} onValueChange={setSelectedDirector}>
+                    <SelectTrigger className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold">
+                      <SelectValue placeholder="Choose director style" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-600">
+                      {directorStyles.map((director) => (
+                        <SelectItem key={director.id} value={director.id} className="text-gray-200 focus:bg-cinema-gold/20">
+                          <div>
+                            <div className="font-medium">{director.name}</div>
+                            <div className="text-xs text-gray-400">{director.description}</div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-300 flex items-center">
+                    <Clapperboard className="h-4 w-4 mr-2" />
+                    Story Format
+                  </label>
+                  <Select value={selectedFormat} onValueChange={setSelectedFormat}>
+                    <SelectTrigger className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold">
+                      <SelectValue placeholder="Choose story format" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-600">
+                      {storyFormats.map((format) => (
+                        <SelectItem key={format.id} value={format.id} className="text-gray-200 focus:bg-cinema-gold/20">
+                          <div>
+                            <div className="font-medium">{format.name}</div>
+                            <div className="text-xs text-gray-400">{format.description}</div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="bg-gray-900/30 p-4 rounded-lg">
+                <h4 className="font-medium text-cinema-gold mb-2">Your Selection</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <div className="text-sm font-medium text-gray-200 mb-1">
+                      {directorStyles.find(d => d.id === selectedDirector)?.name}
+                    </div>
+                    <p className="text-xs text-gray-400">
+                      {directorStyles.find(d => d.id === selectedDirector)?.description}
+                    </p>
+                  </div>
+                  <div>
+                    <div className="text-sm font-medium text-gray-200 mb-1">
+                      {storyFormats.find(f => f.id === selectedFormat)?.name}
+                    </div>
+                    <p className="text-xs text-gray-400">
+                      {storyFormats.find(f => f.id === selectedFormat)?.description}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <Button 
@@ -177,23 +272,33 @@ export default function CustomMovie() {
               <Separator className="mb-6 bg-cinema-gold/20" />
               
               <div className="space-y-4">
-                <h3 className="text-xl font-semibold text-cinema-gold">Interactive Features</h3>
+                <h3 className="text-xl font-semibold text-cinema-gold">Your Personalized Experience</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-gray-900/30 p-4 rounded-lg">
-                    <h4 className="font-semibold text-gray-200 mb-2">Enhanced Choices</h4>
-                    <p className="text-gray-400 text-sm">4 rich narrative paths plus custom player input options</p>
+                  <div className="bg-gray-900/30 p-4 rounded-lg border-l-4 border-cinema-gold">
+                    <h4 className="font-semibold text-gray-200 mb-2 flex items-center">
+                      <Camera className="h-4 w-4 mr-2" />
+                      {directorStyles.find(d => d.id === selectedDirector)?.name} Style
+                    </h4>
+                    <p className="text-gray-400 text-sm">
+                      {directorStyles.find(d => d.id === selectedDirector)?.description}
+                    </p>
+                  </div>
+                  <div className="bg-gray-900/30 p-4 rounded-lg border-l-4 border-yellow-500">
+                    <h4 className="font-semibold text-gray-200 mb-2 flex items-center">
+                      <Clapperboard className="h-4 w-4 mr-2" />
+                      {storyFormats.find(f => f.id === selectedFormat)?.name} Format
+                    </h4>
+                    <p className="text-gray-400 text-sm">
+                      {storyFormats.find(f => f.id === selectedFormat)?.description}
+                    </p>
                   </div>
                   <div className="bg-gray-900/30 p-4 rounded-lg">
-                    <h4 className="font-semibold text-gray-200 mb-2">Emotional Intelligence</h4>
-                    <p className="text-gray-400 text-sm">8-dimensional emotional tracking with real consequences</p>
+                    <h4 className="font-semibold text-gray-200 mb-2">AI-Enhanced Choices</h4>
+                    <p className="text-gray-400 text-sm">4 rich narrative paths plus custom player input with emotional intelligence</p>
                   </div>
                   <div className="bg-gray-900/30 p-4 rounded-lg">
-                    <h4 className="font-semibold text-gray-200 mb-2">Butterfly Effects</h4>
-                    <p className="text-gray-400 text-sm">Short-term, long-term, and generational story impacts</p>
-                  </div>
-                  <div className="bg-gray-900/30 p-4 rounded-lg">
-                    <h4 className="font-semibold text-gray-200 mb-2">Living Legend</h4>
-                    <p className="text-gray-400 text-sm">Forge your myth through archetype evolution</p>
+                    <h4 className="font-semibold text-gray-200 mb-2">Living Legend System</h4>
+                    <p className="text-gray-400 text-sm">Butterfly effects and archetype evolution based on your choices</p>
                   </div>
                 </div>
               </div>

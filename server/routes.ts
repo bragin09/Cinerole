@@ -23,13 +23,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/movies/custom", async (req, res) => {
     try {
-      const { title } = req.body;
+      const { title, directorStyle, storyFormat } = req.body;
       if (!title) {
         return res.status(400).json({ error: "Movie title is required" });
       }
 
-      // Generate AI-powered custom movie
-      const aiMovieData = await aiStoryService.generateCustomMovie(title.trim());
+      // Generate AI-powered custom movie with director style and format context
+      const aiMovieData = await aiStoryService.generateCustomMovie(
+        title.trim(), 
+        directorStyle || "nolan",
+        storyFormat || "original"
+      );
       
       const customMovie = {
         title: aiMovieData.title,
@@ -41,10 +45,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const movie = await storage.createMovie(customMovie);
       
-      // Generate AI-powered dynamic opening scene
+      // Generate AI-powered dynamic opening scene with director style and format
       const aiOpeningScene = await aiStoryService.generateOpeningScene({
         movieTitle: aiMovieData.title,
-        genre: aiMovieData.genre
+        genre: aiMovieData.genre,
+        directorStyle: directorStyle || "nolan",
+        storyFormat: storyFormat || "original"
       });
 
       const customStory = {
