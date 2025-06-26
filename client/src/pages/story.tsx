@@ -16,6 +16,7 @@ export default function StoryPage() {
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [forceRefresh, setForceRefresh] = useState(0);
+  const [lastMutationTime, setLastMutationTime] = useState(0);
 
   // Parse URL parameters from window.location.search
   const urlParams = new URLSearchParams(window.location.search);
@@ -24,8 +25,10 @@ export default function StoryPage() {
 
   // Always fetch the story directly by storyId when provided
   const { data: story, isLoading: storyLoading } = useQuery<Story>({
-    queryKey: [`/api/stories/${storyId}`],
+    queryKey: [`/api/stories/${storyId}`, forceRefresh, lastMutationTime, Date.now()],
     enabled: !!storyId,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
   // Fetch story by movieId only as fallback
@@ -39,8 +42,10 @@ export default function StoryPage() {
   const currentStoryId = currentStory?.id?.toString() || storyId || (currentProgress?.storyId.toString()) || '1';
 
   const { data: progress, isLoading: progressLoading } = useQuery<StoryProgress>({
-    queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`],
+    queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`, forceRefresh, lastMutationTime, Date.now()],
     enabled: !!currentPlayer && !!currentStoryId,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
   const makeDecisionMutation = useMutation({
@@ -103,13 +108,38 @@ export default function StoryPage() {
         })
       ]);
       
-      // Force component refresh
+      // Force component refresh with timestamp
       setForceRefresh(prev => prev + 1);
+      setLastMutationTime(Date.now());
       
       // Aggressive failsafe - ensure loading state is cleared after short delay
       setTimeout(() => {
         setIsTransitioning(false);
       }, 500);
+      
+      // Force invalidate all related queries to ensure fresh data
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/stories`] 
+      });
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/players`] 
+      });
+      
+      // Force remove from cache and refetch
+      queryClient.removeQueries({ 
+        queryKey: [`/api/stories/${currentStoryId}`] 
+      });
+      queryClient.removeQueries({ 
+        queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] 
+      });
+      
+      // Clear all query cache and force fresh data fetch
+      queryClient.clear();
+      
+      // Wait briefly then force reload to ensure fresh data
+      setTimeout(() => {
+        window.location.reload();
+      }, 200);
       
       toast({
         title: "Your Legend Continues",
@@ -223,10 +253,17 @@ export default function StoryPage() {
   // This happens when the story progresses beyond the initially generated scenes
   const needsNextScene = !currentScene && progress.currentScene > 1;
 
-  // Show loading only if mutation is actually pending OR if we're transitioning but have no scene
-  const showLoading = makeDecisionMutation.isPending || (isTransitioning && !currentScene);
+  // Only show loading if mutation is pending - not if we're just transitioning
+  const showLoading = makeDecisionMutation.isPending;
 
-  if (needsNextScene || showLoading) {
+  // If we need next scene but mutation isn't pending, force immediate reload
+  if (needsNextScene && !makeDecisionMutation.isPending) {
+    // The backend has generated new scene data but cache is stale
+    // Force immediate page reload to bypass cache
+    window.location.reload();
+  }
+
+  if (showLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
