@@ -158,6 +158,7 @@ Changelog:
 - June 26, 2025. Fixed button text visibility issues - resolved invisible text on custom choice buttons by adding proper text color classes and contrast ratios for optimal readability across all interactive elements
 - June 26, 2025. Enhanced custom choice input form text visibility - added white text colors with gray placeholders for input and textarea fields, ensuring proper contrast and readability in the custom choice creation form
 - June 26, 2025. Implemented automatic scroll-to-top behavior - added smooth scrolling to page top when story scenes advance, ensuring users start reading each new scene from the beginning rather than staying at the choice section
+- June 26, 2025. Fixed persistent movie card text visibility issues - rebuilt movie card component with inline styles, dark background containers, high z-index values, and fallback text to ensure movie titles and genres always display properly in the Cinematic Library interface
 ```
 
 ## User Preferences
