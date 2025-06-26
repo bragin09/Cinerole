@@ -5,7 +5,7 @@ import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
 import { EnhancedChoiceSystem } from "@/components/enhanced-choice-system";
 import { AIStoryDirector } from "@/components/ai-story-director";
-import { ImmersiveMoodPalette, MoodTransitionOverlay, MoodAwareContainer } from "@/components/immersive-mood-palette";
+
 import { PlayerVisionHUD } from "@/components/player-vision-hud";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -252,7 +252,7 @@ export default function StoryPage() {
   };
 
   return (
-    <MoodAwareContainer useMoodBackground={true} className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
       {/* Player Vision HUD - Top of Screen */}
       <PlayerVisionHUD
         emotionalState={progress?.emotionalState as EmotionalState || {
@@ -270,21 +270,8 @@ export default function StoryPage() {
         playerName={currentPlayer?.initials || "You"}
       />
 
-      {/* Immersive Mood Palette System */}
-      <ImmersiveMoodPalette 
-        emotionalState={progress?.emotionalState as EmotionalState || {
-          suspicion: 0, trust: 50, determination: 40, fear: 0,
-          confidence: 60, honor: 70, influence: 30, reputation: 50
-        }}
-        directorStyle="nolan"
-        showIndicator={true}
-      />
-      
-      {/* Mood Transition Overlay */}
-      <MoodTransitionOverlay isTransitioning={isTransitioning} />
-
       <div className="py-12 px-6">
-        <MoodAwareContainer className="border rounded-lg p-6 mb-8" useMoodBackground={false}>
+        <div className="border border-gray-700 rounded-lg p-6 mb-8 bg-gray-900/50">
           <EnhancedStoryScene
             scene={currentScene}
             emotionalState={progress?.emotionalState as EmotionalState}
@@ -295,23 +282,23 @@ export default function StoryPage() {
             isLoading={makeDecisionMutation.isPending}
             directorStyle="nolan"
           />
-        </MoodAwareContainer>
+        </div>
         
         {/* Enhanced Choice System with Custom Input */}
         <div className="mt-8 max-w-4xl mx-auto">
-          <MoodAwareContainer className="border rounded-lg p-4" useMoodBackground={false}>
+          <div className="border border-gray-700 rounded-lg p-4 bg-gray-900/50">
             <EnhancedChoiceSystem
               choices={currentScene?.choices || []}
               onChoiceSelect={handleChoiceSelect}
               isLoading={makeDecisionMutation.isPending}
               allowCustomInput={true}
             />
-          </MoodAwareContainer>
+          </div>
         </div>
 
         {/* AI Story Director */}
         <div className="mt-12 max-w-6xl mx-auto">
-          <MoodAwareContainer className="border rounded-lg p-6" useMoodBackground={false}>
+          <div className="border border-gray-700 rounded-lg p-6 bg-gray-900/50">
             <AIStoryDirector
               currentScene={currentScene}
               emotionalState={progress.emotionalState as EmotionalState}
@@ -320,9 +307,9 @@ export default function StoryPage() {
               storyId={parseInt(currentStoryId || '1')}
               onNextScene={handleNextScene}
             />
-          </MoodAwareContainer>
+          </div>
         </div>
       </div>
-    </MoodAwareContainer>
+    </div>
   );
 }

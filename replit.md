@@ -141,6 +141,7 @@ Changelog:
 - June 26, 2025. Fixed choice button formatting and layout issues - resolved text overlap in decision choices, improved spacing and visual hierarchy, and enhanced button height to properly display both choice text and descriptions
 - June 26, 2025. Resolved story freezing after choice selection - fixed loading state management, added proper timeout handling for AI scene generation, improved error handling, and ensured smooth transitions between story scenes
 - June 26, 2025. Implemented Player Vision HUD system - added comprehensive top-screen display showing emotional state tracking, player statistics, story progress, archetype status, and real-time legend progression with visual indicators and progress bars
+- June 26, 2025. Removed immersive mood palette and atmospheric effects system - cleaned up Story Atmosphere panels, mood transition overlays, and dynamic color schemes to simplify the interface and focus on core narrative experience
 ```
 
 ## User Preferences
