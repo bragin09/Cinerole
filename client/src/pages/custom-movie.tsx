@@ -394,7 +394,7 @@ export default function CustomMovie() {
                   key={example}
                   variant="outline"
                   onClick={() => setMovieTitle(example)}
-                  className="border-gray-600 hover:border-cinema-gold hover:text-cinema-gold"
+                  className="border-gray-600 hover:border-cinema-gold hover:text-cinema-gold text-white bg-gray-800/50 hover:bg-gray-700/70 font-medium transition-all duration-300"
                 >
                   {example}
                 </Button>
