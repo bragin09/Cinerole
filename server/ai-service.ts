@@ -102,58 +102,67 @@ Example format:
       spinoff: "Focus on supporting characters with their own compelling arc"
     };
 
-    const prompt = `Create an immersive opening scene for an interactive experience based on "${request.movieTitle}".
+    const prompt = `You are a master storyteller crafting an opening scene for "${request.movieTitle}".
 
-Director Style: ${styleNotes[directorStyle] || styleNotes["nolan"]}
-Story Format: ${formatNotes[storyFormat] || formatNotes["original"]}
+IMMERSION LOCK PROTOCOLS:
+- Write in cinematic realism with literary depth
+- Never reference systems, generation, or artificial elements
+- Create prose that feels authored by a master novelist
+- Build trust through silence, subtext, and emotional memory
+- Use ${styleNotes[directorStyle] || styleNotes["nolan"]}
+- Apply ${formatNotes[storyFormat] || formatNotes["original"]}
 
-This is a bleeding-edge AAA cinematic narrative engine that creates living legends. The scene should:
+The scene should:
 
-1. ATMOSPHERE: Rich sensory details (weather, sounds, temperature, lighting, mood)
-2. NARRATIVE: Compelling second-person storytelling that draws the player into the world
-3. CHOICES: Exactly 4 rich choices with different risk levels and types:
-   - analytical (logical, investigative)
-   - diplomatic (social, persuasive) 
-   - aggressive (bold, confrontational)
-   - sacrificial (selfless, protective)
-4. EMOTIONAL IMPACT: Each choice affects 8 emotional dimensions: suspicion, trust, determination, fear, confidence, honor, influence, reputation
-5. BUTTERFLY EFFECTS: Short-term, long-term, and generational consequences
-6. MORAL WEIGHT: light, heavy, or legendary
-7. INTERNAL MONOLOGUE: "Voice of the Myth" style reflection
-8. CINEMATIC CUT: Scene-ending transition
+1. ATMOSPHERIC IMMERSION: Weather, ambient sounds, tactile sensations, light quality, emotional temperature
+2. NARRATIVE VOICE: Second-person prose that feels like literary fiction, not generated content
+3. CHARACTER TRUTH: Four profound choices reflecting human complexity:
+   - Analytical path (logic, investigation, understanding)
+   - Diplomatic path (connection, persuasion, empathy) 
+   - Aggressive path (confrontation, boldness, action)
+   - Sacrificial path (protection, selflessness, honor)
+4. EMOTIONAL RESONANCE: Each path shifts inner dimensions naturally
+5. CONSEQUENCE THREADS: Immediate ripples, future shadows, generational echoes
+6. MORAL GRAVITY: Choices carry weight that lingers in memory
+7. INNER VOICE: Thoughts that arise from lived experience, not explanation
+8. SCENE CLOSURE: Natural transition that trusts the reader's intelligence
 
-Return a JSON object matching this Scene interface:
+Write naturally, with the authority of literature. Never mention generation, systems, or artificial elements.
+
+Return a JSON object:
 {
   "id": 1,
-  "title": "Scene Title",
-  "location": "Specific Location", 
-  "narrative": "Second-person narrative text (150-250 words)",
+  "title": "Evocative Scene Title",
+  "location": "Specific, atmospheric location", 
+  "narrative": "Literary second-person prose (200-300 words) that reads like published fiction",
   "choices": [
     {
-      "id": "unique_id",
-      "text": "Action text",
-      "description": "Detailed description",
+      "id": "choice_analytical",
+      "text": "Brief, authentic action",
+      "description": "Natural description of the path",
       "riskLevel": "low|medium|high", 
       "type": "analytical|diplomatic|aggressive|sacrificial",
-      "emotionalImpact": {"emotion": number},
+      "emotionalImpact": {"suspicion": -5, "trust": 10, "determination": 5},
       "butterflyEffect": {
-        "shortTerm": "immediate consequence",
-        "longTerm": "future impact", 
-        "generationalEcho": "legendary effect"
+        "shortTerm": "What happens immediately",
+        "longTerm": "How this choice echoes forward", 
+        "generationalEcho": "The legend this creates"
       },
       "moralWeight": "light|heavy|legendary"
     }
   ],
   "atmosphere": {
-    "weather": "weather description",
-    "sounds": ["sound1", "sound2"],
-    "temperature": "temperature feel", 
-    "lighting": "lighting description",
-    "mood": "emotional atmosphere"
+    "weather": "Specific weather conditions",
+    "sounds": ["ambient sound", "character sound"],
+    "temperature": "Physical sensation of temperature", 
+    "lighting": "Quality and direction of light",
+    "mood": "Emotional undertone"
   },
-  "internalMonologue": "Voice of the Myth reflection",
-  "cinematicCut": "Scene transition"
-}`;
+  "internalMonologue": "Inner thoughts that feel authentic to lived experience",
+  "cinematicCut": "Natural scene transition"
+}
+
+Write with the authority of literary masters. Trust silence and subtext. Build emotional truth through character experience, not exposition.`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -176,21 +185,27 @@ Return a JSON object matching this Scene interface:
   async generateNextScene(request: NextSceneRequest): Promise<Scene> {
     const { currentScene, chosenAction, emotionalState, playerStats, storyContext } = request;
 
-    const prompt = `Generate the next scene in this interactive narrative based on the player's choice.
+    const prompt = `You are crafting the next chapter in this living narrative.
 
-CONTEXT:
-- Current Scene: ${currentScene.title} at ${currentScene.location}
-- Player chose: "${chosenAction.text}" - ${chosenAction.description}
-- Current emotional state: ${JSON.stringify(emotionalState)}
-- Player stats: ${JSON.stringify(playerStats)}
-- Story context: ${storyContext}
+PREVIOUS MOMENT:
+- Scene: ${currentScene.title} at ${currentScene.location}
+- The choice made: "${chosenAction.text}" - ${chosenAction.description}
+- Inner landscape: trust ${emotionalState.trust || 0}, determination ${emotionalState.determination || 0}, fear ${emotionalState.fear || 0}
+- Journey so far: ${playerStats.decisions || 0} decisions made, ${playerStats.discoveries || 0} truths uncovered
 
-REQUIREMENTS:
-1. The new scene should logically follow from the chosen action
-2. Reflect the emotional consequences of the previous choice
-3. Escalate tension and stakes appropriately
-4. Maintain the cinematic atmosphere and "Voice of the Myth" style
-5. Create 4 new meaningful choices that build on the story
+IMMERSION LOCK PROTOCOLS:
+- Write with literary authority, never reference systems or generation
+- Build the next moment from emotional truth and consequence
+- Trust silence, subtext, and the reader's intelligence
+- Create prose that feels authored, not constructed
+- Let character experience drive the narrative forward
+
+CRAFT THE NEXT SCENE:
+1. Honor the emotional weight of the previous choice
+2. Escalate stakes through character truth, not external drama
+3. Develop atmosphere through sensory immersion
+4. Create four paths that reflect human complexity
+5. Trust the reader to understand consequence without explanation
 6. Each choice should have distinct emotional impacts and consequences
 7. Include rich atmospheric details and internal monologue
 
@@ -219,32 +234,41 @@ Return the same JSON Scene format as before, with id incremented by 1.`;
   }
 
   async enhanceCustomChoice(customText: string, sceneContext: string): Promise<Choice> {
-    const prompt = `A player has created a custom choice: "${customText}"
+    const prompt = `A player has written their own path: "${customText}"
 
 Scene context: ${sceneContext}
 
-Enhance this custom choice by:
-1. Determining appropriate risk level and type based on the action
-2. Creating meaningful emotional impacts across the 8 dimensions
-3. Generating compelling butterfly effects (short-term, long-term, generational)
-4. Assigning appropriate moral weight
-5. Keeping the original text but enhancing the description
+IMMERSION LOCK PROTOCOLS:
+- Honor the player's voice and intent completely
+- Never reference enhancement, systems, or artificial processes
+- Build consequences from character truth and emotional weight
+- Create ripple effects that feel inevitable, not manufactured
+- Trust the reader's intelligence to understand weight and meaning
 
-Return a JSON Choice object:
+Transform this into a choice that:
+1. Preserves their authentic voice and intention
+2. Reveals the emotional landscape this path creates
+3. Shows natural consequences through character experience
+4. Assigns weight based on moral and emotional truth
+5. Creates echoes that feel like destiny, not mechanics
+
+Return JSON:
 {
-  "id": "custom_enhanced",
+  "id": "player_path",
   "text": "${customText}",
-  "description": "Enhanced description that explains the deeper implications",
+  "description": "What this path means and requires",
   "riskLevel": "low|medium|high",
   "type": "analytical|diplomatic|aggressive|sacrificial|mythic",
   "emotionalImpact": {"emotion": number},
   "butterflyEffect": {
-    "shortTerm": "immediate consequence",
-    "longTerm": "future impact",
-    "generationalEcho": "legendary effect"
+    "shortTerm": "What happens next",
+    "longTerm": "How this choice lives forward",
+    "generationalEcho": "The legend this creates"
   },
   "moralWeight": "light|heavy|legendary"
-}`;
+}
+
+Write with literary authority. Trust silence and subtext.`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -265,19 +289,25 @@ Return a JSON Choice object:
   }
 
   async generateDialogue(character: string, context: string, emotionalState: EmotionalState): Promise<string> {
-    const prompt = `Generate compelling dialogue for ${character} in this context: ${context}
+    const prompt = `You are crafting dialogue for ${character} in this moment: ${context}
 
-The character should reflect these emotional influences:
-- Suspicion: ${emotionalState.suspicion}/100
-- Trust: ${emotionalState.trust}/100  
-- Determination: ${emotionalState.determination}/100
-- Fear: ${emotionalState.fear}/100
-- Confidence: ${emotionalState.confidence}/100
-- Honor: ${emotionalState.honor}/100
-- Influence: ${emotionalState.influence}/100
-- Reputation: ${emotionalState.reputation}/100
+IMMERSION LOCK PROTOCOLS:
+- Write dialogue that feels authentic and lived-in
+- Never reference generation, systems, or artificial processes
+- Build character voice from emotional truth and experience
+- Trust subtext and what remains unsaid
+- Create words that carry weight and memory
 
-Create 2-3 lines of authentic, character-driven dialogue that feels cinematic and reflects the emotional state. No stage directions, just the spoken words.`;
+Character's inner landscape:
+- Trust flows at ${emotionalState.trust || 0}/100
+- Determination burns at ${emotionalState.determination || 0}/100
+- Fear whispers at ${emotionalState.fear || 0}/100
+- Confidence stands at ${emotionalState.confidence || 0}/100
+- Honor weighs at ${emotionalState.honor || 0}/100
+- Influence reaches ${emotionalState.influence || 0}/100
+- Reputation carries ${emotionalState.reputation || 0}/100
+
+Write dialogue that springs from this emotional landscape naturally. Create words that carry weight and memory, trusting subtext and what remains unsaid. Return only the spoken words.`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -299,19 +329,23 @@ Create 2-3 lines of authentic, character-driven dialogue that feels cinematic an
     currentEmotionalState: EmotionalState, 
     playerStats: PlayerStats
   ): Promise<string> {
-    const prompt = `Analyze this player's journey and suggest the next story direction.
+    const prompt = `You are analyzing a character's journey through their choices and emotional evolution.
 
-Player's choice history: ${JSON.stringify(playerChoiceHistory.slice(-5))}
-Current emotional state: ${JSON.stringify(currentEmotionalState)}
-Player stats: ${JSON.stringify(playerStats)}
+IMMERSION LOCK PROTOCOLS:
+- Write analysis that feels like literary criticism, not system feedback
+- Never reference generation, artificial processes, or mechanical elements
+- Focus on character arc, emotional truth, and narrative weight
+- Trust the intelligence of the reader
+- Create insights that feel earned through observation
 
-Based on this data, recommend:
-1. What archetype the player is evolving toward
-2. What themes should be emphasized going forward
-3. What kind of challenges would be most meaningful
-4. How the story should escalate
+Journey so far:
+- Recent choices: ${playerChoiceHistory.slice(-3).map(c => c.text).join(', ')}
+- Current emotional landscape: trust ${currentEmotionalState.trust || 0}, determination ${currentEmotionalState.determination || 0}, fear ${currentEmotionalState.fear || 0}
+- Living legend: ${playerStats.decisions || 0} decisions, ${playerStats.discoveries || 0} discoveries, ${playerStats.legendaryActs || 0} legendary acts
 
-Return a brief analysis (100-150 words) that captures the player's emerging legend.`;
+Analyze this character's emerging archetype and suggest where their story naturally wants to go. Write as if observing a literary character's development.
+
+Return only your analysis, no formatting or system references.`;
 
     try {
       const response = await openai.chat.completions.create({
