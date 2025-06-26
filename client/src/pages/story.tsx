@@ -1,0 +1,115 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { useGameStore } from "@/lib/store";
+import { StoryScene } from "@/components/story-scene";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats } from "@shared/schema";
+
+export default function StoryPage() {
+  const [location] = useLocation();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { currentPlayer, currentProgress, setCurrentProgress } = useGameStore();
+
+  // Parse URL parameters
+  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const storyId = urlParams.get('story') || (currentProgress?.storyId.toString()) || '1';
+
+  const { data: story, isLoading: storyLoading } = useQuery<Story>({
+    queryKey: [`/api/stories/${storyId}`],
+  });
+
+  const { data: progress, isLoading: progressLoading } = useQuery<StoryProgress>({
+    queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${storyId}/progress`],
+    enabled: !!currentPlayer,
+  });
+
+  const makeDecisionMutation = useMutation({
+    mutationFn: async ({ choice, sceneId }: { choice: Choice; sceneId: number }) => {
+      return apiRequest("POST", `/api/stories/${storyId}/decisions`, {
+        playerId: currentPlayer?.id || 1,
+        sceneId,
+        choiceId: choice.id,
+        choiceText: choice.text,
+        emotionalImpact: choice.emotionalImpact,
+        nextScene: sceneId + 1
+      });
+    },
+    onSuccess: () => {
+      // Invalidate and refetch progress
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${storyId}/progress`] 
+      });
+      toast({
+        title: "Decision Made",
+        description: "Your choice has shaped the story. See how it unfolds...",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to process your decision. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleChoiceSelect = (choice: Choice) => {
+    if (!story || !progress) return;
+
+    const currentSceneId = progress.currentScene;
+    makeDecisionMutation.mutate({ choice, sceneId: currentSceneId });
+  };
+
+  if (storyLoading || progressLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            <i className="fas fa-play"></i>
+          </div>
+          <p className="text-gray-300">Loading your story...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!story || !progress) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-cinematic text-cinema-gold mb-4">Story Not Found</h2>
+          <p className="text-gray-300">The story you're looking for doesn't exist or couldn't be loaded.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const scenes = story.scenes as Scene[];
+  const currentScene = scenes.find(scene => scene.id === progress.currentScene);
+
+  if (!currentScene) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-cinematic text-cinema-gold mb-4">Story Complete</h2>
+          <p className="text-gray-300">You've reached the end of this chapter. More content coming soon!</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen py-12 px-6">
+      <StoryScene
+        scene={currentScene}
+        emotionalState={progress.emotionalState as EmotionalState}
+        stats={progress.stats as PlayerStats}
+        progress={progress.progressPercentage}
+        onChoiceSelect={handleChoiceSelect}
+        isLoading={makeDecisionMutation.isPending}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,53 @@
+import { Button } from "@/components/ui/button";
+import { Link, useLocation } from "wouter";
+import { Bell } from "lucide-react";
+import { useGameStore } from "@/lib/store";
+
+export function Header() {
+  const [location] = useLocation();
+  const { currentPlayer } = useGameStore();
+
+  const navigation = [
+    { name: "Library", href: "/library" },
+    { name: "My Stories", href: "/stories" },
+    { name: "API Integration", href: "/api-integration" }
+  ];
+
+  return (
+    <header className="bg-cinema-charcoal border-b border-gray-800 px-6 py-4">
+      <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <Link href="/">
+            <div className="text-3xl font-cinematic text-cinema-gold cursor-pointer">
+              CineRole
+            </div>
+          </Link>
+          <div className="text-sm text-gray-400">Interactive Cinema Experience</div>
+        </div>
+        
+        <nav className="hidden md:flex space-x-8">
+          {navigation.map((item) => (
+            <Link key={item.name} href={item.href}>
+              <a
+                className={`text-gray-300 hover:text-cinema-gold transition-colors ${
+                  location === item.href ? "text-cinema-gold" : ""
+                }`}
+              >
+                {item.name}
+              </a>
+            </Link>
+          ))}
+        </nav>
+        
+        <div className="flex items-center space-x-4">
+          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-cinema-gold">
+            <Bell className="h-5 w-5" />
+          </Button>
+          <div className="w-8 h-8 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-semibold">
+            <span>{currentPlayer?.initials || "JD"}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
