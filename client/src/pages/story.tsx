@@ -16,10 +16,14 @@ export default function StoryPage() {
   const { currentPlayer, currentProgress, setCurrentProgress } = useGameStore();
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
 
-  // Parse URL parameters
+  // Parse URL parameters from both path and query
   const urlParams = new URLSearchParams(window.location.search);
   const movieId = urlParams.get('movieId');
-  const storyId = urlParams.get('story');
+  
+  // Extract story ID from URL path (e.g., /story/37) or query params
+  const pathParts = location.split('/');
+  const storyIdFromPath = pathParts[2]; // /story/37 -> pathParts[2] = "37"
+  const storyId = storyIdFromPath || urlParams.get('story');
 
   // Always call all queries - use enabled to control execution
   const { data: story, isLoading: storyLoading } = useQuery<Story>({

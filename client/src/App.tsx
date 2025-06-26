@@ -21,7 +21,9 @@ function Router() {
       <Route path="/home" component={Home} />
       <Route path="/library" component={Library} />
       <Route path="/story" component={StoryPage} />
+      <Route path="/story/:id" component={StoryPage} />
       <Route path="/stories" component={StoryPage} />
+      <Route path="/stories/:id" component={StoryPage} />
       <Route path="/custom-movie" component={CustomMovie} />
       <Route path="/mood-demo" component={MoodDemo} />
       <Route path="/audio-demo" component={AudioDemo} />
