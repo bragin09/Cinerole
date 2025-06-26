@@ -146,6 +146,7 @@ Changelog:
 - June 26, 2025. Removed AI Story Director component - eliminated the "What legend will you forge?" analysis panel showing choice breakdowns and character insights to streamline the story interface further
 - June 26, 2025. Removed emotional state tracking displays - eliminated "Your Legend's Essence" progress bars, archetype progression indicators, and "Your Living Legend" statistics panel to create a completely clean narrative interface focused solely on story content
 - June 26, 2025. Final interface cleanup - completely removed "What legend will you forge?" choice analysis section from story scenes, leaving only pure narrative content, atmospheric details, and cinematic cuts for maximum immersion
+- June 26, 2025. Resolved persistent loading screen freeze - implemented cache bypass with timestamp-based query functions, added error handling for missing scene data, and eliminated infinite 304 response loops that prevented story progression
 ```
 
 ## User Preferences

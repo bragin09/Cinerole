@@ -25,10 +25,14 @@ export default function StoryPage() {
 
   // Always fetch the story directly by storyId when provided
   const { data: story, isLoading: storyLoading } = useQuery<Story>({
-    queryKey: [`/api/stories/${storyId}`, forceRefresh, lastMutationTime, Date.now()],
+    queryKey: [`/api/stories/${storyId}`],
     enabled: !!storyId,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      // Bypass cache with timestamp
+      const response = await fetch(`/api/stories/${storyId}?t=${Date.now()}`);
+      if (!response.ok) throw new Error('Failed to fetch story');
+      return response.json();
+    },
   });
 
   // Fetch story by movieId only as fallback
@@ -42,10 +46,14 @@ export default function StoryPage() {
   const currentStoryId = currentStory?.id?.toString() || storyId || (currentProgress?.storyId.toString()) || '1';
 
   const { data: progress, isLoading: progressLoading } = useQuery<StoryProgress>({
-    queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`, forceRefresh, lastMutationTime, Date.now()],
+    queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`],
     enabled: !!currentPlayer && !!currentStoryId,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      // Bypass cache with timestamp
+      const response = await fetch(`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress?t=${Date.now()}`);
+      if (!response.ok) throw new Error('Failed to fetch progress');
+      return response.json();
+    },
   });
 
   const makeDecisionMutation = useMutation({
@@ -256,11 +264,27 @@ export default function StoryPage() {
   // Only show loading if mutation is pending - not if we're just transitioning
   const showLoading = makeDecisionMutation.isPending;
 
-  // If we need next scene but mutation isn't pending, force immediate reload
-  if (needsNextScene && !makeDecisionMutation.isPending) {
-    // The backend has generated new scene data but cache is stale
-    // Force immediate page reload to bypass cache
-    window.location.reload();
+  // If we need next scene but mutation isn't pending, show error instead of infinite loading
+  if (needsNextScene && !makeDecisionMutation.isPending && currentStory && progress) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center max-w-md">
+          <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white font-bold mx-auto mb-4">
+            !
+          </div>
+          <h2 className="text-xl text-red-400 mb-4">Scene Loading Issue</h2>
+          <p className="text-gray-300 mb-6">
+            The story data needs to refresh. Please reload the page to continue your legend.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-6 py-3 bg-cinema-gold text-cinema-black rounded-lg font-semibold hover:bg-cinema-gold/90"
+          >
+            Reload Story
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (showLoading) {
