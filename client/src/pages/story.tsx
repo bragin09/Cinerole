@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
@@ -18,6 +18,7 @@ export default function StoryPage() {
   const { currentPlayer, currentProgress, setCurrentProgress } = useGameStore();
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [forceRefresh, setForceRefresh] = useState(0);
 
   // Parse URL parameters from window.location.search
   const urlParams = new URLSearchParams(window.location.search);
@@ -91,17 +92,28 @@ export default function StoryPage() {
         throw error;
       }
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       // Reset transition state first
       setIsTransitioning(false);
       
-      // Invalidate and refetch both story and progress to get the new scene
-      queryClient.invalidateQueries({ 
-        queryKey: [`/api/stories/${currentStoryId}`] 
-      });
-      queryClient.invalidateQueries({ 
-        queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] 
-      });
+      // Force refresh counter to trigger re-render
+      setForceRefresh(prev => prev + 1);
+      
+      // Force refetch both queries immediately
+      await Promise.all([
+        queryClient.refetchQueries({ 
+          queryKey: [`/api/stories/${currentStoryId}`] 
+        }),
+        queryClient.refetchQueries({ 
+          queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] 
+        })
+      ]);
+      
+      // Additional delay to ensure data is loaded and force exit from loading state
+      setTimeout(() => {
+        setIsTransitioning(false);
+        setForceRefresh(prev => prev + 1);
+      }, 2000);
       
       toast({
         title: "Your Legend Continues",
@@ -125,7 +137,22 @@ export default function StoryPage() {
     setIsTransitioning(true);
     setChoiceHistory(prev => [...prev, choice]);
     const currentSceneId = progress.currentScene;
-    makeDecisionMutation.mutate({ choice, sceneId: currentSceneId });
+    
+    // Safety timeout to prevent infinite loading
+    const safetyTimeout = setTimeout(() => {
+      setIsTransitioning(false);
+      queryClient.refetchQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
+      queryClient.refetchQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
+    }, 30000); // 30 second maximum loading time
+    
+    makeDecisionMutation.mutate({ 
+      choice, 
+      sceneId: currentSceneId 
+    }, {
+      onSettled: () => {
+        clearTimeout(safetyTimeout);
+      }
+    });
   };
 
   const handleNextScene = (nextScene: Scene) => {
@@ -188,8 +215,8 @@ export default function StoryPage() {
   // This happens when the story progresses beyond the initially generated scenes
   const needsNextScene = !currentScene && progress.currentScene > 1;
 
-  // Show loading if mutation is pending or transitioning
-  const showLoading = makeDecisionMutation.isPending || isTransitioning;
+  // Show loading only if mutation is actually pending OR if we're transitioning but have no scene
+  const showLoading = makeDecisionMutation.isPending || (isTransitioning && !currentScene);
 
   if (needsNextScene || showLoading) {
     return (
