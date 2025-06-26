@@ -32,44 +32,44 @@ export function MovieCard({ movie, onClick }: MovieCardProps) {
           }}
         />
         
-        {/* Always visible text overlay - no matter what */}
+        {/* Dark cinematic text overlay */}
         <div 
           className="absolute bottom-0 left-0 right-0 p-4"
           style={{
-            background: 'linear-gradient(to top, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.8) 70%, transparent 100%)',
+            background: 'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.8) 70%, transparent 100%)',
             zIndex: 1000
           }}
         >
           <div 
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              backgroundColor: 'rgba(17, 24, 39, 0.95)',
               padding: '12px',
               borderRadius: '8px',
-              border: '1px solid rgba(0, 0, 0, 0.1)',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+              border: '1px solid rgba(209, 154, 73, 0.3)',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.6)'
             }}
           >
             <div 
               style={{ 
-                color: '#000000',
+                color: '#d1975a',
                 fontSize: '1rem',
                 fontWeight: '700',
                 lineHeight: '1.3',
                 marginBottom: '6px',
-                textShadow: '1px 1px 2px rgba(255,255,255,0.8)',
-                fontFamily: 'system-ui, -apple-system, sans-serif'
+                textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
+                fontFamily: 'Playfair Display, serif'
               }}
             >
               {movie.title || 'Unknown Title'}
             </div>
             <div 
               style={{ 
-                color: '#374151',
+                color: '#9ca3af',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 lineHeight: '1.2',
-                textShadow: '1px 1px 1px rgba(255,255,255,0.6)',
-                fontFamily: 'system-ui, -apple-system, sans-serif'
+                textShadow: '1px 1px 2px rgba(0,0,0,0.6)',
+                fontFamily: 'Inter, sans-serif'
               }}
             >
               {movie.genre || 'Unknown Genre'}
