@@ -164,11 +164,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storyId
       };
       
+      console.log("Creating story progress with data:", progressData);
       const validated = insertStoryProgressSchema.parse(progressData);
       const progress = await storage.createStoryProgress(validated);
       res.status(201).json(progress);
     } catch (error) {
-      res.status(400).json({ message: "Invalid progress data" });
+      console.error("Story progress creation error:", error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      res.status(400).json({ message: "Invalid progress data", error: errorMessage });
     }
   });
 

@@ -109,12 +109,26 @@ export default function StoryPage() {
     );
   }
 
-  if (!currentStory || !progress) {
+  if (!currentStory) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-cinematic text-cinema-gold mb-4">Story Not Found</h2>
           <p className="text-gray-300">The story you're looking for doesn't exist or couldn't be loaded.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If no progress exists, create default progress
+  if (!progress) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            <i className="fas fa-play"></i>
+          </div>
+          <p className="text-gray-300">Initializing your legend...</p>
         </div>
       </div>
     );

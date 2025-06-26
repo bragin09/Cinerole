@@ -144,6 +144,7 @@ export default function CustomMovie() {
         body: JSON.stringify({
           currentScene: 1,
           progressPercentage: 0,
+          decisions: [], // Required array field for decision history
           emotionalState: {
             suspicion: 0, trust: 50, determination: 40, fear: 0,
             confidence: 60, honor: 70, influence: 30, reputation: 50
