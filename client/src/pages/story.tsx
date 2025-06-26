@@ -18,8 +18,8 @@ export default function StoryPage() {
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  // Parse URL parameters
-  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  // Parse URL parameters from window.location.search
+  const urlParams = new URLSearchParams(window.location.search);
   const movieId = urlParams.get('movieId');
   const storyId = urlParams.get('story');
 
