@@ -65,7 +65,7 @@ export default function Library() {
                 className={
                   selectedGenre === genre
                     ? "bg-cinema-gold text-cinema-black"
-                    : "border-gray-600 text-gray-300 hover:text-cinema-gold"
+                    : "border-gray-600 text-black hover:text-cinema-gold bg-white"
                 }
                 onClick={() => setSelectedGenre(genre)}
               >
@@ -84,7 +84,7 @@ export default function Library() {
               className={
                 sortBy === "title"
                   ? "bg-cinema-gold text-cinema-black"
-                  : "border-gray-600 text-gray-300 hover:text-cinema-gold"
+                  : "border-gray-600 text-black hover:text-cinema-gold bg-white"
               }
               onClick={() => setSortBy("title")}
             >
@@ -96,7 +96,7 @@ export default function Library() {
               className={
                 sortBy === "year"
                   ? "bg-cinema-gold text-cinema-black"
-                  : "border-gray-600 text-gray-300 hover:text-cinema-gold"
+                  : "border-gray-600 text-black hover:text-cinema-gold bg-white"
               }
               onClick={() => setSortBy("year")}
             >
