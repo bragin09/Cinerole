@@ -148,6 +148,7 @@ Changelog:
 - June 26, 2025. Final interface cleanup - completely removed "What legend will you forge?" choice analysis section from story scenes, leaving only pure narrative content, atmospheric details, and cinematic cuts for maximum immersion
 - June 26, 2025. Resolved persistent loading screen freeze - implemented cache bypass with timestamp-based query functions, added error handling for missing scene data, and eliminated infinite 304 response loops that prevented story progression
 - June 26, 2025. Fixed loading freeze after first choice - implemented automatic page refresh mechanism with 1-second delay when scene data becomes stale, ensuring smooth story progression from scene to scene without manual intervention
+- June 26, 2025. Resolved React hooks violation crash - eliminated conditional useEffect usage that was causing "Rendered more hooks than during the previous render" error, replaced with simple "Continue Story" button for scene transitions
 ```
 
 ## User Preferences

@@ -56,6 +56,8 @@ export default function StoryPage() {
     },
   });
 
+
+
   const makeDecisionMutation = useMutation({
     mutationFn: async ({ choice, sceneId }: { choice: Choice; sceneId: number }) => {
       // First, record the decision
@@ -264,27 +266,26 @@ export default function StoryPage() {
   // Only show loading if mutation is pending - not if we're just transitioning
   const showLoading = makeDecisionMutation.isPending;
 
-  // Auto-reload when scene data becomes stale after choice
-  useEffect(() => {
-    if (needsNextScene && !makeDecisionMutation.isPending && currentStory && progress) {
-      // Small delay to ensure backend has processed the scene generation
-      const timer = setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [needsNextScene, makeDecisionMutation.isPending]);
 
-  // Show loading when transitioning to next scene
-  if (needsNextScene) {
+
+  // Show continue button when scene data becomes stale after choice
+  if (needsNextScene && !makeDecisionMutation.isPending) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
-            <i className="fas fa-feather"></i>
+        <div className="text-center max-w-md">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4">
+            ⟳
           </div>
-          <p className="text-gray-300">Loading your next scene...</p>
+          <h2 className="text-xl text-cinema-gold mb-4">Continue Your Legend</h2>
+          <p className="text-gray-300 mb-6">
+            Your next scene is ready. Click to continue your story.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-6 py-3 bg-cinema-gold text-cinema-black rounded-lg font-semibold hover:bg-cinema-gold/90"
+          >
+            Continue Story
+          </button>
         </div>
       </div>
     );
