@@ -96,6 +96,7 @@ export interface Scene {
   atmosphere?: AtmosphereData;
   internalMonologue?: string;
   cinematicCut?: string;
+  interactivePrompts?: string[];
 }
 
 export interface Choice {
@@ -104,6 +105,7 @@ export interface Choice {
   description: string;
   riskLevel: "low" | "medium" | "high";
   type: "analytical" | "diplomatic" | "aggressive" | "passive" | "mythic" | "sacrificial";
+  characterEngagement?: string;
   emotionalImpact: {
     suspicion?: number;
     trust?: number;
@@ -148,10 +150,13 @@ export interface DirectorStyle {
 }
 
 export interface CinematographyStyle {
-  colorPalette: string[];
-  lighting: "noir" | "golden-hour" | "stark" | "ethereal" | "gritty";
-  cameraMovement: "static" | "fluid" | "handheld" | "sweeping";
-  visualMetaphors: string[];
+  lighting: string;
+  framing: string;
+  pace: string;
+  subtext: string;
+  colorPalette?: string[];
+  cameraMovement?: "static" | "fluid" | "handheld" | "sweeping";
+  visualMetaphors?: string[];
 }
 
 export interface AtmosphereData {

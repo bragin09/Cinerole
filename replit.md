@@ -126,6 +126,7 @@ Changelog:
 - June 26, 2025. Implemented AI-powered dynamic story generation with OpenAI integration for intelligent content creation
 - June 26, 2025. Added director style and story format selection to custom movie creation with 6 director styles (Nolan, Tarantino, Malick, Kubrick, Scorsese, Wright) and 6 story formats (Original, Sequel, Prequel, Remake, Alternate Universe, Spin-off)
 - June 26, 2025. Implemented IMMERSION LOCK protocols for narrative engine - all storytelling now uses cinematic realism with literary depth, never referencing artificial elements, building trust through silence and subtext
+- June 26, 2025. Added three-layer narrative architecture: Live Novel Mode (second-person literary prose), Cinematic Scene Mode (director-specific visual language with performance subtext), and Interactive Game Layer (deep character engagement with personal questions and scenario exploration)
 ```
 
 ## User Preferences

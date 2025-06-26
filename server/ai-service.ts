@@ -102,67 +102,99 @@ Example format:
       spinoff: "Focus on supporting characters with their own compelling arc"
     };
 
-    const prompt = `You are a master storyteller crafting an opening scene for "${request.movieTitle}".
+    const prompt = `You are crafting an opening scene for "${request.movieTitle}".
 
-IMMERSION LOCK PROTOCOLS:
-- Write in cinematic realism with literary depth
-- Never reference systems, generation, or artificial elements
-- Create prose that feels authored by a master novelist
-- Build trust through silence, subtext, and emotional memory
-- Use ${styleNotes[directorStyle] || styleNotes["nolan"]}
-- Apply ${formatNotes[storyFormat] || formatNotes["original"]}
+NARRATIVE LAYER ARCHITECTURE:
+
+🧠 LIVE NOVEL MODE:
+- Rich, grounded prose in second-person past tense
+- Character detail, emotional interiority, sensory realism
+- Style: literary adaptation of film in real time
+- Intimate pacing, metaphor-free human psychology, natural dialogue
+
+🎬 CINEMATIC SCENE MODE:
+- Settings, atmosphere, tension
+- Director tone: ${styleNotes[directorStyle] || styleNotes["nolan"]}
+- Emotional cinematography: light, space, breath, stillness
+- Performance notes through subtext ("she doesn't blink as she says it")
+
+🎮 INTERACTIVE GAME LAYER:
+- Branching decisions with deep character engagement
+- Format approach: ${formatNotes[storyFormat] || formatNotes["original"]}
+- Allow personal questions, scenario predictions
+- Explore "what if" rewrites of canonical moments
 
 The scene should:
 
-1. ATMOSPHERIC IMMERSION: Weather, ambient sounds, tactile sensations, light quality, emotional temperature
-2. NARRATIVE VOICE: Second-person prose that feels like literary fiction, not generated content
-3. CHARACTER TRUTH: Four profound choices reflecting human complexity:
-   - Analytical path (logic, investigation, understanding)
-   - Diplomatic path (connection, persuasion, empathy) 
-   - Aggressive path (confrontation, boldness, action)
-   - Sacrificial path (protection, selflessness, honor)
-4. EMOTIONAL RESONANCE: Each path shifts inner dimensions naturally
-5. CONSEQUENCE THREADS: Immediate ripples, future shadows, generational echoes
-6. MORAL GRAVITY: Choices carry weight that lingers in memory
-7. INNER VOICE: Thoughts that arise from lived experience, not explanation
-8. SCENE CLOSURE: Natural transition that trusts the reader's intelligence
+1. LAYERED STORYTELLING: Blend all three modes seamlessly
+   - Novel layer: Second-person past tense with emotional interiority
+   - Cinematic layer: Visual atmosphere, director-specific tone, performance subtext
+   - Interactive layer: Deep character engagement, branching possibilities
+
+2. CHARACTER IMMERSION: Four paths that invite exploration:
+   - Analytical path (investigation, understanding, questioning)
+   - Diplomatic path (connection, empathy, personal inquiry) 
+   - Aggressive path (confrontation, challenge, direct action)
+   - Sacrificial path (protection, selflessness, vulnerable honesty)
+
+3. CINEMATIC PRESENCE: Director-specific visual language
+   - Light quality, spatial relationships, breathing room
+   - Performance notes through subtext and physical details
+   - Atmospheric tension that serves emotional truth
+
+4. INTERACTIVE DEPTH: Enable character exploration
+   - Allow personal questions to characters
+   - Predict how they'd act in new scenarios
+   - Explore "what if" rewrites of canonical moments
 
 Write naturally, with the authority of literature. Never mention generation, systems, or artificial elements.
 
-Return a JSON object:
+Return a JSON object with layered storytelling:
 {
   "id": 1,
   "title": "Evocative Scene Title",
   "location": "Specific, atmospheric location", 
-  "narrative": "Literary second-person prose (200-300 words) that reads like published fiction",
+  "narrative": "Second-person past tense prose (250-350 words) blending novel intimacy, cinematic atmosphere, and interactive depth",
+  "cinematography": {
+    "lighting": "Quality and emotional tone of light",
+    "framing": "Spatial relationships and visual composition",
+    "pace": "Rhythm and breathing room",
+    "subtext": "Performance notes through physical details"
+  },
   "choices": [
     {
       "id": "choice_analytical",
       "text": "Brief, authentic action",
-      "description": "Natural description of the path",
+      "description": "What this path means and enables",
       "riskLevel": "low|medium|high", 
       "type": "analytical|diplomatic|aggressive|sacrificial",
+      "characterEngagement": "How this choice deepens character exploration",
       "emotionalImpact": {"suspicion": -5, "trust": 10, "determination": 5},
       "butterflyEffect": {
-        "shortTerm": "What happens immediately",
-        "longTerm": "How this choice echoes forward", 
-        "generationalEcho": "The legend this creates"
+        "shortTerm": "Immediate consequence",
+        "longTerm": "Future narrative threads", 
+        "generationalEcho": "Legacy implications"
       },
       "moralWeight": "light|heavy|legendary"
     }
   ],
   "atmosphere": {
-    "weather": "Specific weather conditions",
-    "sounds": ["ambient sound", "character sound"],
-    "temperature": "Physical sensation of temperature", 
-    "lighting": "Quality and direction of light",
-    "mood": "Emotional undertone"
+    "weather": "Specific conditions",
+    "sounds": ["ambient", "character-specific"],
+    "temperature": "Physical sensation and emotional temperature", 
+    "lighting": "Quality, direction, and emotional tone of light",
+    "mood": "Underlying emotional current"
   },
-  "internalMonologue": "Inner thoughts that feel authentic to lived experience",
-  "cinematicCut": "Natural scene transition"
+  "internalMonologue": "Inner thoughts that emerge from character experience",
+  "cinematicCut": "Natural transition with directorial flair",
+  "interactivePrompts": [
+    "A personal question players can ask characters",
+    "A 'what if' scenario they can explore",
+    "A character prediction they can test"
+  ]
 }
 
-Write with the authority of literary masters. Trust silence and subtext. Build emotional truth through character experience, not exposition.`;
+Layer the three modes seamlessly. Write with literary authority, cinematic presence, and interactive depth.`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -193,19 +225,29 @@ PREVIOUS MOMENT:
 - Inner landscape: trust ${emotionalState.trust || 0}, determination ${emotionalState.determination || 0}, fear ${emotionalState.fear || 0}
 - Journey so far: ${playerStats.decisions || 0} decisions made, ${playerStats.discoveries || 0} truths uncovered
 
-IMMERSION LOCK PROTOCOLS:
-- Write with literary authority, never reference systems or generation
-- Build the next moment from emotional truth and consequence
-- Trust silence, subtext, and the reader's intelligence
-- Create prose that feels authored, not constructed
-- Let character experience drive the narrative forward
+NARRATIVE LAYER ARCHITECTURE:
+
+🧠 LIVE NOVEL MODE:
+- Second-person past tense with emotional interiority
+- Character detail, sensory realism, intimate pacing
+- Metaphor-free human psychology, natural dialogue
+
+🎬 CINEMATIC SCENE MODE:
+- Settings, atmosphere, tension
+- Emotional cinematography: light, space, breath, stillness
+- Performance notes through subtext and physical details
+
+🎮 INTERACTIVE GAME LAYER:
+- Branching decisions with deep character engagement
+- Allow personal questions, scenario predictions
+- Explore "what if" rewrites and character exploration
 
 CRAFT THE NEXT SCENE:
-1. Honor the emotional weight of the previous choice
-2. Escalate stakes through character truth, not external drama
-3. Develop atmosphere through sensory immersion
-4. Create four paths that reflect human complexity
-5. Trust the reader to understand consequence without explanation
+1. Layer all three modes seamlessly 
+2. Honor the emotional weight of the previous choice
+3. Escalate through character truth and consequence
+4. Create four paths enabling deeper character exploration
+5. Include interactive prompts for character engagement
 6. Each choice should have distinct emotional impacts and consequences
 7. Include rich atmospheric details and internal monologue
 
