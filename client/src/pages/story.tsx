@@ -130,6 +130,8 @@ export default function StoryPage() {
             refetchStory(),
             refetchProgress()
           ]);
+          // Scroll to top of page when new scene loads
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (error) {
           console.error('Auto-refresh failed:', error);
         }
