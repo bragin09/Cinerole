@@ -1,10 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
-import { EnhancedChoiceSystem } from "@/components/enhanced-choice-system";
-import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats } from "@shared/schema";
 
@@ -13,20 +11,19 @@ export default function StoryPage() {
   const [location] = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { currentPlayer, currentProgress, setCurrentProgress } = useGameStore();
+  const { currentPlayer } = useGameStore();
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
+  const [autoRefreshTrigger, setAutoRefreshTrigger] = useState(0);
 
-  // Parse URL parameters from both path and query
+  // Parse URL parameters
   const urlParams = new URLSearchParams(window.location.search);
   const movieId = urlParams.get('movieId');
-  
-  // Extract story ID from URL path (e.g., /story/37) or query params
   const pathParts = location.split('/');
-  const storyIdFromPath = pathParts[2]; // /story/37 -> pathParts[2] = "37"
+  const storyIdFromPath = pathParts[2];
   const storyId = storyIdFromPath || urlParams.get('story');
 
   // Always call all queries - use enabled to control execution
-  const { data: story, isLoading: storyLoading } = useQuery<Story>({
+  const { data: story, isLoading: storyLoading, refetch: refetchStory } = useQuery<Story>({
     queryKey: [`/api/stories/${storyId || 'none'}`],
     enabled: !!storyId,
     queryFn: async () => {
@@ -41,11 +38,10 @@ export default function StoryPage() {
     enabled: !!movieId && !storyId,
   });
 
-  // Determine current story and ID
   const currentStory = story || stories?.[0];
   const currentStoryId = currentStory?.id?.toString() || storyId || '1';
 
-  const { data: progress, isLoading: progressLoading } = useQuery<StoryProgress>({
+  const { data: progress, isLoading: progressLoading, refetch: refetchProgress } = useQuery<StoryProgress>({
     queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`],
     enabled: !!currentPlayer && !!currentStoryId,
     queryFn: async () => {
@@ -55,59 +51,63 @@ export default function StoryPage() {
     },
   });
 
-  // Always define mutations at top level
+  // Decision mutation with automatic progression
   const makeDecisionMutation = useMutation({
     mutationFn: async ({ choice, sceneId }: { choice: Choice; sceneId: number }) => {
-      if (!currentStory || !progress) throw new Error('Missing story or progress data');
-      
       // Record the decision
-      const decisionResponse = await apiRequest("POST", `/api/stories/${currentStoryId}/decisions`, {
-        playerId: currentPlayer?.id || 1,
-        sceneId,
-        choiceId: choice.id,
-        choiceText: choice.text,
-        emotionalImpact: choice.emotionalImpact,
-        nextScene: sceneId + 1
+      const decisionResponse = await fetch(`/api/stories/${currentStoryId}/decisions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sceneId,
+          choiceId: choice.id,
+          choiceText: choice.text,
+          emotionalImpact: choice.emotionalImpact,
+        }),
       });
 
-      // Parse current scene for next scene generation
-      const scenes = Array.isArray(currentStory.scenes) 
-        ? currentStory.scenes as Scene[]
-        : JSON.parse(currentStory.scenes as string) as Scene[];
-      const currentScene = scenes.find(scene => scene.id === sceneId);
+      if (!decisionResponse.ok) throw new Error('Failed to record decision');
 
       // Generate next scene
       const nextSceneResponse = await fetch(`/api/stories/${currentStoryId}/next-scene`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          currentScene,
+          currentScene: {
+            id: sceneId,
+            title: "Current Scene",
+            location: "Current Location", 
+            narrative: "Current narrative",
+            choices: [choice],
+          },
           chosenAction: choice,
-          emotionalState: progress.emotionalState || {},
-          playerStats: progress.stats || {},
-          storyContext: `Player has made ${(progress.stats as any)?.decisions || 0} decisions in "${currentStory.title}"`
+          emotionalState: progress?.emotionalState || {
+            suspicion: 0, trust: 50, determination: 40, fear: 0,
+            confidence: 60, honor: 70, influence: 30, reputation: 50
+          },
+          playerStats: progress?.stats || {
+            decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
+            legendaryActs: 0, generationalImpact: 0
+          },
+          storyContext: currentStory?.description || "Story context"
         }),
       });
 
-      if (!nextSceneResponse.ok) {
-        throw new Error('Failed to generate next scene');
-      }
-
+      if (!nextSceneResponse.ok) throw new Error('Failed to generate next scene');
       const nextSceneData = await nextSceneResponse.json();
-      return { decision: decisionResponse, nextScene: nextSceneData };
+      return { decision: await decisionResponse.json(), nextScene: nextSceneData };
     },
     onSuccess: (data, variables) => {
       setChoiceHistory(prev => [...prev, variables.choice]);
       
-      // Simple approach: just trigger a refetch after a brief delay
+      // Trigger automatic refresh after a short delay
       setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
-        queryClient.invalidateQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
-      }, 1000);
+        setAutoRefreshTrigger(prev => prev + 1);
+      }, 1500);
       
       toast({
         title: "Choice Made",
-        description: "Loading next scene...",
+        description: "Your story continues...",
       });
     },
     onError: (error) => {
@@ -120,7 +120,22 @@ export default function StoryPage() {
     }
   });
 
-
+  // Auto-refresh effect
+  useEffect(() => {
+    if (autoRefreshTrigger > 0) {
+      const refreshData = async () => {
+        try {
+          await Promise.all([
+            refetchStory(),
+            refetchProgress()
+          ]);
+        } catch (error) {
+          console.error('Auto-refresh failed:', error);
+        }
+      };
+      refreshData();
+    }
+  }, [autoRefreshTrigger, refetchStory, refetchProgress]);
 
   // Early returns after all hooks
   if (storyLoading || storiesLoading || progressLoading) {
@@ -128,7 +143,7 @@ export default function StoryPage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
-            ◆
+            ⟳
           </div>
           <p className="text-gray-300">Loading your story...</p>
         </div>
@@ -136,68 +151,20 @@ export default function StoryPage() {
     );
   }
 
-  if (!currentStory) {
+  if (!currentStory || !progress) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl text-cinema-gold mb-4">Story Not Found</h2>
-          <p className="text-gray-300">Unable to load the requested story.</p>
+          <p className="text-red-400">Story not found</p>
         </div>
       </div>
     );
   }
 
-  if (!progress) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl text-cinema-gold mb-4">Progress Not Found</h2>
-          <p className="text-gray-300">Unable to load your story progress.</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Parse scenes
-  const scenes = Array.isArray(currentStory.scenes) 
-    ? currentStory.scenes as Scene[]
-    : JSON.parse(currentStory.scenes as string) as Scene[];
-  
+  // Parse scenes from story data
+  const scenes: Scene[] = Array.isArray(currentStory.scenes) ? currentStory.scenes : [];
   const currentScene = scenes.find(scene => scene.id === progress.currentScene);
   const needsNextScene = !currentScene && progress.currentScene > 1;
-
-  // Use effect to handle automatic progression when scene is missing
-  React.useEffect(() => {
-    if (needsNextScene && !makeDecisionMutation.isPending) {
-      const timer = setTimeout(async () => {
-        try {
-          // Force refetch of both queries
-          await Promise.all([
-            queryClient.refetchQueries({ queryKey: [`/api/stories/${currentStoryId}`] }),
-            queryClient.refetchQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] })
-          ]);
-        } catch (error) {
-          console.error('Failed to auto-refresh:', error);
-        }
-      }, 1000);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [needsNextScene, makeDecisionMutation.isPending, currentStoryId, currentPlayer?.id, queryClient]);
-
-  // Show loading when scene is missing
-  if (needsNextScene && !makeDecisionMutation.isPending) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
-            ⟳
-          </div>
-          <p className="text-gray-300">Loading next scene...</p>
-        </div>
-      </div>
-    );
-  }
 
   // Show loading during mutation
   if (makeDecisionMutation.isPending) {
@@ -213,34 +180,45 @@ export default function StoryPage() {
     );
   }
 
+  // Show loading when waiting for next scene
+  if (needsNextScene) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            ⟳
+          </div>
+          <p className="text-gray-300">Loading next scene...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!currentScene) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl text-cinema-gold mb-4">Scene Not Found</h2>
-          <p className="text-gray-300">Current scene data is not available.</p>
+          <p className="text-red-400">Scene not found</p>
         </div>
       </div>
     );
   }
 
   const handleChoiceSelect = (choice: Choice) => {
-    if (makeDecisionMutation.isPending) return;
-    
     makeDecisionMutation.mutate({
       choice,
-      sceneId: currentScene.id
+      sceneId: currentScene.id,
     });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black">
+    <div className="min-h-screen bg-gradient-to-b from-cinema-black via-cinema-dark to-cinema-black">
       <div className="container mx-auto px-4 py-8">
         <EnhancedStoryScene
           scene={currentScene}
           emotionalState={progress.emotionalState as EmotionalState}
           stats={progress.stats as PlayerStats}
-          progress={progress.progressPercentage}
+          progress={(progress.currentScene / 10) * 100}
           onChoiceSelect={handleChoiceSelect}
           isLoading={makeDecisionMutation.isPending}
           directorStyle="nolan"
