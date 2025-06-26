@@ -72,7 +72,7 @@ function PlayerInitializer() {
     };
 
     initializePlayer();
-  }, [currentPlayer, setCurrentPlayer]);
+  }, [setCurrentPlayer]); // Remove currentPlayer from dependencies to prevent infinite loop
 
   return null;
 }
