@@ -8,12 +8,14 @@ import Home from "@/pages/home";
 import Library from "@/pages/library";
 import StoryPage from "@/pages/story";
 import ApiIntegration from "@/pages/api-integration";
+import NarrativeEngine from "@/pages/narrative-engine";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={NarrativeEngine} />
+      <Route path="/home" component={Home} />
       <Route path="/library" component={Library} />
       <Route path="/story" component={StoryPage} />
       <Route path="/stories" component={StoryPage} />

@@ -85,13 +85,17 @@ export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
 export type InsertStoryProgress = z.infer<typeof insertStoryProgressSchema>;
 export type InsertDecision = z.infer<typeof insertDecisionSchema>;
 
-// Additional types for frontend use
+// Enhanced narrative engine types
 export interface Scene {
   id: number;
   title: string;
   location: string;
   narrative: string;
   choices: Choice[];
+  cinematography?: CinematographyStyle;
+  atmosphere?: AtmosphereData;
+  internalMonologue?: string;
+  cinematicCut?: string;
 }
 
 export interface Choice {
@@ -99,14 +103,19 @@ export interface Choice {
   text: string;
   description: string;
   riskLevel: "low" | "medium" | "high";
-  type: "analytical" | "diplomatic" | "aggressive" | "passive";
+  type: "analytical" | "diplomatic" | "aggressive" | "passive" | "mythic" | "sacrificial";
   emotionalImpact: {
     suspicion?: number;
     trust?: number;
     determination?: number;
     fear?: number;
     confidence?: number;
+    honor?: number;
+    influence?: number;
+    reputation?: number;
   };
+  butterflyEffect?: ButterflyEffect;
+  moralWeight?: "light" | "heavy" | "legendary";
 }
 
 export interface EmotionalState {
@@ -115,6 +124,9 @@ export interface EmotionalState {
   determination: number;
   fear: number;
   confidence: number;
+  honor: number;
+  influence: number;
+  reputation: number;
 }
 
 export interface PlayerStats {
@@ -122,4 +134,92 @@ export interface PlayerStats {
   alliances: number;
   betrayals: number;
   discoveries: number;
+  legendaryActs: number;
+  generationalImpact: number;
+}
+
+export interface DirectorStyle {
+  id: string;
+  name: string;
+  description: string;
+  cinematography: CinematographyStyle;
+  pacing: "slow-burn" | "explosive" | "contemplative" | "relentless";
+  themes: string[];
+}
+
+export interface CinematographyStyle {
+  colorPalette: string[];
+  lighting: "noir" | "golden-hour" | "stark" | "ethereal" | "gritty";
+  cameraMovement: "static" | "fluid" | "handheld" | "sweeping";
+  visualMetaphors: string[];
+}
+
+export interface AtmosphereData {
+  weather: string;
+  sounds: string[];
+  temperature: string;
+  lighting: string;
+  mood: string;
+}
+
+export interface ButterflyEffect {
+  shortTerm: string;
+  longTerm: string;
+  generationalEcho?: string;
+}
+
+export interface PlayerArchetype {
+  id: string;
+  name: "Martyr" | "Tyrant" | "Ghost" | "Redeemer" | "Prophet" | "Destroyer" | "Builder";
+  description: string;
+  traits: string[];
+  progressPercent: number;
+}
+
+export interface EchoLedger {
+  choices: EchoEntry[];
+  betrayals: EchoEntry[];
+  regrets: EchoEntry[];
+  redemptions: EchoEntry[];
+}
+
+export interface EchoEntry {
+  id: string;
+  type: "choice" | "betrayal" | "regret" | "redemption";
+  description: string;
+  sceneId: number;
+  timestamp: Date;
+  emotionalWeight: number;
+  resolved: boolean;
+}
+
+export interface LivingWorldMap {
+  territories: Territory[];
+  relationships: NPCRelationship[];
+  powerDynamics: PowerStructure[];
+}
+
+export interface Territory {
+  id: string;
+  name: string;
+  status: "controlled" | "contested" | "lost" | "legendary";
+  influence: number;
+  reputation: "feared" | "loved" | "respected" | "forgotten";
+}
+
+export interface NPCRelationship {
+  npcId: string;
+  name: string;
+  relationship: "ally" | "enemy" | "neutral" | "complex";
+  loyalty: number;
+  fear: number;
+  admiration: number;
+  history: string[];
+}
+
+export interface PowerStructure {
+  faction: string;
+  playerInfluence: number;
+  tension: number;
+  nextEvent?: string;
 }

@@ -175,7 +175,16 @@ export class MemStorage implements IStorage {
           id: 3,
           title: "The Bird's True Value",
           location: "Sam Spade's Office • Late Night",
-          narrative: "The mysterious woman's words echo in your mind: 'The bird is more valuable than you can imagine.' Your partner Miles is dead, and you're certain she knows more than she's letting on. The police will be here soon, and you need to decide your next move.",
+          narrative: "The rain hammers against your office windows like bullets on tin. The mysterious woman sits across from you, her cigarette smoke curling through shafts of neon light bleeding in from the street. 'The bird is more valuable than you can imagine,' she whispers, but her eyes hold secrets darker than the San Francisco fog. Miles is dead. Your partner, your friend, gunned down in an alley that reeks of betrayal. The police sirens wail in the distance, growing closer.",
+          internalMonologue: "You feel the weight of every choice pressing down like the city's shadows. This moment will define not just the case, but the legend you become. Will you be the detective who trusted too easily, or the one who saw through every lie? The myth of Sam Spade hangs in the balance, waiting for your next move to forge its destiny.",
+          cinematicCut: "The camera holds on your weathered hands as they drum against the desk... the sound of destiny keeping time.",
+          atmosphere: {
+            weather: "Heavy rain batters the windows",
+            sounds: ["police sirens", "raindrops on glass", "distant traffic", "her nervous breathing"],
+            temperature: "Cold night air seeps through old window frames",
+            lighting: "Harsh neon light cuts through venetian blind shadows",
+            mood: "Tension crackles like electricity before a storm"
+          },
           choices: [
             {
               id: "confront_woman",
@@ -183,7 +192,13 @@ export class MemStorage implements IStorage {
               description: "This could force her hand, but she might flee or become hostile.",
               riskLevel: "high",
               type: "aggressive",
-              emotionalImpact: { suspicion: 20, trust: -15, determination: 10 }
+              moralWeight: "heavy",
+              emotionalImpact: { suspicion: 20, trust: -15, determination: 10, honor: 5 },
+              butterflyEffect: {
+                shortTerm: "She breaks down and reveals the truth about the falcon",
+                longTerm: "Your reputation as an uncompromising detective spreads through the city",
+                generationalEcho: "Future detectives will study your direct approach to breaking suspects"
+              }
             },
             {
               id: "search_desk",
@@ -191,7 +206,12 @@ export class MemStorage implements IStorage {
               description: "Gather evidence first, but risk being caught tampering with the scene.",
               riskLevel: "medium",
               type: "analytical",
-              emotionalImpact: { determination: 15, suspicion: 10 }
+              moralWeight: "light",
+              emotionalImpact: { determination: 15, suspicion: 10, influence: 5 },
+              butterflyEffect: {
+                shortTerm: "You discover a hidden map revealing the falcon's location",
+                longTerm: "Your methodical approach becomes your signature style"
+              }
             },
             {
               id: "play_along",
@@ -199,7 +219,26 @@ export class MemStorage implements IStorage {
               description: "Maintain the facade and gather information through patience.",
               riskLevel: "low",
               type: "diplomatic",
-              emotionalImpact: { trust: 5, confidence: 10 }
+              moralWeight: "light",
+              emotionalImpact: { trust: 5, confidence: 10, reputation: 8 },
+              butterflyEffect: {
+                shortTerm: "She leads you deeper into the conspiracy",
+                longTerm: "Your patience becomes legendary among informants who trust you"
+              }
+            },
+            {
+              id: "protect_her",
+              text: "Warn her about the danger she's in",
+              description: "Show compassion despite the betrayal - perhaps there's more to her story.",
+              riskLevel: "high",
+              type: "mythic",
+              moralWeight: "legendary",
+              emotionalImpact: { honor: 25, trust: 15, reputation: -10, confidence: 5 },
+              butterflyEffect: {
+                shortTerm: "She becomes a valuable ally instead of an enemy",
+                longTerm: "Your compassion changes how the underworld sees private detectives",
+                generationalEcho: "Your choice to show mercy becomes a defining moment in detective folklore"
+              }
             }
           ]
         }
@@ -207,7 +246,7 @@ export class MemStorage implements IStorage {
     };
 
     const storyId = this.currentStoryId++;
-    this.stories.set(storyId, { ...malteseStory, id: storyId });
+    this.stories.set(storyId, { ...malteseStory, id: storyId, currentScene: 1 });
 
     // Create a sample player
     const samplePlayer: InsertPlayer = {
@@ -217,7 +256,12 @@ export class MemStorage implements IStorage {
     };
 
     const playerId = this.currentPlayerId++;
-    this.players.set(playerId, { ...samplePlayer, id: playerId, createdAt: new Date() });
+    this.players.set(playerId, { 
+      ...samplePlayer, 
+      id: playerId, 
+      createdAt: new Date(),
+      currentStoryId: samplePlayer.currentStoryId || null 
+    });
 
     // Create sample story progress
     const sampleProgress: InsertStoryProgress = {
@@ -233,19 +277,30 @@ export class MemStorage implements IStorage {
         trust: 30,
         determination: 85,
         fear: 20,
-        confidence: 65
+        confidence: 65,
+        honor: 45,
+        influence: 25,
+        reputation: 60
       },
       progressPercentage: 67,
       stats: {
         decisions: 12,
         alliances: 3,
         betrayals: 1,
-        discoveries: 8
+        discoveries: 8,
+        legendaryActs: 1,
+        generationalImpact: 0
       }
     };
 
     const progressId = this.currentProgressId++;
-    this.storyProgress.set(progressId, { ...sampleProgress, id: progressId, updatedAt: new Date() });
+    this.storyProgress.set(progressId, { 
+      ...sampleProgress, 
+      id: progressId, 
+      updatedAt: new Date(),
+      currentScene: sampleProgress.currentScene,
+      progressPercentage: sampleProgress.progressPercentage
+    });
   }
 
   async getMovies(): Promise<Movie[]> {

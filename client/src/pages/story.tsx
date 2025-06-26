@@ -1,10 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
-import { StoryScene } from "@/components/story-scene";
+import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats } from "@shared/schema";
+import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, PlayerArchetype } from "@shared/schema";
 
 export default function StoryPage() {
   const [location] = useLocation();
@@ -100,15 +100,26 @@ export default function StoryPage() {
     );
   }
 
+  // Sample archetype for demo purposes
+  const currentArchetype: PlayerArchetype = {
+    id: "redeemer",
+    name: "Redeemer",
+    description: "One who seeks to right the wrongs of the past",
+    traits: ["Compassionate", "Just", "Hopeful", "Healing"],
+    progressPercent: 35
+  };
+
   return (
     <div className="min-h-screen py-12 px-6">
-      <StoryScene
+      <EnhancedStoryScene
         scene={currentScene}
         emotionalState={progress.emotionalState as EmotionalState}
         stats={progress.stats as PlayerStats}
         progress={progress.progressPercentage}
+        archetype={currentArchetype}
         onChoiceSelect={handleChoiceSelect}
         isLoading={makeDecisionMutation.isPending}
+        directorStyle="nolan"
       />
     </div>
   );

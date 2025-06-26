@@ -1,8 +1,8 @@
-# CineRole - Interactive Movie Roleplay System
+# CineRole - Bleeding-Edge Cinematic Narrative Engine
 
 ## Overview
 
-CineRole is an interactive cinema experience platform that transforms iconic films into emotionally immersive, second-person interactive stories. Players become central characters in living, evolving narratives shaped by their decisions, with real-time emotional state tracking and complex branching storylines.
+CineRole is a revolutionary AAA-caliber cinematic narrative operating system that transforms iconic films into emotionally intelligent, second-person interactive experiences. This isn't just storytelling—it's myth-making. Players don't simulate a story; they forge living legends from their soul and the world's memory, with advanced systems for emotional tracking, butterfly effects, generational echoes, and archetype evolution.
 
 ## System Architecture
 
@@ -98,15 +98,34 @@ CineRole is an interactive cinema experience platform that transforms iconic fil
 - **NODE_ENV**: Controls development vs production behavior
 - **REPL_ID**: Enables Replit-specific development features
 
+## Enhanced Narrative Systems
+
+### Advanced Features
+- **Director Style Selection**: Nolan, Tarantino, Malick, Kubrick cinematography styles
+- **Player Archetype Evolution**: Martyr, Tyrant, Ghost, Redeemer progression tracking
+- **Butterfly Effect Engine**: Short-term, long-term, and generational consequences
+- **Enhanced Emotional States**: 8-dimensional emotional tracking (suspicion, trust, determination, fear, confidence, honor, influence, reputation)
+- **Moral Weight System**: Light, heavy, and legendary choices with lasting impact
+- **Internal Monologue**: "Voice of the Myth" second-person narrative
+- **Atmospheric Immersion**: Weather, sounds, temperature, lighting, mood tracking
+- **Cinematic Cuts**: Scene-ending quotes and transitions
+
+### Narrative Engine Pages
+- **Myth-maker Setup**: Complete story configuration with director styles and formats
+- **Enhanced Story Experience**: Immersive scenes with atmospheric details and archetype tracking
+- **Living Legend Progress**: Advanced stats including legendary acts and generational impact
+
 ## Changelog
 
 ```
 Changelog:
-- June 26, 2025. Initial setup
+- June 26, 2025. Initial setup - Basic movie roleplay system
+- June 26, 2025. Enhanced to bleeding-edge narrative engine with director styles, archetypes, butterfly effects, and advanced emotional intelligence systems
 ```
 
 ## User Preferences
 
 ```
 Preferred communication style: Simple, everyday language.
+Enhanced vision: AAA-caliber cinematic narrative engine that creates living legends rather than simple stories.
 ```
