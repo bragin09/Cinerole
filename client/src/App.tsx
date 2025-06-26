@@ -10,6 +10,7 @@ import StoryPage from "@/pages/story";
 import ApiIntegration from "@/pages/api-integration";
 import NarrativeEngine from "@/pages/narrative-engine";
 import CustomMovie from "@/pages/custom-movie";
+import MoodDemo from "@/pages/mood-demo";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/story" component={StoryPage} />
       <Route path="/stories" component={StoryPage} />
       <Route path="/custom-movie" component={CustomMovie} />
+      <Route path="/mood-demo" component={MoodDemo} />
       <Route path="/api-integration" component={ApiIntegration} />
       <Route component={NotFound} />
     </Switch>

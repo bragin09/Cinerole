@@ -11,6 +11,7 @@ export function Header() {
     { name: "Library", href: "/library" },
     { name: "Create Custom", href: "/custom-movie", icon: Wand2 },
     { name: "My Stories", href: "/stories" },
+    { name: "Mood Demo", href: "/mood-demo" },
     { name: "API Integration", href: "/api-integration" }
   ];
 

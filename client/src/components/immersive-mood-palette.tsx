@@ -26,24 +26,38 @@ export function ImmersiveMoodPalette({
     .sort(([,a], [,b]) => b - a)[0];
 
   return (
-    <div className="fixed top-4 right-4 z-50 bg-mood-background/80 backdrop-blur-sm border border-mood-border rounded-lg p-3 min-w-48">
-      <div className="text-xs font-medium text-mood-text mb-2">Story Atmosphere</div>
+    <div className="fixed top-4 right-4 z-50 backdrop-blur-sm rounded-lg p-3 min-w-48 transition-all duration-1000"
+         style={{ 
+           backgroundColor: `var(--mood-background)`,
+           borderColor: `var(--mood-border)`,
+           boxShadow: `0 0 20px var(--mood-glow)`,
+           border: '1px solid'
+         }}>
+      <div className="text-xs font-medium mb-2 transition-colors duration-1000" 
+           style={{ color: `var(--mood-text)` }}>
+        Story Atmosphere
+      </div>
       
       <div className="flex items-center space-x-2 mb-2">
         <div 
-          className="w-3 h-3 rounded-full"
+          className="w-3 h-3 rounded-full mood-pulse transition-all duration-1000"
           style={{ backgroundColor: `var(--mood-primary)` }}
         />
-        <span className="text-sm text-mood-text capitalize">{moodDescription}</span>
+        <span className="text-sm capitalize transition-colors duration-1000" 
+              style={{ color: `var(--mood-text)` }}>
+          {moodDescription}
+        </span>
       </div>
 
       {dominantEmotion && dominantEmotion[1] > 20 && (
         <div className="space-y-1">
-          <div className="text-xs text-mood-text/70">
+          <div className="text-xs transition-colors duration-1000" 
+               style={{ color: `var(--mood-text)` }}>
             {dominantEmotion[0]}: {Math.round(dominantEmotion[1])}%
           </div>
           
-          <div className="w-full bg-mood-shadow rounded-full h-1.5">
+          <div className="w-full rounded-full h-1.5 transition-all duration-1000"
+               style={{ backgroundColor: `var(--mood-shadow)` }}>
             <div 
               className="h-1.5 rounded-full transition-all duration-1000 ease-out"
               style={{ 
@@ -56,7 +70,8 @@ export function ImmersiveMoodPalette({
         </div>
       )}
 
-      <div className="text-xs text-mood-text/50 mt-2 capitalize">
+      <div className="text-xs mt-2 capitalize transition-colors duration-1000" 
+           style={{ color: `var(--mood-text)`, opacity: 0.7 }}>
         {directorStyle} style
       </div>
     </div>
