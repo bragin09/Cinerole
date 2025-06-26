@@ -54,13 +54,23 @@ export default function Library() {
   };
 
   return (
-    <div className="min-h-screen py-12 px-6">
+    <div className="min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black py-12 px-6">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-4xl font-cinematic text-cinema-gold">Cinematic Library</h1>
-          
-          {/* Collapsed Filter Controls - Single Line */}
-          <div className="flex items-center space-x-4">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl md:text-6xl font-cinematic text-transparent bg-clip-text bg-gradient-to-r from-cinema-gold via-yellow-300 to-cinema-gold mb-6 tracking-wider">
+            Cinematic Library
+          </h1>
+          <p className="text-xl text-gray-300 mb-4">Step into legendary stories as the protagonist</p>
+          <p className="text-gray-400 max-w-2xl mx-auto">
+            Experience iconic films from the inside out. Your choices shape the narrative as you become part of cinema history.
+          </p>
+        </div>
+        
+        <div className="flex items-center justify-center mb-8">
+          <Card className="bg-cinema-charcoal/95 backdrop-blur-md border-gray-700/50 shadow-xl">
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-6">
+                <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-2">
               <Filter className="w-4 h-4 text-gray-400" />
               <Select value={selectedGenre} onValueChange={setSelectedGenre}>
