@@ -138,6 +138,8 @@ Changelog:
 - June 26, 2025. Fixed choice generation and text visibility issues - resolved AI prompt templates to generate exactly four distinct choices instead of one, upgraded to GPT-4o model, improved text contrast and readability across all choice components with enhanced CSS styling and proper color schemes
 - June 26, 2025. Fixed AI JSON parsing errors preventing custom movie creation - resolved markdown code block handling in AI responses, updated all AI service methods to GPT-4o model, and ensured proper JSON extraction from AI-generated content
 - June 26, 2025. Enhanced interface text visibility across all components - fixed invisible button text in example sections, improved contrast ratios for all interactive elements, and added comprehensive CSS rules to ensure readable text throughout the application
+- June 26, 2025. Fixed choice button formatting and layout issues - resolved text overlap in decision choices, improved spacing and visual hierarchy, and enhanced button height to properly display both choice text and descriptions
+- June 26, 2025. Resolved story freezing after choice selection - fixed loading state management, added proper timeout handling for AI scene generation, improved error handling, and ensured smooth transitions between story scenes
 ```
 
 ## User Preferences

@@ -56,26 +56,44 @@ export default function StoryPage() {
         nextScene: sceneId + 1
       });
 
-      // Generate the next scene dynamically
-      const nextSceneResponse = await fetch(`/api/stories/${currentStoryId}/next-scene`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          currentScene: currentScene,
-          chosenAction: choice,
-          emotionalState: progress?.emotionalState || {},
-          playerStats: progress?.stats || {},
-          storyContext: `Player has made ${(progress?.stats as any)?.decisions || 0} decisions in "${currentStory?.title}"`
-        })
-      });
+      // Generate the next scene dynamically with timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
 
-      if (!nextSceneResponse.ok) {
-        throw new Error('Failed to generate next scene');
+      try {
+        const nextSceneResponse = await fetch(`/api/stories/${currentStoryId}/next-scene`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            currentScene: currentScene,
+            chosenAction: choice,
+            emotionalState: progress?.emotionalState || {},
+            playerStats: progress?.stats || {},
+            storyContext: `Player has made ${(progress?.stats as any)?.decisions || 0} decisions in "${currentStory?.title}"`
+          }),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!nextSceneResponse.ok) {
+          throw new Error(`Failed to generate next scene: ${nextSceneResponse.status}`);
+        }
+
+        const nextSceneData = await nextSceneResponse.json();
+        return { decision: decisionResponse, nextScene: nextSceneData };
+      } catch (error: unknown) {
+        clearTimeout(timeoutId);
+        if ((error as Error)?.name === 'AbortError') {
+          throw new Error('Story generation timed out. Please try again.');
+        }
+        throw error;
       }
-
-      return { decision: decisionResponse, nextScene: await nextSceneResponse.json() };
     },
     onSuccess: () => {
+      // Reset transition state first
+      setIsTransitioning(false);
+      
       // Invalidate and refetch both story and progress to get the new scene
       queryClient.invalidateQueries({ 
         queryKey: [`/api/stories/${currentStoryId}`] 
@@ -83,6 +101,7 @@ export default function StoryPage() {
       queryClient.invalidateQueries({ 
         queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] 
       });
+      
       toast({
         title: "Your Legend Continues",
         description: "The story evolves based on your choice...",
@@ -90,6 +109,7 @@ export default function StoryPage() {
     },
     onError: (error) => {
       console.error('Decision error:', error);
+      setIsTransitioning(false); // Reset loading state on error
       toast({
         title: "Story Weaving Failed",
         description: "Could not continue the narrative. Please try again.",
@@ -99,15 +119,12 @@ export default function StoryPage() {
   });
 
   const handleChoiceSelect = (choice: Choice) => {
-    if (!currentStory || !progress) return;
+    if (!currentStory || !progress || makeDecisionMutation.isPending) return;
 
     setIsTransitioning(true);
     setChoiceHistory(prev => [...prev, choice]);
     const currentSceneId = progress.currentScene;
     makeDecisionMutation.mutate({ choice, sceneId: currentSceneId });
-    
-    // Reset transition after delay
-    setTimeout(() => setIsTransitioning(false), 2000);
   };
 
   const handleNextScene = (nextScene: Scene) => {
@@ -170,7 +187,10 @@ export default function StoryPage() {
   // This happens when the story progresses beyond the initially generated scenes
   const needsNextScene = !currentScene && progress.currentScene > 1;
 
-  if (needsNextScene) {
+  // Show loading if mutation is pending or transitioning
+  const showLoading = makeDecisionMutation.isPending || isTransitioning;
+
+  if (needsNextScene || showLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
