@@ -96,39 +96,19 @@ export default function StoryPage() {
       const nextSceneData = await nextSceneResponse.json();
       return { decision: decisionResponse, nextScene: nextSceneData };
     },
-    onSuccess: async (data, variables) => {
+    onSuccess: (data, variables) => {
       setChoiceHistory(prev => [...prev, variables.choice]);
       
-      // Update progress to next scene
-      const updatedProgress = {
-        ...progress!,
-        currentScene: variables.sceneId + 1,
-        progressPercentage: Math.min(100, ((variables.sceneId + 1) / 10) * 100)
-      };
-      
-      setCurrentProgress(updatedProgress);
-      
-      // Automatically update progress via API and refresh data
-      try {
-        await fetch(`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            currentScene: variables.sceneId + 1
-          }),
-        });
-        
-        // Force refresh of story and progress data
+      // Simple approach: just trigger a refetch after a brief delay
+      setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
         queryClient.invalidateQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
-        
-        toast({
-          title: "Choice Made",
-          description: "Your story continues...",
-        });
-      } catch (error) {
-        console.error('Failed to update progress:', error);
-      }
+      }, 1000);
+      
+      toast({
+        title: "Choice Made",
+        description: "Loading next scene...",
+      });
     },
     onError: (error) => {
       console.error('Decision error:', error);
@@ -186,7 +166,26 @@ export default function StoryPage() {
   const currentScene = scenes.find(scene => scene.id === progress.currentScene);
   const needsNextScene = !currentScene && progress.currentScene > 1;
 
-  // Automatically show loading when scene is missing (it will auto-reload from the onSuccess handler)
+  // Use effect to handle automatic progression when scene is missing
+  React.useEffect(() => {
+    if (needsNextScene && !makeDecisionMutation.isPending) {
+      const timer = setTimeout(async () => {
+        try {
+          // Force refetch of both queries
+          await Promise.all([
+            queryClient.refetchQueries({ queryKey: [`/api/stories/${currentStoryId}`] }),
+            queryClient.refetchQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] })
+          ]);
+        } catch (error) {
+          console.error('Failed to auto-refresh:', error);
+        }
+      }, 1000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [needsNextScene, makeDecisionMutation.isPending, currentStoryId, currentPlayer?.id, queryClient]);
+
+  // Show loading when scene is missing
   if (needsNextScene && !makeDecisionMutation.isPending) {
     return (
       <div className="min-h-screen flex items-center justify-center">

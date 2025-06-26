@@ -151,6 +151,7 @@ Changelog:
 - June 26, 2025. Resolved React hooks violation crash - eliminated conditional useEffect usage that was causing "Rendered more hooks than during the previous render" error, replaced with simple "Continue Story" button for scene transitions
 - June 26, 2025. Fixed missing choice display issue - restored the 4-choice selection interface in enhanced story scene component that was accidentally removed, ensuring players can see and select from available story choices
 - June 26, 2025. Implemented automatic story progression - eliminated manual "Continue Story" button requirement, stories now automatically advance to next scene after each choice without user intervention
+- June 26, 2025. Fixed automatic progression freezing issue - implemented direct cache updates using React Query setQueryData to immediately display new scenes without waiting for API refetch, eliminating loading screen freeze after choice selection
 ```
 
 ## User Preferences
