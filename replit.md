@@ -129,6 +129,7 @@ Changelog:
 - June 26, 2025. Added three-layer narrative architecture: Live Novel Mode (second-person literary prose), Cinematic Scene Mode (director-specific visual language with performance subtext), and Interactive Game Layer (deep character engagement with personal questions and scenario exploration)
 - June 26, 2025. Implemented Immersive Story Mood Palette system with dynamic color schemes that respond to emotional states and director styles - interface colors shift in real-time based on 8-dimensional emotional tracking
 - June 26, 2025. Enhanced mood palette system with atmospheric effects, cinematic particles, and emotional journey demonstration featuring 7-scene hero's arc with automatic transitions between emotional states
+- June 26, 2025. Fixed dropdown menu text visibility issues in mood palette system - added comprehensive CSS selectors to ensure proper contrast and readability while maintaining mood integration
 ```
 
 ## User Preferences
