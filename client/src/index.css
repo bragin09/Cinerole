@@ -88,6 +88,19 @@ button:not(.bg-gradient-to-r) {
   color: white !important;
 }
 
+/* Movie card text visibility */
+.movie-card h3,
+.movie-card p {
+  color: white !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
+  font-weight: 600 !important;
+}
+
+.movie-card p {
+  color: rgb(209, 213, 219) !important;
+  font-weight: 500 !important;
+}
+
 /* Example buttons specific styling */
 .grid button {
   background-color: rgba(31, 41, 55, 0.6) !important;
