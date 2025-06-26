@@ -119,7 +119,7 @@ Example format:
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
         temperature: 0.8,
         max_tokens: 500
@@ -128,7 +128,15 @@ Example format:
       const content = response.choices[0]?.message?.content?.trim();
       if (!content) throw new Error('No response from AI');
 
-      return JSON.parse(content);
+      // Clean the response - remove markdown code blocks if present
+      let cleanContent = content;
+      if (content.startsWith('```json')) {
+        cleanContent = content.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (content.startsWith('```')) {
+        cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+
+      return JSON.parse(cleanContent);
     } catch (error) {
       console.error('AI Movie Generation Error:', error);
       throw new Error('Failed to generate movie with AI');
@@ -318,7 +326,15 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
       const content = response.choices[0]?.message?.content?.trim();
       if (!content) throw new Error('No response from AI');
 
-      const scene = JSON.parse(content);
+      // Clean the response - remove markdown code blocks if present
+      let cleanContent = content;
+      if (content.startsWith('```json')) {
+        cleanContent = content.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (content.startsWith('```')) {
+        cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+
+      const scene = JSON.parse(cleanContent);
       
       // Ensure unique choice IDs to prevent React key warnings
       if (scene.choices && Array.isArray(scene.choices)) {
@@ -482,7 +498,15 @@ Return JSON with this exact structure and FOUR choices:
       const content = response.choices[0]?.message?.content?.trim();
       if (!content) throw new Error('No response from AI');
 
-      const scene = JSON.parse(content);
+      // Clean the response - remove markdown code blocks if present
+      let cleanContent = content;
+      if (content.startsWith('```json')) {
+        cleanContent = content.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (content.startsWith('```')) {
+        cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+
+      const scene = JSON.parse(cleanContent);
       scene.id = currentScene.id + 1;
       
       // Ensure unique choice IDs to prevent React key warnings

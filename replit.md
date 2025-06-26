@@ -136,6 +136,7 @@ Changelog:
 - June 26, 2025. Fixed "Begin Your Legend" button functionality with comprehensive debugging - resolved player creation logic, story progress validation, and story loading routing issues for seamless custom movie to interactive story transition
 - June 26, 2025. Implemented dynamic story continuation system - fixed premature story endings by adding AI-powered next scene generation, enhanced story structure requirements for 8-12 scene narratives, and integrated proper scene progression to prevent "Story Complete" after single interactions
 - June 26, 2025. Fixed choice generation and text visibility issues - resolved AI prompt templates to generate exactly four distinct choices instead of one, upgraded to GPT-4o model, improved text contrast and readability across all choice components with enhanced CSS styling and proper color schemes
+- June 26, 2025. Fixed AI JSON parsing errors preventing custom movie creation - resolved markdown code block handling in AI responses, updated all AI service methods to GPT-4o model, and ensured proper JSON extraction from AI-generated content
 ```
 
 ## User Preferences
