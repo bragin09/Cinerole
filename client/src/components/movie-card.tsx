@@ -18,10 +18,10 @@ export function MovieCard({ movie, onClick }: MovieCardProps) {
           alt={`${movie.title} movie poster`}
           className="w-full h-80 object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity overlay" />
-        <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-full group-hover:translate-y-0 transition-transform details">
-          <h3 className="text-white font-semibold mb-1">{movie.title}</h3>
-          <p className="text-gray-300 text-sm">{movie.genre}</p>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent transition-opacity overlay" />
+        <div className="absolute bottom-0 left-0 right-0 p-4 transition-all duration-300 details">
+          <h3 className="text-white font-semibold mb-1 group-hover:text-cinema-gold transition-colors duration-300">{movie.title}</h3>
+          <p className="text-gray-300 text-sm group-hover:text-cinema-cream transition-colors duration-300">{movie.genre}</p>
         </div>
       </div>
     </div>
