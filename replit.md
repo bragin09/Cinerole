@@ -153,6 +153,9 @@ Changelog:
 - June 26, 2025. Implemented automatic story progression - eliminated manual "Continue Story" button requirement, stories now automatically advance to next scene after each choice without user intervention
 - June 26, 2025. Fixed automatic progression freezing issue - implemented direct cache updates using React Query setQueryData to immediately display new scenes without waiting for API refetch, eliminating loading screen freeze after choice selection
 - June 26, 2025. Resolved React hooks violation crashes - completely rebuilt story page component with proper hook ordering, eliminated conditional useEffect usage, and implemented clean automatic progression system using useEffect with autoRefreshTrigger state for seamless story flow
+- June 26, 2025. Fixed story progression and decision recording - resolved player ID lookup issue preventing choice submission, added updateStory database method for scene persistence, corrected scene parsing from JSON strings, and implemented proper scene advancement logic for continuous story flow without page reloads
+- June 26, 2025. Added custom user choice input system - integrated "Forge Your Own Path" button allowing players to create personalized story choices with custom text and descriptions, enhanced with AI processing for emotional impact calculation and seamless integration with existing choice system
+- June 26, 2025. Fixed button text visibility issues - resolved invisible text on custom choice buttons by adding proper text color classes and contrast ratios for optimal readability across all interactive elements
 ```
 
 ## User Preferences

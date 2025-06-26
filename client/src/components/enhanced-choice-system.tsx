@@ -233,12 +233,12 @@ export function EnhancedChoiceSystem({
             <Button
               onClick={() => setShowCustomInput(true)}
               variant="outline"
-              className="w-full py-6 border-cinema-gold/30 hover:border-cinema-gold hover:bg-cinema-gold/10 text-cinema-gold"
+              className="w-full py-6 border-cinema-gold/30 hover:border-cinema-gold hover:bg-cinema-gold/10 text-cinema-gold hover:text-cinema-black transition-colors"
               disabled={isLoading}
             >
-              <Pen className="h-5 w-5 mr-2" />
-              <span className="text-lg">Forge Your Own Path</span>
-              <Sparkles className="h-5 w-5 ml-2" />
+              <Pen className="h-5 w-5 mr-2 text-cinema-gold" />
+              <span className="text-lg font-semibold text-cinema-gold">Forge Your Own Path</span>
+              <Sparkles className="h-5 w-5 ml-2 text-cinema-gold" />
             </Button>
           ) : (
             <Card className="bg-gray-800/50 border-cinema-gold/30">
@@ -287,7 +287,7 @@ export function EnhancedChoiceSystem({
                   <Button
                     onClick={() => setShowCustomInput(false)}
                     variant="outline"
-                    className="border-gray-600 hover:border-gray-500"
+                    className="border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white"
                   >
                     Cancel
                   </Button>
