@@ -20,20 +20,32 @@ export default function StoryPage() {
 
   // Parse URL parameters
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const movieId = urlParams.get('movieId');
   const storyId = urlParams.get('story') || (currentProgress?.storyId.toString()) || '1';
+
+  // Fetch story by movieId if provided, otherwise by storyId
+  const { data: stories, isLoading: storiesLoading } = useQuery<Story[]>({
+    queryKey: [`/api/movies/${movieId}/stories`],
+    enabled: !!movieId,
+  });
 
   const { data: story, isLoading: storyLoading } = useQuery<Story>({
     queryKey: [`/api/stories/${storyId}`],
+    enabled: !movieId,
   });
 
+  // Use the first story from movieId query or the direct story
+  const currentStory = movieId ? stories?.[0] : story;
+  const currentStoryId = currentStory?.id?.toString() || storyId;
+
   const { data: progress, isLoading: progressLoading } = useQuery<StoryProgress>({
-    queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${storyId}/progress`],
-    enabled: !!currentPlayer,
+    queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`],
+    enabled: !!currentPlayer && !!currentStoryId,
   });
 
   const makeDecisionMutation = useMutation({
     mutationFn: async ({ choice, sceneId }: { choice: Choice; sceneId: number }) => {
-      return apiRequest("POST", `/api/stories/${storyId}/decisions`, {
+      return apiRequest("POST", `/api/stories/${currentStoryId}/decisions`, {
         playerId: currentPlayer?.id || 1,
         sceneId,
         choiceId: choice.id,
@@ -45,7 +57,7 @@ export default function StoryPage() {
     onSuccess: () => {
       // Invalidate and refetch progress
       queryClient.invalidateQueries({ 
-        queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${storyId}/progress`] 
+        queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] 
       });
       toast({
         title: "Decision Made",
@@ -62,7 +74,7 @@ export default function StoryPage() {
   });
 
   const handleChoiceSelect = (choice: Choice) => {
-    if (!story || !progress) return;
+    if (!currentStory || !progress) return;
 
     setIsTransitioning(true);
     setChoiceHistory(prev => [...prev, choice]);
@@ -79,10 +91,12 @@ export default function StoryPage() {
       description: "AI has generated the next chapter of your legend"
     });
     
-    queryClient.invalidateQueries({ queryKey: [`/api/stories/${storyId}`] });
+    queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
   };
 
-  if (storyLoading || progressLoading) {
+  const isLoading = (movieId ? storiesLoading : storyLoading) || progressLoading;
+
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -95,7 +109,7 @@ export default function StoryPage() {
     );
   }
 
-  if (!story || !progress) {
+  if (!currentStory || !progress) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -106,7 +120,11 @@ export default function StoryPage() {
     );
   }
 
-  const scenes = story.scenes as Scene[];
+  // Parse scenes from JSON if needed
+  const scenes = Array.isArray(currentStory.scenes) 
+    ? currentStory.scenes as Scene[]
+    : JSON.parse(currentStory.scenes as string) as Scene[];
+  
   const currentScene = scenes.find(scene => scene.id === progress.currentScene);
 
   if (!currentScene) {
@@ -175,10 +193,10 @@ export default function StoryPage() {
           <MoodAwareContainer className="border rounded-lg p-6" useMoodBackground={false}>
             <AIStoryDirector
               currentScene={currentScene}
-              emotionalState={progress?.emotionalState as EmotionalState}
-              playerStats={progress?.stats as PlayerStats}
+              emotionalState={progress.emotionalState as EmotionalState}
+              playerStats={progress.stats as PlayerStats}
               choiceHistory={choiceHistory}
-              storyId={parseInt(storyId)}
+              storyId={parseInt(currentStoryId)}
               onNextScene={handleNextScene}
             />
           </MoodAwareContainer>

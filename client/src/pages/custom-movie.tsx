@@ -93,16 +93,47 @@ export default function CustomMovie() {
     if (!customMovie) return;
 
     // Create player if needed
+    let playerId = currentPlayer?.id;
     if (!currentPlayer) {
       const initials = movieTitle.split(" ").map(word => word[0]?.toUpperCase()).join("").slice(0, 2) || "CU";
-      await createPlayerMutation.mutateAsync({
+      const newPlayer = await createPlayerMutation.mutateAsync({
         name: `${movieTitle} Explorer`,
         initials
       });
+      playerId = newPlayer.id;
     }
 
-    // Navigate to story with the custom movie
-    setLocation(`/story?movieId=${customMovie.id}`);
+    // Get the story for this movie
+    const storiesResponse = await fetch(`/api/movies/${customMovie.id}/stories`);
+    const stories = await storiesResponse.json();
+    const story = stories[0];
+
+    if (story && playerId) {
+      // Create story progress for the player
+      try {
+        await fetch(`/api/players/${playerId}/stories/${story.id}/progress`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            currentScene: 1,
+            progressPercentage: 0,
+            emotionalState: {
+              suspicion: 0, trust: 50, determination: 40, fear: 0,
+              confidence: 60, honor: 70, influence: 30, reputation: 50
+            },
+            stats: {
+              decisions: 0, alliances: 0, betrayals: 0, 
+              discoveries: 0, legendaryActs: 0, generationalImpact: 0
+            }
+          })
+        });
+      } catch (error) {
+        console.error("Failed to create story progress:", error);
+      }
+
+      // Navigate to story with the story ID
+      setLocation(`/story?story=${story.id}`);
+    }
   };
 
   return (
