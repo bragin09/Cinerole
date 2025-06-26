@@ -18,6 +18,7 @@ export interface IStorage {
   getStory(id: number): Promise<Story | undefined>;
   getStoriesByMovie(movieId: number): Promise<Story[]>;
   createStory(story: InsertStory): Promise<Story>;
+  updateStory(id: number, updates: Partial<InsertStory>): Promise<Story>;
 
   // Player operations
   getPlayer(id: number): Promise<Player | undefined>;
@@ -61,6 +62,15 @@ export class DatabaseStorage implements IStorage {
   async createStory(story: InsertStory): Promise<Story> {
     const [newStory] = await db.insert(stories).values(story).returning();
     return newStory;
+  }
+
+  async updateStory(id: number, updates: Partial<InsertStory>): Promise<Story> {
+    const [updatedStory] = await db
+      .update(stories)
+      .set(updates)
+      .where(eq(stories.id, id))
+      .returning();
+    return updatedStory;
   }
 
   async getPlayer(id: number): Promise<Player | undefined> {

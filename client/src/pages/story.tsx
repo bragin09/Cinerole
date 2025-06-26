@@ -163,7 +163,11 @@ export default function StoryPage() {
   }
 
   // Parse scenes from story data
-  const scenes: Scene[] = Array.isArray(currentStory.scenes) ? currentStory.scenes : [];
+  const scenes: Scene[] = Array.isArray(currentStory.scenes) 
+    ? currentStory.scenes 
+    : typeof currentStory.scenes === 'string' 
+      ? JSON.parse(currentStory.scenes) 
+      : [];
   const currentScene = scenes.find(scene => scene.id === progress.currentScene);
   const needsNextScene = !currentScene && progress.currentScene > 1;
 

@@ -234,10 +234,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedStats = progress.stats as any;
       updatedStats.decisions += 1;
 
+      // Advance to next scene
+      const nextSceneId = progress.currentScene + 1;
+      
       await storage.updateStoryProgress(progress.id, {
         emotionalState: updatedEmotions,
         stats: updatedStats,
-        currentScene: req.body.nextScene || progress.currentScene
+        currentScene: nextSceneId
       });
 
       res.status(201).json(decision);
@@ -280,12 +283,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       scenes.push(newSceneWithId);
 
       // Update the existing story with the new scene
-      const updatedStory = {
-        ...story,
+      await storage.updateStory(storyId, {
         scenes: JSON.stringify(scenes)
-      };
+      });
 
-      // Note: We need to implement updateStory in storage, for now we'll work with existing scenes
       console.log(`Added scene ${newSceneWithId.id} to story ${story.id}:`, newSceneWithId.title);
 
       res.json(newSceneWithId);
