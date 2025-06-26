@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
-import { Bell, Wand2 } from "lucide-react";
+import { Bell, Wand2, Crown } from "lucide-react";
 import { useGameStore } from "@/lib/store";
 
 export function Header() {
@@ -11,6 +11,7 @@ export function Header() {
     { name: "Library", href: "/library" },
     { name: "Create Custom", href: "/custom-movie", icon: Wand2 },
     { name: "My Stories", href: "/stories" },
+    { name: "Subscription", href: "/subscription", icon: Crown },
     { name: "Mood Demo", href: "/mood-demo" },
     { name: "Audio Demo", href: "/audio-demo" },
     { name: "API Integration", href: "/api-integration" }

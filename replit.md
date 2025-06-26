@@ -61,6 +61,39 @@ CineRole is a revolutionary AAA-caliber cinematic narrative operating system tha
 3. **State Persistence**: All progress automatically saved to database and local storage
 4. **Real-time Updates**: UI updates reflect immediate consequences of player decisions
 
+## Monetization System
+
+### Subscription Tiers
+
+**Free Tier - "Viewer" ($0/month)**
+- Access to 3 classic movies (Casablanca, Citizen Kane, Vertigo)
+- Basic emotional tracking
+- Standard story scenes (5-6 per story)
+- Community director style
+
+**Premium Tier - "Director" ($9.99/month)**
+- Access to full movie library (40+ titles)
+- All 6 director styles (Nolan, Tarantino, Malick, Kubrick, Scorsese, Wright)
+- Extended narratives (8-12 scenes)
+- Custom movie creation with AI
+- Advanced emotional intelligence system
+- "Forge Your Own Path" custom choices
+
+**Legend Tier - "Auteur" ($19.99/month)**
+- Everything in Director tier
+- Priority AI generation (faster response times)
+- Exclusive unreleased movies
+- Advanced archetype progression tracking
+- Generational impact system
+- Voice acting and cinematic audio
+- Early access to new features
+
+### Payment Integration
+- **Stripe Integration**: Full subscription management with webhooks
+- **Subscription Control**: Feature access based on subscription tier
+- **Database Schema**: Enhanced player model with subscription tracking
+- **Frontend Components**: Complete subscription management interface
+
 ## External Dependencies
 
 ### Core Libraries
@@ -68,6 +101,9 @@ CineRole is a revolutionary AAA-caliber cinematic narrative operating system tha
 - **@neondatabase/serverless**: PostgreSQL database connection
 - **drizzle-orm**: Type-safe database operations
 - **wouter**: Lightweight client-side routing
+- **stripe**: Payment processing and subscription management
+- **@stripe/react-stripe-js**: Stripe React components
+- **@stripe/stripe-js**: Stripe JavaScript SDK
 
 ### UI Components
 - **@radix-ui/***: Accessible UI primitives for consistent design
@@ -159,6 +195,7 @@ Changelog:
 - June 26, 2025. Enhanced custom choice input form text visibility - added white text colors with gray placeholders for input and textarea fields, ensuring proper contrast and readability in the custom choice creation form
 - June 26, 2025. Implemented automatic scroll-to-top behavior - added smooth scrolling to page top when story scenes advance, ensuring users start reading each new scene from the beginning rather than staying at the choice section
 - June 26, 2025. Fixed persistent movie card text visibility issues - rebuilt movie card component with inline styles, dark background containers, high z-index values, and fallback text to ensure movie titles and genres always display properly in the Cinematic Library interface
+- June 26, 2025. Implemented comprehensive monetization system with Stripe subscription integration - added three-tier subscription model (Viewer/Director/Auteur), full payment processing with webhooks, subscription management interface, database schema enhancements for subscription tracking, and feature access control system based on subscription tiers
 ```
 
 ## User Preferences

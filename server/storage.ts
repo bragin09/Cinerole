@@ -22,8 +22,16 @@ export interface IStorage {
 
   // Player operations
   getPlayer(id: number): Promise<Player | undefined>;
+  getPlayerByEmail(email: string): Promise<Player | undefined>;
   createPlayer(player: InsertPlayer): Promise<Player>;
   updatePlayer(id: number, updates: Partial<InsertPlayer>): Promise<Player>;
+  updatePlayerSubscription(id: number, subscriptionData: {
+    subscriptionTier: string;
+    stripeCustomerId?: string;
+    stripeSubscriptionId?: string;
+    subscriptionStatus?: string;
+    subscriptionEndDate?: Date;
+  }): Promise<Player>;
 
   // Story progress operations
   getStoryProgress(playerId: number, storyId: number): Promise<StoryProgress | undefined>;
@@ -87,6 +95,26 @@ export class DatabaseStorage implements IStorage {
     const [updatedPlayer] = await db
       .update(players)
       .set(updates)
+      .where(eq(players.id, id))
+      .returning();
+    return updatedPlayer;
+  }
+
+  async getPlayerByEmail(email: string): Promise<Player | undefined> {
+    const [player] = await db.select().from(players).where(eq(players.email, email));
+    return player || undefined;
+  }
+
+  async updatePlayerSubscription(id: number, subscriptionData: {
+    subscriptionTier: string;
+    stripeCustomerId?: string;
+    stripeSubscriptionId?: string;
+    subscriptionStatus?: string;
+    subscriptionEndDate?: Date;
+  }): Promise<Player> {
+    const [updatedPlayer] = await db
+      .update(players)
+      .set(subscriptionData)
       .where(eq(players.id, id))
       .returning();
     return updatedPlayer;

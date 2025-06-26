@@ -25,6 +25,12 @@ export const players = pgTable("players", {
   name: text("name").notNull(),
   initials: text("initials").notNull(),
   currentStoryId: integer("current_story_id"),
+  email: text("email"),
+  subscriptionTier: text("subscription_tier").notNull().default("free"), // free, director, auteur
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  subscriptionStatus: text("subscription_status").default("inactive"), // active, canceled, past_due, etc.
+  subscriptionEndDate: timestamp("subscription_end_date"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
