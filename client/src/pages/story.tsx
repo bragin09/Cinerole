@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
 import { EnhancedChoiceSystem } from "@/components/enhanced-choice-system";
+import { AIStoryDirector } from "@/components/ai-story-director";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, PlayerArchetype } from "@shared/schema";
@@ -12,6 +14,7 @@ export default function StoryPage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { currentPlayer, currentProgress, setCurrentProgress } = useGameStore();
+  const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
 
   // Parse URL parameters
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
@@ -59,8 +62,18 @@ export default function StoryPage() {
   const handleChoiceSelect = (choice: Choice) => {
     if (!story || !progress) return;
 
+    setChoiceHistory(prev => [...prev, choice]);
     const currentSceneId = progress.currentScene;
     makeDecisionMutation.mutate({ choice, sceneId: currentSceneId });
+  };
+
+  const handleNextScene = (nextScene: Scene) => {
+    toast({
+      title: "Story Continues",
+      description: "AI has generated the next chapter of your legend"
+    });
+    
+    queryClient.invalidateQueries({ queryKey: [`/api/stories/${storyId}`] });
   };
 
   if (storyLoading || progressLoading) {
@@ -130,6 +143,18 @@ export default function StoryPage() {
           onChoiceSelect={handleChoiceSelect}
           isLoading={makeDecisionMutation.isPending}
           allowCustomInput={true}
+        />
+      </div>
+
+      {/* AI Story Director */}
+      <div className="mt-12 max-w-6xl mx-auto">
+        <AIStoryDirector
+          currentScene={currentScene}
+          emotionalState={progress.emotionalState as EmotionalState}
+          playerStats={progress.stats as PlayerStats}
+          choiceHistory={choiceHistory}
+          storyId={parseInt(storyId)}
+          onNextScene={handleNextScene}
         />
       </div>
     </div>

@@ -1,11 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { aiStoryService } from "./ai-service";
 import { 
   insertPlayerSchema, 
   insertStoryProgressSchema, 
   insertDecisionSchema,
-  type EmotionalState 
+  type EmotionalState,
+  type Scene 
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -26,98 +28,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Movie title is required" });
       }
 
-      // Generate custom movie based on user input
+      // Generate AI-powered custom movie
+      const aiMovieData = await aiStoryService.generateCustomMovie(title.trim());
+      
       const customMovie = {
-        title: title.trim(),
-        genre: "Custom/Interactive",
-        description: `An immersive interactive experience based on "${title}". Navigate complex choices, emotional consequences, and forge your own legend in this AI-generated narrative adventure.`,
-        year: new Date().getFullYear(),
+        title: aiMovieData.title,
+        genre: aiMovieData.genre,
+        description: aiMovieData.description,
+        year: aiMovieData.year,
         imageUrl: `https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&h=600&fit=crop&auto=format&q=80`
       };
 
       const movie = await storage.createMovie(customMovie);
       
-      // Create a dynamic story for the custom movie
+      // Generate AI-powered dynamic opening scene
+      const aiOpeningScene = await aiStoryService.generateOpeningScene({
+        movieTitle: aiMovieData.title,
+        genre: aiMovieData.genre
+      });
+
       const customStory = {
-        title: `The ${title} Experience`,
+        title: `The ${aiMovieData.title} Experience`,
         movieId: movie.id,
-        description: `Step into the world of "${title}" and make choices that will define your legend. Every decision ripples through time, shaping not just your story but the very fabric of this cinematic universe.`,
+        description: `Step into the world of "${aiMovieData.title}" and make choices that will define your legend. Every decision ripples through time, shaping not just your story but the very fabric of this cinematic universe.`,
         currentScene: 1,
-        scenes: JSON.stringify([
-          {
-            id: 1,
-            title: "The Opening",
-            location: "Your Journey Begins",
-            narrative: `You find yourself at the heart of "${title}". The world around you pulses with possibility and danger. This is your moment to step into legend. What drives you forward?`,
-            choices: [
-              {
-                id: "seek_truth",
-                text: "Seek the ultimate truth",
-                description: "Pursue knowledge and understanding above all else",
-                riskLevel: "medium",
-                type: "analytical",
-                emotionalImpact: { determination: 15, confidence: 10, suspicion: 5 },
-                butterflyEffect: {
-                  shortTerm: "Your quest for truth opens unexpected doors",
-                  longTerm: "Your pursuit of knowledge shapes the destiny of others",
-                  generationalEcho: "Future seekers will follow the path you forge"
-                },
-                moralWeight: "heavy"
-              },
-              {
-                id: "protect_others",
-                text: "Protect those who cannot protect themselves",
-                description: "Use your power to shield the innocent from harm",
-                riskLevel: "high",
-                type: "sacrificial",
-                emotionalImpact: { honor: 20, determination: 10, fear: 5 },
-                butterflyEffect: {
-                  shortTerm: "Your protection inspires others to be brave",
-                  longTerm: "A legacy of heroism spreads through the land",
-                  generationalEcho: "Your name becomes synonymous with justice"
-                },
-                moralWeight: "legendary"
-              },
-              {
-                id: "claim_power",
-                text: "Claim the power that is rightfully yours",
-                description: "Seize control and reshape the world according to your vision",
-                riskLevel: "high",
-                type: "aggressive",
-                emotionalImpact: { confidence: 20, influence: 15, reputation: 10 },
-                butterflyEffect: {
-                  shortTerm: "Your bold move shifts the balance of power",
-                  longTerm: "The world bends to your will, for better or worse",
-                  generationalEcho: "Your empire echoes through the ages"
-                },
-                moralWeight: "heavy"
-              },
-              {
-                id: "find_balance",
-                text: "Seek harmony between opposing forces",
-                description: "Find the middle path that brings peace to all",
-                riskLevel: "medium",
-                type: "diplomatic",
-                emotionalImpact: { trust: 15, honor: 10, influence: 8 },
-                butterflyEffect: {
-                  shortTerm: "Your wisdom calms the storm around you",
-                  longTerm: "A new age of understanding begins",
-                  generationalEcho: "Peace becomes your eternal legacy"
-                },
-                moralWeight: "legendary"
-              }
-            ],
-            atmosphere: {
-              weather: "dynamic and changing",
-              sounds: ["whispers of destiny", "heartbeat of adventure"],
-              temperature: "charged with possibility",
-              lighting: "golden hour of legend",
-              mood: "electric anticipation"
-            },
-            internalMonologue: "The voice of myth whispers: 'Every legend begins with a single choice. What story will you write?'",
-            cinematicCut: "The camera pulls back as you step forward into your destiny..."
-          }
-        ])
+        scenes: JSON.stringify([aiOpeningScene])
       };
 
       await storage.createStory(customStory);
@@ -282,6 +217,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(decision);
     } catch (error) {
       res.status(400).json({ message: "Invalid decision data" });
+    }
+  });
+
+  // AI-powered dynamic scene generation
+  app.post("/api/stories/:id/next-scene", async (req, res) => {
+    try {
+      const storyId = parseInt(req.params.id);
+      const { currentScene, chosenAction, emotionalState, playerStats, storyContext } = req.body;
+
+      if (!currentScene || !chosenAction) {
+        return res.status(400).json({ error: "Current scene and chosen action are required" });
+      }
+
+      // Generate next scene using AI
+      const nextScene = await aiStoryService.generateNextScene({
+        currentScene: currentScene as Scene,
+        chosenAction,
+        emotionalState: emotionalState || {},
+        playerStats: playerStats || {},
+        storyContext: storyContext || ""
+      });
+
+      // Update story with new scene
+      const story = await storage.getStory(storyId);
+      if (!story) {
+        return res.status(404).json({ error: "Story not found" });
+      }
+
+      const scenes = JSON.parse(story.scenes as string) as Scene[];
+      scenes.push(nextScene);
+
+      await storage.createStory({
+        title: story.title,
+        movieId: story.movieId,
+        description: story.description,
+        currentScene: nextScene.id,
+        scenes: JSON.stringify(scenes)
+      });
+
+      res.json(nextScene);
+    } catch (error) {
+      console.error("Next scene generation error:", error);
+      res.status(500).json({ error: "Failed to generate next scene" });
+    }
+  });
+
+  // AI choice enhancement for custom player inputs
+  app.post("/api/choices/enhance", async (req, res) => {
+    try {
+      const { customText, sceneContext } = req.body;
+
+      if (!customText) {
+        return res.status(400).json({ error: "Custom text is required" });
+      }
+
+      const enhancedChoice = await aiStoryService.enhanceCustomChoice(
+        customText,
+        sceneContext || ""
+      );
+
+      res.json(enhancedChoice);
+    } catch (error) {
+      console.error("Choice enhancement error:", error);
+      res.status(500).json({ error: "Failed to enhance custom choice" });
+    }
+  });
+
+  // AI story direction analysis
+  app.post("/api/story-analysis", async (req, res) => {
+    try {
+      const { choiceHistory, emotionalState, playerStats } = req.body;
+
+      const analysis = await aiStoryService.adaptStoryDirection(
+        choiceHistory || [],
+        emotionalState || {},
+        playerStats || {}
+      );
+
+      res.json({ analysis });
+    } catch (error) {
+      console.error("Story analysis error:", error);
+      res.status(500).json({ error: "Failed to analyze story direction" });
+    }
+  });
+
+  // AI dialogue generation
+  app.post("/api/dialogue", async (req, res) => {
+    try {
+      const { character, context, emotionalState } = req.body;
+
+      if (!character || !context) {
+        return res.status(400).json({ error: "Character and context are required" });
+      }
+
+      const dialogue = await aiStoryService.generateDialogue(
+        character,
+        context,
+        emotionalState || {}
+      );
+
+      res.json({ dialogue });
+    } catch (error) {
+      console.error("Dialogue generation error:", error);
+      res.status(500).json({ error: "Failed to generate dialogue" });
     }
   });
 

@@ -55,32 +55,77 @@ export function EnhancedChoiceSystem({
     }
   };
 
-  const handleCustomChoice = () => {
+  const handleCustomChoice = async () => {
     if (!customChoiceText.trim()) return;
 
-    const customChoice: Choice = {
-      id: `custom_${Date.now()}`,
-      text: customChoiceText.trim(),
-      description: customChoiceDescription.trim() || "A custom path forged by your own will",
-      riskLevel: "medium",
-      type: "mythic",
-      emotionalImpact: {
-        determination: 15,
-        confidence: 10,
-        influence: 5
-      },
-      butterflyEffect: {
-        shortTerm: "Your unique approach creates immediate ripples",
-        longTerm: "This original choice shapes your legend in unexpected ways",
-        generationalEcho: "Future generations will remember this moment of pure creativity"
-      },
-      moralWeight: "heavy"
-    };
+    try {
+      // Enhance the custom choice using AI
+      const response = await fetch('/api/choices/enhance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customText: customChoiceText.trim(),
+          sceneContext: "Player-created choice in interactive narrative"
+        })
+      });
 
-    onChoiceSelect(customChoice);
-    setShowCustomInput(false);
-    setCustomChoiceText("");
-    setCustomChoiceDescription("");
+      if (response.ok) {
+        const enhancedChoice = await response.json();
+        enhancedChoice.id = `custom_${Date.now()}`;
+        enhancedChoice.text = customChoiceText.trim();
+        if (customChoiceDescription.trim()) {
+          enhancedChoice.description = customChoiceDescription.trim();
+        }
+        onChoiceSelect(enhancedChoice);
+      } else {
+        // Fallback to basic custom choice if AI enhancement fails
+        const customChoice: Choice = {
+          id: `custom_${Date.now()}`,
+          text: customChoiceText.trim(),
+          description: customChoiceDescription.trim() || "A custom path forged by your own will",
+          riskLevel: "medium",
+          type: "mythic",
+          emotionalImpact: {
+            determination: 15,
+            confidence: 10,
+            influence: 5
+          },
+          butterflyEffect: {
+            shortTerm: "Your unique approach creates immediate ripples",
+            longTerm: "This original choice shapes your legend in unexpected ways",
+            generationalEcho: "Future generations will remember this moment of pure creativity"
+          },
+          moralWeight: "heavy"
+        };
+        onChoiceSelect(customChoice);
+      }
+    } catch (error) {
+      console.error('Failed to enhance custom choice:', error);
+      // Fallback to basic custom choice
+      const customChoice: Choice = {
+        id: `custom_${Date.now()}`,
+        text: customChoiceText.trim(),
+        description: customChoiceDescription.trim() || "A custom path forged by your own will",
+        riskLevel: "medium",
+        type: "mythic",
+        emotionalImpact: {
+          determination: 15,
+          confidence: 10,
+          influence: 5
+        },
+        butterflyEffect: {
+          shortTerm: "Your unique approach creates immediate ripples",
+          longTerm: "This original choice shapes your legend in unexpected ways",
+          generationalEcho: "Future generations will remember this moment of pure creativity"
+        },
+        moralWeight: "heavy"
+      };
+      onChoiceSelect(customChoice);
+    } finally {
+      setShowCustomInput(false);
+      setCustomChoiceText("");
+      setCustomChoiceDescription("");
+    }
   };
 
   return (
