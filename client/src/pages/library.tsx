@@ -65,8 +65,12 @@ export default function Library() {
                 className={
                   selectedGenre === genre
                     ? "bg-cinema-gold text-cinema-black"
-                    : "border-gray-600 text-black hover:text-cinema-gold bg-white"
+                    : "border-gray-600 bg-white hover:text-cinema-gold"
                 }
+                style={{
+                  color: selectedGenre === genre ? '#000000' : '#000000',
+                  backgroundColor: selectedGenre === genre ? undefined : '#ffffff'
+                }}
                 onClick={() => setSelectedGenre(genre)}
               >
                 {genre === "all" ? "All Genres" : genre}
@@ -84,8 +88,12 @@ export default function Library() {
               className={
                 sortBy === "title"
                   ? "bg-cinema-gold text-cinema-black"
-                  : "border-gray-600 text-black hover:text-cinema-gold bg-white"
+                  : "border-gray-600 bg-white hover:text-cinema-gold"
               }
+              style={{
+                color: sortBy === "title" ? '#000000' : '#000000',
+                backgroundColor: sortBy === "title" ? undefined : '#ffffff'
+              }}
               onClick={() => setSortBy("title")}
             >
               Title
@@ -96,8 +104,12 @@ export default function Library() {
               className={
                 sortBy === "year"
                   ? "bg-cinema-gold text-cinema-black"
-                  : "border-gray-600 text-black hover:text-cinema-gold bg-white"
+                  : "border-gray-600 bg-white hover:text-cinema-gold"
               }
+              style={{
+                color: sortBy === "year" ? '#000000' : '#000000',
+                backgroundColor: sortBy === "year" ? undefined : '#ffffff'
+              }}
               onClick={() => setSortBy("year")}
             >
               Year
