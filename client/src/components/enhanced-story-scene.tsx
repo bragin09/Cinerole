@@ -116,48 +116,6 @@ export function EnhancedStoryScene({
             </div>
           </div>
 
-          {/* Enhanced Emotional State Display */}
-          <div className="p-6 border-b border-gray-800">
-            <h4 className="text-lg font-semibold text-cinema-gold mb-4">Your Legend's Essence</h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {Object.entries(emotionalState).map(([emotion, value]) => (
-                <div key={emotion} className="text-center">
-                  <div className="w-full h-3 bg-gray-700 rounded-full overflow-hidden mb-2">
-                    <div 
-                      className={`h-full emotion-bar ${getEmotionColor(emotion)}`}
-                      style={{ width: `${value}%` }}
-                    />
-                  </div>
-                  <div className="text-xs text-gray-400 capitalize">{emotion}</div>
-                  <div className="text-sm font-semibold text-gray-200">{value}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Archetype Progress */}
-          {archetype && (
-            <div className="p-6 border-b border-gray-800">
-              <div className="flex items-center justify-between mb-4">
-                <h4 className="text-lg font-semibold text-cinema-gold">Becoming the {archetype.name}</h4>
-                <div className="flex items-center space-x-2">
-                  {React.createElement(getArchetypeIcon(archetype.name), { 
-                    className: "w-6 h-6 text-cinema-gold" 
-                  })}
-                  <span className="text-cinema-gold font-semibold">{archetype.progressPercent}%</span>
-                </div>
-              </div>
-              <Progress value={archetype.progressPercent} className="mb-3 h-2" />
-              <div className="flex flex-wrap gap-2">
-                {archetype.traits.map((trait) => (
-                  <span key={trait} className="px-2 py-1 bg-gray-800 text-gray-300 text-xs rounded">
-                    {trait}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Decision Points */}
           <div className="p-8">
             <div className="flex items-center mb-6">
@@ -186,44 +144,6 @@ export function EnhancedStoryScene({
                 </div>
               </div>
             )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Enhanced Progress & Legacy Tracker */}
-      <Card className="bg-cinema-black border-gray-800">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h4 className="text-xl font-cinematic text-cinema-gold">Your Living Legend</h4>
-            <span className="text-cinema-gold font-semibold text-lg">{progress}% Complete</span>
-          </div>
-          <Progress value={progress} className="mb-6 h-4" />
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-sm">
-            <div className="text-center p-3 bg-gray-900 rounded">
-              <div className="text-cinema-gold font-bold text-lg">{stats.decisions}</div>
-              <div className="text-gray-400">Choices Made</div>
-            </div>
-            <div className="text-center p-3 bg-gray-900 rounded">
-              <div className="text-blue-400 font-bold text-lg">{stats.alliances}</div>
-              <div className="text-gray-400">Alliances</div>
-            </div>
-            <div className="text-center p-3 bg-gray-900 rounded">
-              <div className="text-red-500 font-bold text-lg">{stats.betrayals}</div>
-              <div className="text-gray-400">Betrayals</div>
-            </div>
-            <div className="text-center p-3 bg-gray-900 rounded">
-              <div className="text-purple-400 font-bold text-lg">{stats.discoveries}</div>
-              <div className="text-gray-400">Discoveries</div>
-            </div>
-            <div className="text-center p-3 bg-gray-900 rounded">
-              <div className="text-amber-400 font-bold text-lg">{stats.legendaryActs || 0}</div>
-              <div className="text-gray-400">Legendary Acts</div>
-            </div>
-            <div className="text-center p-3 bg-gray-900 rounded">
-              <div className="text-green-400 font-bold text-lg">{stats.generationalImpact || 0}</div>
-              <div className="text-gray-400">Legacy Impact</div>
-            </div>
           </div>
         </CardContent>
       </Card>

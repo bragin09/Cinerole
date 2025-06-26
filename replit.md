@@ -144,6 +144,7 @@ Changelog:
 - June 26, 2025. Removed immersive mood palette and atmospheric effects system - cleaned up Story Atmosphere panels, mood transition overlays, and dynamic color schemes to simplify the interface and focus on core narrative experience
 - June 26, 2025. Removed Player Vision HUD system - eliminated the comprehensive top-screen status display showing emotional states, player statistics, and archetype progression to create a cleaner, more focused narrative interface
 - June 26, 2025. Removed AI Story Director component - eliminated the "What legend will you forge?" analysis panel showing choice breakdowns and character insights to streamline the story interface further
+- June 26, 2025. Removed emotional state tracking displays - eliminated "Your Legend's Essence" progress bars, archetype progression indicators, and "Your Living Legend" statistics panel to create a completely clean narrative interface focused solely on story content
 ```
 
 ## User Preferences
