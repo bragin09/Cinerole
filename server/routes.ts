@@ -197,6 +197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/stories/:storyId/decisions", async (req, res) => {
     try {
       const storyId = parseInt(req.params.storyId);
+      console.log("Decision request body:", req.body);
       
       // Find the player's story progress
       const playerId = req.body.playerId || 1; // Default to player 1 for now
@@ -214,6 +215,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emotionalImpact: req.body.emotionalImpact
       };
 
+      console.log("Decision data before validation:", decisionData);
       const validated = insertDecisionSchema.parse(decisionData);
       const decision = await storage.createDecision(validated);
 
@@ -240,7 +242,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.status(201).json(decision);
     } catch (error) {
-      res.status(400).json({ message: "Invalid decision data" });
+      console.error("Decision creation error:", error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      res.status(400).json({ message: "Invalid decision data", error: errorMessage });
     }
   });
 
