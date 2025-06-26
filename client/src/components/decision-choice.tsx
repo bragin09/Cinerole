@@ -30,28 +30,30 @@ const typeIcons = {
   analytical: Search,
   diplomatic: VenetianMask,
   aggressive: Bolt,
-  passive: Shield
+  passive: Shield,
+  mythic: VenetianMask,
+  sacrificial: Shield
 };
 
 export function DecisionChoice({ choice, onSelect, disabled }: DecisionChoiceProps) {
   const RiskIcon = riskIcons[choice.riskLevel];
-  const TypeIcon = typeIcons[choice.type];
+  const TypeIcon = typeIcons[choice.type as keyof typeof typeIcons] || Shield;
   
   return (
     <Button
       variant="ghost"
-      className={`w-full text-left p-4 bg-gray-800 hover:bg-gray-700 transition-colors border-l-4 ${borderColors[choice.riskLevel]} choice-button`}
+      className={`w-full text-left p-6 bg-gray-800/80 hover:bg-gray-700/90 transition-all duration-300 border-l-4 ${borderColors[choice.riskLevel]} choice-button min-h-[100px] flex flex-col items-start justify-start space-y-3`}
       onClick={() => onSelect(choice)}
       disabled={disabled}
     >
-      <div className="flex items-center justify-between">
-        <span className="font-medium">{choice.text}</span>
-        <div className="flex items-center text-sm text-gray-400">
+      <div className="flex items-center justify-between w-full">
+        <span className="font-semibold text-white text-base leading-relaxed">{choice.text}</span>
+        <div className="flex items-center text-sm text-gray-300">
           <RiskIcon className={`w-4 h-4 mr-2 ${riskColors[choice.riskLevel]}`} />
-          <span className="capitalize">{choice.type}</span>
+          <span className="capitalize font-medium">{choice.type}</span>
         </div>
       </div>
-      <p className="text-gray-400 text-sm mt-2 text-left">{choice.description}</p>
+      <p className="text-gray-200 text-sm leading-relaxed text-left w-full">{choice.description}</p>
     </Button>
   );
 }

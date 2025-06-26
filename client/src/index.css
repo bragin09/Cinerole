@@ -43,6 +43,27 @@
   --mood-glow: hsla(45, 100%, 51%, 0.3);
 }
 
+/* Enhanced choice text visibility and formatting */
+.choice-button {
+  min-height: 80px !important;
+  text-align: left !important;
+  padding: 1.5rem !important;
+  line-height: 1.6 !important;
+}
+
+.choice-button span,
+.choice-button p {
+  color: white !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;
+}
+
+.choice-button .text-gray-400,
+.choice-button .text-gray-300 {
+  color: rgb(229, 231, 235) !important;
+  font-weight: 500 !important;
+}
+
 /* Additional mood styles for dynamic components */
 .mood-aware {
   transition: all 1000ms ease-out;
