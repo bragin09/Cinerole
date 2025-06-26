@@ -230,10 +230,10 @@ Return a JSON object with layered storytelling:
   "choices": [
     {
       "id": "choice_analytical",
-      "text": "Brief, authentic action",
-      "description": "What this path means and enables",
+      "text": "Brief, authentic analytical action",
+      "description": "Investigation path - seek understanding",
       "riskLevel": "low|medium|high", 
-      "type": "analytical|diplomatic|aggressive|sacrificial",
+      "type": "analytical",
       "characterEngagement": "How this choice deepens character exploration",
       "emotionalImpact": {"suspicion": -5, "trust": 10, "determination": 5},
       "butterflyEffect": {
@@ -242,6 +242,51 @@ Return a JSON object with layered storytelling:
         "generationalEcho": "Legacy implications"
       },
       "moralWeight": "light|heavy|legendary"
+    },
+    {
+      "id": "choice_diplomatic",
+      "text": "Brief, authentic diplomatic action",
+      "description": "Connection path - build empathy",
+      "riskLevel": "low|medium|high", 
+      "type": "diplomatic",
+      "characterEngagement": "How this choice builds relationships",
+      "emotionalImpact": {"trust": 15, "influence": 8, "honor": 5},
+      "butterflyEffect": {
+        "shortTerm": "Immediate consequence",
+        "longTerm": "Future narrative threads", 
+        "generationalEcho": "Legacy implications"
+      },
+      "moralWeight": "light|heavy|legendary"
+    },
+    {
+      "id": "choice_aggressive",
+      "text": "Brief, authentic aggressive action",
+      "description": "Confrontation path - direct challenge",
+      "riskLevel": "medium|high", 
+      "type": "aggressive",
+      "characterEngagement": "How this choice asserts dominance",
+      "emotionalImpact": {"confidence": 12, "fear": -8, "reputation": 10},
+      "butterflyEffect": {
+        "shortTerm": "Immediate consequence",
+        "longTerm": "Future narrative threads", 
+        "generationalEcho": "Legacy implications"
+      },
+      "moralWeight": "heavy|legendary"
+    },
+    {
+      "id": "choice_sacrificial",
+      "text": "Brief, authentic sacrificial action",
+      "description": "Protection path - vulnerable honesty",
+      "riskLevel": "high", 
+      "type": "sacrificial",
+      "characterEngagement": "How this choice shows character depth",
+      "emotionalImpact": {"honor": 20, "trust": 12, "determination": 8},
+      "butterflyEffect": {
+        "shortTerm": "Immediate consequence",
+        "longTerm": "Future narrative threads", 
+        "generationalEcho": "Legacy implications"
+      },
+      "moralWeight": "legendary"
     }
   ],
   "atmosphere": {
@@ -264,7 +309,7 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
         temperature: 0.9,
         max_tokens: 2000
@@ -273,7 +318,16 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
       const content = response.choices[0]?.message?.content?.trim();
       if (!content) throw new Error('No response from AI');
 
-      return JSON.parse(content);
+      const scene = JSON.parse(content);
+      
+      // Ensure unique choice IDs to prevent React key warnings
+      if (scene.choices && Array.isArray(scene.choices)) {
+        scene.choices.forEach((choice: any, index: number) => {
+          choice.id = `choice_${choice.type || 'unknown'}_${scene.id || 1}_${index}`;
+        });
+      }
+      
+      return scene;
     } catch (error) {
       console.error('AI Scene Generation Error:', error);
       throw new Error('Failed to generate scene with AI');
@@ -320,18 +374,106 @@ CRAFT THE NEXT SCENE:
 1. Layer all three modes seamlessly 
 2. Honor the emotional weight of the previous choice
 3. Escalate through character truth and consequence
-4. Create four paths enabling deeper character exploration
+4. Create EXACTLY FOUR distinct choices enabling deeper character exploration
 5. Include interactive prompts for character engagement
 6. Each choice should have distinct emotional impacts and consequences
 7. Include rich atmospheric details and internal monologue
 
 The scene should feel like a natural progression that acknowledges the player's previous choice while opening new narrative possibilities.
 
-Return the same JSON Scene format as before, with id incremented by 1.`;
+Return JSON with this exact structure and FOUR choices:
+{
+  "id": ${currentScene.id + 1},
+  "title": "Evocative Scene Title",
+  "location": "Specific, atmospheric location", 
+  "narrative": "Second-person past tense prose (250-350 words) blending novel intimacy, cinematic atmosphere, and interactive depth",
+  "cinematography": {
+    "lighting": "Quality and emotional tone of light",
+    "framing": "Spatial relationships and visual composition",
+    "pace": "Rhythm and breathing room",
+    "subtext": "Performance notes through physical details"
+  },
+  "choices": [
+    {
+      "id": "choice_analytical",
+      "text": "Brief, authentic analytical action",
+      "description": "Investigation path - seek understanding",
+      "riskLevel": "low|medium|high", 
+      "type": "analytical",
+      "characterEngagement": "How this choice deepens character exploration",
+      "emotionalImpact": {"suspicion": -5, "trust": 10, "determination": 5},
+      "butterflyEffect": {
+        "shortTerm": "Immediate consequence",
+        "longTerm": "Future narrative threads", 
+        "generationalEcho": "Legacy implications"
+      },
+      "moralWeight": "light|heavy|legendary"
+    },
+    {
+      "id": "choice_diplomatic",
+      "text": "Brief, authentic diplomatic action",
+      "description": "Connection path - build empathy",
+      "riskLevel": "low|medium|high", 
+      "type": "diplomatic",
+      "characterEngagement": "How this choice builds relationships",
+      "emotionalImpact": {"trust": 15, "influence": 8, "honor": 5},
+      "butterflyEffect": {
+        "shortTerm": "Immediate consequence",
+        "longTerm": "Future narrative threads", 
+        "generationalEcho": "Legacy implications"
+      },
+      "moralWeight": "light|heavy|legendary"
+    },
+    {
+      "id": "choice_aggressive",
+      "text": "Brief, authentic aggressive action",
+      "description": "Confrontation path - direct challenge",
+      "riskLevel": "medium|high", 
+      "type": "aggressive",
+      "characterEngagement": "How this choice asserts dominance",
+      "emotionalImpact": {"confidence": 12, "fear": -8, "reputation": 10},
+      "butterflyEffect": {
+        "shortTerm": "Immediate consequence",
+        "longTerm": "Future narrative threads", 
+        "generationalEcho": "Legacy implications"
+      },
+      "moralWeight": "heavy|legendary"
+    },
+    {
+      "id": "choice_sacrificial",
+      "text": "Brief, authentic sacrificial action",
+      "description": "Protection path - vulnerable honesty",
+      "riskLevel": "high", 
+      "type": "sacrificial",
+      "characterEngagement": "How this choice shows character depth",
+      "emotionalImpact": {"honor": 20, "trust": 12, "determination": 8},
+      "butterflyEffect": {
+        "shortTerm": "Immediate consequence",
+        "longTerm": "Future narrative threads", 
+        "generationalEcho": "Legacy implications"
+      },
+      "moralWeight": "legendary"
+    }
+  ],
+  "atmosphere": {
+    "weather": "Specific conditions",
+    "sounds": ["ambient", "character-specific"],
+    "temperature": "Physical sensation and emotional temperature", 
+    "lighting": "Quality, direction, and emotional tone of light",
+    "mood": "Underlying emotional current"
+  },
+  "internalMonologue": "Inner thoughts that emerge from character experience",
+  "cinematicCut": "Natural transition with directorial flair",
+  "interactivePrompts": [
+    "A personal question players can ask characters",
+    "A 'what if' scenario they can explore",
+    "A character prediction they can test"
+  ]
+}`;
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
         temperature: 0.9,
         max_tokens: 2000
@@ -342,6 +484,14 @@ Return the same JSON Scene format as before, with id incremented by 1.`;
 
       const scene = JSON.parse(content);
       scene.id = currentScene.id + 1;
+      
+      // Ensure unique choice IDs to prevent React key warnings
+      if (scene.choices && Array.isArray(scene.choices)) {
+        scene.choices.forEach((choice: any, index: number) => {
+          choice.id = `choice_${choice.type || 'unknown'}_${scene.id}_${index}`;
+        });
+      }
+      
       return scene;
     } catch (error) {
       console.error('AI Next Scene Generation Error:', error);

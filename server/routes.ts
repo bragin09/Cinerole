@@ -269,7 +269,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Story not found" });
       }
 
-      const scenes = JSON.parse(story.scenes as string) as Scene[];
+      const scenes = Array.isArray(story.scenes) 
+        ? story.scenes as Scene[]
+        : JSON.parse(story.scenes as string) as Scene[];
       const newSceneWithId = { ...nextScene, id: scenes.length + 1 };
       scenes.push(newSceneWithId);
 
