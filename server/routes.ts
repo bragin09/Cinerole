@@ -494,17 +494,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         expand: ['latest_invoice.payment_intent'],
       });
 
+      // Log subscription details for debugging
+      console.log('Subscription created:', {
+        id: subscription.id,
+        status: subscription.status,
+        latest_invoice: subscription.latest_invoice
+      });
+
+      const latestInvoice = subscription.latest_invoice as any;
+      const paymentIntent = latestInvoice?.payment_intent;
+      const clientSecret = paymentIntent?.client_secret;
+
+      console.log('Payment intent details:', {
+        paymentIntentId: paymentIntent?.id,
+        clientSecret: clientSecret ? 'present' : 'missing'
+      });
+
       // Update player subscription info
       await storage.updatePlayerSubscription(player.id, {
         subscriptionTier: tier,
         stripeSubscriptionId: subscription.id,
         subscriptionStatus: subscription.status,
-        subscriptionEndDate: subscription.current_period_end ? new Date(subscription.current_period_end * 1000) : undefined
+        subscriptionEndDate: (subscription as any).current_period_end ? new Date((subscription as any).current_period_end * 1000) : undefined
       });
 
       res.json({
         subscriptionId: subscription.id,
-        clientSecret: (subscription.latest_invoice as any)?.payment_intent?.client_secret,
+        clientSecret: clientSecret,
       });
     } catch (error: any) {
       console.error('Subscription creation error:', error);
