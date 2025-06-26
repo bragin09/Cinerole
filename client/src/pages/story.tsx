@@ -268,6 +268,19 @@ export default function StoryPage() {
 
 
 
+  // Mutation to refetch story data when continuing
+  const continueStoryMutation = useMutation({
+    mutationFn: async () => {
+      // Force refetch both story and progress data
+      await queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
+      await queryClient.invalidateQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
+      return true;
+    },
+    onSuccess: () => {
+      // Data will be automatically refetched due to invalidation
+    },
+  });
+
   // Show continue button when scene data becomes stale after choice
   if (needsNextScene && !makeDecisionMutation.isPending) {
     return (
@@ -281,10 +294,11 @@ export default function StoryPage() {
             Your next scene is ready. Click to continue your story.
           </p>
           <button
-            onClick={() => window.location.reload()}
-            className="px-6 py-3 bg-cinema-gold text-cinema-black rounded-lg font-semibold hover:bg-cinema-gold/90"
+            onClick={() => continueStoryMutation.mutate()}
+            disabled={continueStoryMutation.isPending}
+            className="px-6 py-3 bg-cinema-gold text-cinema-black rounded-lg font-semibold hover:bg-cinema-gold/90 disabled:opacity-50"
           >
-            Continue Story
+            {continueStoryMutation.isPending ? 'Loading...' : 'Continue Story'}
           </button>
         </div>
       </div>
