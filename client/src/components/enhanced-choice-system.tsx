@@ -260,7 +260,7 @@ export function EnhancedChoiceSystem({
                     placeholder="e.g., Challenge the villain to single combat, Seek ancient wisdom from the oracle..."
                     value={customChoiceText}
                     onChange={(e) => setCustomChoiceText(e.target.value)}
-                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold"
+                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-500"
                   />
                 </div>
                 
@@ -272,7 +272,7 @@ export function EnhancedChoiceSystem({
                     placeholder="Describe the motivation or details behind your choice..."
                     value={customChoiceDescription}
                     onChange={(e) => setCustomChoiceDescription(e.target.value)}
-                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold min-h-[80px]"
+                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold min-h-[80px] text-white placeholder:text-gray-500"
                   />
                 </div>
 
