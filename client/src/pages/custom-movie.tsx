@@ -100,7 +100,7 @@ export default function CustomMovie() {
     try {
       // Create player if needed
       let playerId = currentPlayer?.id;
-      if (!currentPlayer) {
+      if (!playerId) {
         console.log("Creating new player...");
         const initials = movieTitle.split(" ").map(word => word[0]?.toUpperCase()).join("").slice(0, 2) || "CU";
         const newPlayer = await createPlayerMutation.mutateAsync({
