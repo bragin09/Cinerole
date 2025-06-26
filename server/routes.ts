@@ -484,15 +484,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Invalid subscription tier" });
       }
 
-      // Create subscription
+      // Create subscription with payment intent
       const subscription = await stripe.subscriptions.create({
         customer: customer.id,
         items: [{
           price: tierPrices[tier as keyof typeof tierPrices],
         }],
         payment_behavior: 'default_incomplete',
+        payment_settings: {
+          save_default_payment_method: 'on_subscription'
+        },
         expand: ['latest_invoice.payment_intent'],
       });
+
+      // If no payment intent was created, create one manually
+      let clientSecret = (subscription.latest_invoice as any)?.payment_intent?.client_secret;
+      
+      if (!clientSecret) {
+        console.log('No payment intent found, creating one manually...');
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount: tier === 'director' ? 999 : 1999, // $9.99 or $19.99 in cents
+          currency: 'usd',
+          customer: customer.id,
+          setup_future_usage: 'off_session',
+          metadata: {
+            subscription_id: subscription.id
+          }
+        });
+        clientSecret = paymentIntent.client_secret;
+        console.log('Created manual payment intent:', paymentIntent.id);
+      }
 
       // Log subscription details for debugging
       console.log('Subscription created:', {
@@ -501,12 +522,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         latest_invoice: subscription.latest_invoice
       });
 
-      const latestInvoice = subscription.latest_invoice as any;
-      const paymentIntent = latestInvoice?.payment_intent;
-      const clientSecret = paymentIntent?.client_secret;
-
-      console.log('Payment intent details:', {
-        paymentIntentId: paymentIntent?.id,
+      console.log('Final payment intent details:', {
         clientSecret: clientSecret ? 'present' : 'missing'
       });
 
