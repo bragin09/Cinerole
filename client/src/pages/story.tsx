@@ -21,22 +21,23 @@ export default function StoryPage() {
   // Parse URL parameters
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   const movieId = urlParams.get('movieId');
-  const storyId = urlParams.get('story') || (currentProgress?.storyId.toString()) || '1';
+  const storyId = urlParams.get('story');
 
-  // Fetch story by movieId if provided, otherwise by storyId
-  const { data: stories, isLoading: storiesLoading } = useQuery<Story[]>({
-    queryKey: [`/api/movies/${movieId}/stories`],
-    enabled: !!movieId,
-  });
-
+  // Always fetch the story directly by storyId when provided
   const { data: story, isLoading: storyLoading } = useQuery<Story>({
     queryKey: [`/api/stories/${storyId}`],
-    enabled: !movieId,
+    enabled: !!storyId,
   });
 
-  // Use the first story from movieId query or the direct story
-  const currentStory = movieId ? stories?.[0] : story;
-  const currentStoryId = currentStory?.id?.toString() || storyId;
+  // Fetch story by movieId only as fallback
+  const { data: stories, isLoading: storiesLoading } = useQuery<Story[]>({
+    queryKey: [`/api/movies/${movieId}/stories`],
+    enabled: !!movieId && !storyId,
+  });
+
+  // Use the direct story or first story from movieId query
+  const currentStory = story || stories?.[0];
+  const currentStoryId = currentStory?.id?.toString() || storyId || (currentProgress?.storyId.toString()) || '1';
 
   const { data: progress, isLoading: progressLoading } = useQuery<StoryProgress>({
     queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`],
@@ -210,7 +211,7 @@ export default function StoryPage() {
               emotionalState={progress.emotionalState as EmotionalState}
               playerStats={progress.stats as PlayerStats}
               choiceHistory={choiceHistory}
-              storyId={parseInt(currentStoryId)}
+              storyId={parseInt(currentStoryId || '1')}
               onNextScene={handleNextScene}
             />
           </MoodAwareContainer>
