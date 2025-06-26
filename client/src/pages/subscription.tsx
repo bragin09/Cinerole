@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useGameStore } from "@/lib/store";
 import { Crown, Star, Zap, Check, X } from "lucide-react";
 
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
@@ -141,19 +142,12 @@ function SubscriptionCheckout({ tier, playerId, email, onSuccess }: {
 export default function SubscriptionPage() {
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [email, setEmail] = useState("");
-  const [playerId, setPlayerId] = useState<number | null>(null);
   const [clientSecret, setClientSecret] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { currentPlayer } = useGameStore();
 
-  // Get current player from localStorage or create one
-  useEffect(() => {
-    const currentPlayer = localStorage.getItem("currentPlayer");
-    if (currentPlayer) {
-      const player = JSON.parse(currentPlayer);
-      setPlayerId(player.id);
-    }
-  }, []);
+  const playerId = currentPlayer?.id || null;
 
   // Fetch current subscription status
   const { data: subscriptionStatus } = useQuery({
@@ -212,6 +206,15 @@ export default function SubscriptionPage() {
       toast({
         title: "Email Required",
         description: "Please enter your email address first.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!playerId) {
+      toast({
+        title: "Player Required",
+        description: "Please create a player profile first by visiting the library.",
         variant: "destructive",
       });
       return;
