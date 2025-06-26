@@ -22,8 +22,8 @@ export default function Library() {
 
   const genres = ["all", ...Array.from(new Set(movies.map(movie => movie.genre.split(" • ")[0])))];
 
-  // Free tier gets 5 popular American movies
-  const freeMovieTitles = ["The Shawshank Redemption", "Forrest Gump", "It's a Wonderful Life", "Back to the Future", "Titanic"];
+  // Free tier gets 4 popular American movies
+  const freeMovieTitles = ["The Shawshank Redemption", "Forrest Gump", "Back to the Future", "Titanic"];
   
   const filteredAndSortedMovies = movies
     .filter(movie => {

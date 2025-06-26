@@ -201,6 +201,7 @@ Changelog:
 - June 26, 2025. Fixed React markup validation error - resolved nested anchor tag warning in header navigation by replacing nested `<a>` elements with `<span>` elements inside wouter Link components
 - June 26, 2025. Updated free plan to 5 popular American movies - replaced previous selection with The Shawshank Redemption, Forrest Gump, It's a Wonderful Life, Back to the Future, and Titanic based on mass market popularity research, updated subscription page descriptions and access control logic
 - June 26, 2025. Fixed duplicate movie entries and redesigned movie cards - removed duplicate Forrest Gump entry, eliminated all white colors from movie card layout, implemented dark cinematic theme with cinema-gold accents and proper typography using Playfair Display for titles
+- June 26, 2025. Refined free plan to 4 beloved American classics - removed "It's a Wonderful Life", finalized selection as The Shawshank Redemption, Forrest Gump, Back to the Future, and Titanic with high-quality traditional movie poster styling
 ```
 
 ## User Preferences

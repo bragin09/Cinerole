@@ -33,7 +33,7 @@ const subscriptionTiers: SubscriptionTier[] = [
     price: 0,
     description: "Perfect for exploring cinematic storytelling",
     features: [
-      "5 Beloved American Classics (Shawshank, Forrest Gump, It's a Wonderful Life, Back to the Future, Titanic)",
+      "4 Beloved American Classics (Shawshank, Forrest Gump, Back to the Future, Titanic)",
       "Basic emotional tracking",
       "Standard story scenes (5-6 per story)",
       "Community director style"
