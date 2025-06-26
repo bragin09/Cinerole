@@ -289,27 +289,26 @@ export default function SubscriptionPage() {
         )}
 
         {/* Email Input */}
-        {!playerId && (
-          <Card className="mb-8 bg-gray-900 border-gray-700">
-            <CardHeader>
-              <CardTitle>Get Started</CardTitle>
-              <CardDescription>Enter your email to begin</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  className="bg-gray-800 border-gray-600"
-                />
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        <Card className="mb-8 bg-gray-900 border-gray-700">
+          <CardHeader>
+            <CardTitle>Subscription Details</CardTitle>
+            <CardDescription>Enter your email for subscription management</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your@email.com"
+                className="bg-gray-800 border-gray-600 text-white"
+                required
+              />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Subscription Tiers */}
         <div className="grid md:grid-cols-3 gap-8 mb-12">

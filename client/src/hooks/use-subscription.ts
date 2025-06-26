@@ -8,55 +8,42 @@ export interface SubscriptionFeatures {
   canUseAdvancedFeatures: boolean;
   canUseVoiceActing: boolean;
   canAccessPriorityAI: boolean;
-  maxStoryScenesCount: number;
-  availableDirectorStyles: string[];
 }
 
 export function useSubscription() {
   const { currentPlayer } = useGameStore();
-
-  const { data: subscriptionStatus, isLoading } = useQuery({
-    queryKey: ["/api/subscription-status", currentPlayer?.id],
+  
+  const { data: player } = useQuery({
+    queryKey: ["/api/players", currentPlayer?.id],
     enabled: !!currentPlayer?.id,
   });
 
-  const tier = subscriptionStatus?.subscriptionTier || "free";
-  const isActive = subscriptionStatus?.subscriptionStatus === "active" || tier === "free";
+  const tier = (player as any)?.subscriptionTier || "free";
+  const status = (player as any)?.subscriptionStatus || "inactive";
 
   const features: SubscriptionFeatures = {
-    canCreateCustomMovies: tier !== "free",
-    canAccessFullLibrary: tier !== "free", 
-    canUseAllDirectorStyles: tier !== "free",
+    canCreateCustomMovies: tier === "director" || tier === "auteur",
+    canAccessFullLibrary: tier === "director" || tier === "auteur",
+    canUseAllDirectorStyles: tier === "director" || tier === "auteur",
     canUseAdvancedFeatures: tier === "auteur",
     canUseVoiceActing: tier === "auteur",
     canAccessPriorityAI: tier === "auteur",
-    maxStoryScenesCount: tier === "free" ? 6 : tier === "director" ? 10 : 15,
-    availableDirectorStyles: tier === "free" 
-      ? ["community"] 
-      : tier === "director"
-        ? ["nolan", "tarantino", "malick", "kubrick", "scorsese", "wright"]
-        : ["nolan", "tarantino", "malick", "kubrick", "scorsese", "wright", "premium"]
+  };
+
+  const canAccess = (feature: keyof SubscriptionFeatures): boolean => {
+    return features[feature];
+  };
+
+  const requiresUpgrade = (feature: keyof SubscriptionFeatures): boolean => {
+    return !features[feature];
   };
 
   return {
     tier,
-    isActive,
-    isLoading,
+    status,
     features,
-    subscriptionStatus,
-    canAccess: (feature: keyof SubscriptionFeatures) => isActive && features[feature],
-    requiresUpgrade: (feature: keyof SubscriptionFeatures) => !features[feature]
-  };
-}
-
-// Hook for checking specific feature access
-export function useFeatureAccess(feature: keyof SubscriptionFeatures) {
-  const { canAccess, requiresUpgrade, tier } = useSubscription();
-  
-  return {
-    hasAccess: canAccess(feature),
-    requiresUpgrade: requiresUpgrade(feature),
-    currentTier: tier,
-    suggestedTier: feature === "canUseAdvancedFeatures" || feature === "canUseVoiceActing" || feature === "canAccessPriorityAI" ? "auteur" : "director"
+    canAccess,
+    requiresUpgrade,
+    isLoading: false,
   };
 }

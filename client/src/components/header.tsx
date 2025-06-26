@@ -1,11 +1,14 @@
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
-import { Bell, Wand2, Crown } from "lucide-react";
+import { Bell, Wand2, Crown, Star, Zap } from "lucide-react";
 import { useGameStore } from "@/lib/store";
+import { useSubscription } from "@/hooks/use-subscription";
 
 export function Header() {
   const [location] = useLocation();
   const { currentPlayer } = useGameStore();
+  const { tier } = useSubscription();
 
   const navigation = [
     { name: "Library", href: "/library" },
@@ -45,6 +48,23 @@ export function Header() {
         </nav>
         
         <div className="flex items-center space-x-4">
+          {/* Subscription Tier Badge */}
+          {tier && (
+            <Badge 
+              className={`
+                ${tier === "free" ? "bg-gray-500 text-white" : ""}
+                ${tier === "director" ? "bg-cinema-gold text-black" : ""}
+                ${tier === "auteur" ? "bg-purple-500 text-white" : ""}
+                flex items-center
+              `}
+            >
+              {tier === "free" && <Star className="h-3 w-3 mr-1" />}
+              {tier === "director" && <Crown className="h-3 w-3 mr-1" />}
+              {tier === "auteur" && <Zap className="h-3 w-3 mr-1" />}
+              {tier === "free" ? "Viewer" : tier === "director" ? "Director" : "Auteur"}
+            </Badge>
+          )}
+          
           <Button variant="ghost" size="icon" className="text-gray-400 hover:text-cinema-gold">
             <Bell className="h-5 w-5" />
           </Button>
