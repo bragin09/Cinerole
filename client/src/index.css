@@ -103,6 +103,39 @@ button:not(.bg-gradient-to-r) {
   color: rgb(245, 158, 11) !important;
 }
 
+/* Choice button layout fixes */
+.choice-button {
+  min-height: 120px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  padding: 1.5rem !important;
+  text-align: left !important;
+}
+
+.choice-button > div:first-child {
+  margin-bottom: 0.75rem !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+}
+
+.choice-button span:first-child {
+  flex: 1 !important;
+  padding-right: 1rem !important;
+  line-height: 1.5 !important;
+  word-wrap: break-word !important;
+}
+
+.choice-button p {
+  margin-top: auto !important;
+  width: 100% !important;
+  line-height: 1.4 !important;
+  color: rgb(209, 213, 219) !important;
+}
+
 /* Additional mood styles for dynamic components */
 .mood-aware {
   transition: all 1000ms ease-out;

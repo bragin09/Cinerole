@@ -42,18 +42,18 @@ export function DecisionChoice({ choice, onSelect, disabled }: DecisionChoicePro
   return (
     <Button
       variant="ghost"
-      className={`w-full text-left p-6 bg-gray-800/80 hover:bg-gray-700/90 transition-all duration-300 border-l-4 ${borderColors[choice.riskLevel]} choice-button min-h-[100px] flex flex-col items-start justify-start space-y-3`}
+      className={`w-full text-left p-6 bg-gray-800/80 hover:bg-gray-700/90 transition-all duration-300 border-l-4 ${borderColors[choice.riskLevel]} choice-button min-h-[120px] flex flex-col items-start justify-start`}
       onClick={() => onSelect(choice)}
       disabled={disabled}
     >
-      <div className="flex items-center justify-between w-full">
-        <span className="font-semibold text-white text-base leading-relaxed">{choice.text}</span>
-        <div className="flex items-center text-sm text-gray-300">
+      <div className="flex items-start justify-between w-full mb-3">
+        <span className="font-semibold text-white text-base leading-relaxed flex-1 pr-4">{choice.text}</span>
+        <div className="flex items-center text-sm text-gray-300 flex-shrink-0">
           <RiskIcon className={`w-4 h-4 mr-2 ${riskColors[choice.riskLevel]}`} />
           <span className="capitalize font-medium">{choice.type}</span>
         </div>
       </div>
-      <p className="text-gray-200 text-sm leading-relaxed text-left w-full">{choice.description}</p>
+      <p className="text-gray-300 text-sm leading-relaxed text-left w-full mt-auto">{choice.description}</p>
     </Button>
   );
 }
