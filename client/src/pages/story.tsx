@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
@@ -264,24 +264,27 @@ export default function StoryPage() {
   // Only show loading if mutation is pending - not if we're just transitioning
   const showLoading = makeDecisionMutation.isPending;
 
-  // If we need next scene but mutation isn't pending, show error instead of infinite loading
-  if (needsNextScene && !makeDecisionMutation.isPending && currentStory && progress) {
+  // Auto-reload when scene data becomes stale after choice
+  useEffect(() => {
+    if (needsNextScene && !makeDecisionMutation.isPending && currentStory && progress) {
+      // Small delay to ensure backend has processed the scene generation
+      const timer = setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [needsNextScene, makeDecisionMutation.isPending]);
+
+  // Show loading when transitioning to next scene
+  if (needsNextScene) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center max-w-md">
-          <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white font-bold mx-auto mb-4">
-            !
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            <i className="fas fa-feather"></i>
           </div>
-          <h2 className="text-xl text-red-400 mb-4">Scene Loading Issue</h2>
-          <p className="text-gray-300 mb-6">
-            The story data needs to refresh. Please reload the page to continue your legend.
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-6 py-3 bg-cinema-gold text-cinema-black rounded-lg font-semibold hover:bg-cinema-gold/90"
-          >
-            Reload Story
-          </button>
+          <p className="text-gray-300">Loading your next scene...</p>
         </div>
       </div>
     );
