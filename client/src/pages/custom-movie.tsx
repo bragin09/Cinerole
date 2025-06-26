@@ -174,7 +174,7 @@ export default function CustomMovie() {
                   placeholder="e.g., Blade Runner, Inception, The Princess Bride..."
                   value={movieTitle}
                   onChange={(e) => setMovieTitle(e.target.value)}
-                  className="text-lg py-3 bg-gray-900/50 border-gray-600 focus:border-cinema-gold"
+                  className="text-lg py-3 bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
                   onKeyDown={(e) => e.key === "Enter" && handleGenerateMovie()}
                 />
                 <p className="text-sm text-gray-500">
@@ -189,15 +189,15 @@ export default function CustomMovie() {
                     Director Style
                   </label>
                   <Select value={selectedDirector} onValueChange={setSelectedDirector}>
-                    <SelectTrigger className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold">
-                      <SelectValue placeholder="Choose director style" />
+                    <SelectTrigger className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white">
+                      <SelectValue placeholder="Choose director style" className="text-white" />
                     </SelectTrigger>
                     <SelectContent className="bg-gray-800 border-gray-600">
                       {directorStyles.map((director) => (
-                        <SelectItem key={director.id} value={director.id} className="text-gray-200 focus:bg-cinema-gold/20">
+                        <SelectItem key={director.id} value={director.id} className="text-white focus:bg-cinema-gold/20 focus:text-white">
                           <div>
-                            <div className="font-medium">{director.name}</div>
-                            <div className="text-xs text-gray-400">{director.description}</div>
+                            <div className="font-medium text-white">{director.name}</div>
+                            <div className="text-xs text-gray-300">{director.description}</div>
                           </div>
                         </SelectItem>
                       ))}
@@ -211,15 +211,15 @@ export default function CustomMovie() {
                     Story Format
                   </label>
                   <Select value={selectedFormat} onValueChange={setSelectedFormat}>
-                    <SelectTrigger className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold">
-                      <SelectValue placeholder="Choose story format" />
+                    <SelectTrigger className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white">
+                      <SelectValue placeholder="Choose story format" className="text-white" />
                     </SelectTrigger>
                     <SelectContent className="bg-gray-800 border-gray-600">
                       {storyFormats.map((format) => (
-                        <SelectItem key={format.id} value={format.id} className="text-gray-200 focus:bg-cinema-gold/20">
+                        <SelectItem key={format.id} value={format.id} className="text-white focus:bg-cinema-gold/20 focus:text-white">
                           <div>
-                            <div className="font-medium">{format.name}</div>
-                            <div className="text-xs text-gray-400">{format.description}</div>
+                            <div className="font-medium text-white">{format.name}</div>
+                            <div className="text-xs text-gray-300">{format.description}</div>
                           </div>
                         </SelectItem>
                       ))}

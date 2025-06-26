@@ -146,6 +146,47 @@
   }
 }
 
+/* Fix Select component text visibility */
+[data-radix-select-trigger] {
+  color: white !important;
+}
+
+[data-radix-select-trigger] [data-placeholder] {
+  color: rgb(156, 163, 175) !important; /* gray-400 */
+}
+
+[data-radix-select-content] {
+  background-color: rgb(31, 41, 55) !important; /* gray-800 */
+  border-color: rgb(75, 85, 99) !important; /* gray-600 */
+}
+
+[data-radix-select-item] {
+  color: white !important;
+}
+
+[data-radix-select-item]:hover,
+[data-radix-select-item][data-highlighted] {
+  background-color: rgba(212, 175, 55, 0.2) !important; /* cinema-gold/20 */
+  color: white !important;
+}
+
+[data-radix-select-item] > div {
+  color: white !important;
+}
+
+[data-radix-select-item] > div > div:last-child {
+  color: rgb(209, 213, 219) !important; /* gray-300 */
+}
+
+/* Ensure input field text is visible */
+input[type="text"] {
+  color: white !important;
+}
+
+input[type="text"]::placeholder {
+  color: rgb(156, 163, 175) !important; /* gray-400 */
+}
+
 /* Emotional intensity effects */
 .mood-intensity-low {
   filter: saturate(0.7) brightness(0.9);
