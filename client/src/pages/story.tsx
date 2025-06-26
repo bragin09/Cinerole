@@ -63,6 +63,7 @@ export default function StoryPage() {
           choiceId: choice.id,
           choiceText: choice.text,
           emotionalImpact: choice.emotionalImpact,
+          playerId: currentPlayer?.id || 1,
         }),
       });
 
