@@ -172,6 +172,86 @@
   100% { opacity: 0; transform: scale(1.3); }
 }
 
+/* Select dropdown fix for mood palette system */
+[role="listbox"] {
+  background-color: hsl(0, 0%, 9%) !important;
+  border: 1px solid hsl(0, 0%, 20%) !important;
+  color: hsl(0, 0%, 91%) !important;
+  z-index: 100 !important;
+}
+
+[role="option"] {
+  color: hsl(0, 0%, 91%) !important;
+}
+
+[role="option"]:hover,
+[role="option"][data-highlighted],
+[role="option"][data-state="checked"] {
+  background-color: hsl(45, 100%, 51%) !important;
+  color: hsl(0, 0%, 9%) !important;
+}
+
+/* Alternative selector for Radix UI */
+.radix-select-content {
+  background-color: hsl(0, 0%, 9%) !important;
+  border: 1px solid hsl(0, 0%, 20%) !important;
+  color: hsl(0, 0%, 91%) !important;
+  z-index: 100 !important;
+}
+
+.radix-select-item {
+  color: hsl(0, 0%, 91%) !important;
+}
+
+.radix-select-item:hover,
+.radix-select-item[data-highlighted] {
+  background-color: hsl(45, 100%, 51%) !important;
+  color: hsl(0, 0%, 9%) !important;
+}
+
+/* Ensure dropdown content is always visible */
+[data-radix-collection-item] {
+  color: hsl(0, 0%, 91%) !important;
+  background-color: transparent;
+}
+
+[data-radix-collection-item]:hover {
+  background-color: hsl(45, 100%, 51%) !important;
+  color: hsl(0, 0%, 9%) !important;
+}
+
+/* More specific selectors for Select components */
+[data-radix-select-content] {
+  background-color: hsl(0, 0%, 9%) !important;
+  border: 1px solid hsl(0, 0%, 20%) !important;
+  color: hsl(0, 0%, 91%) !important;
+  z-index: 100 !important;
+}
+
+[data-radix-select-item] {
+  color: hsl(0, 0%, 91%) !important;
+  background-color: transparent !important;
+}
+
+[data-radix-select-item][data-highlighted] {
+  background-color: hsl(45, 100%, 51%) !important;
+  color: hsl(0, 0%, 9%) !important;
+}
+
+[data-radix-select-item][data-state="checked"] {
+  background-color: hsl(45, 100%, 51%) !important;
+  color: hsl(0, 0%, 9%) !important;
+}
+
+/* Direct targeting of select dropdown elements */
+.bg-popover {
+  background-color: hsl(0, 0%, 9%) !important;
+}
+
+.text-popover-foreground {
+  color: hsl(0, 0%, 91%) !important;
+}
+
 .dark {
   --background: hsl(0, 0%, 4%);
   --foreground: hsl(0, 0%, 98%);
