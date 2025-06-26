@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { MoodDemoControls } from "@/components/mood-demo-controls";
 import { ImmersiveMoodPalette } from "@/components/immersive-mood-palette";
+import { AtmosphericEffects, MoodTransitionOverlay } from "@/components/atmospheric-effects";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { calculateMoodPalette, applyMoodPalette } from "@/lib/mood-palette";
@@ -19,6 +20,7 @@ export default function MoodDemo() {
   });
 
   const [directorStyle, setDirectorStyle] = useState("nolan");
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   // Apply initial mood palette
   useEffect(() => {
@@ -27,16 +29,29 @@ export default function MoodDemo() {
   }, []);
 
   const handleEmotionalStateChange = (newState: EmotionalState) => {
+    setIsTransitioning(true);
     setEmotionalState(newState);
+    setTimeout(() => setIsTransitioning(false), 2000);
   };
 
   const handleDirectorStyleChange = (style: string) => {
+    setIsTransitioning(true);
     setDirectorStyle(style);
+    setTimeout(() => setIsTransitioning(false), 2000);
   };
 
   return (
-    <div className="min-h-screen p-6 space-y-6 transition-all duration-1000"
+    <div className="min-h-screen p-6 space-y-6 transition-all duration-1000 relative"
          style={{ backgroundColor: 'var(--mood-background)' }}>
+      
+      {/* Atmospheric Effects */}
+      <AtmosphericEffects 
+        emotionalState={emotionalState}
+        directorStyle={directorStyle}
+      />
+      
+      {/* Transition Overlay */}
+      <MoodTransitionOverlay isTransitioning={isTransitioning} />
       
       {/* Header */}
       <div className="text-center space-y-4">
@@ -71,7 +86,7 @@ export default function MoodDemo() {
         <div className="space-y-6">
           
           {/* Example Story Scene */}
-          <Card className="transition-all duration-1000"
+          <Card className="transition-all duration-1000 mood-cinematic-transition relative z-10"
                 style={{ 
                   backgroundColor: 'var(--mood-background)',
                   borderColor: 'var(--mood-border)',
@@ -80,22 +95,63 @@ export default function MoodDemo() {
             <CardHeader>
               <CardTitle className="transition-colors duration-1000" 
                         style={{ color: 'var(--mood-primary)' }}>
-                Sample Story Scene
+                Interactive Story Scene
               </CardTitle>
               <CardDescription className="transition-colors duration-1000" 
                               style={{ color: 'var(--mood-text)', opacity: 0.7 }}>
-                Watch how this content adapts to emotional changes
+                Experience how emotions transform the narrative atmosphere
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="transition-colors duration-1000" 
-                 style={{ color: 'var(--mood-text)' }}>
-                You stand at the crossroads, the weight of your choices echoing through time. 
-                The shadows whisper of consequences yet unseen, while the light ahead promises 
-                transformation beyond measure.
-              </p>
+              <div className="prose transition-colors duration-1000" 
+                   style={{ color: 'var(--mood-text)' }}>
+                <p className="text-lg leading-relaxed">
+                  The rain drums against the window like desperate fingers. You pause at the threshold, 
+                  feeling the weight of the moment settling into your bones. Behind you, the familiar world 
+                  dissolves into shadow. Ahead, possibility and peril dance together in the flickering candlelight.
+                </p>
+                
+                <p className="text-base mt-4">
+                  <em style={{ color: 'var(--mood-highlight)' }}>
+                    The voice of your legend whispers: "This is where heroes are forged or broken. 
+                    Choose not just with your mind, but with the echo of who you wish to become."
+                  </em>
+                </p>
+              </div>
               
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-3 mt-6">
+                <div className="p-3 rounded border transition-all duration-1000 cursor-pointer hover:scale-105"
+                     style={{ 
+                       borderColor: 'var(--mood-border)',
+                       backgroundColor: 'var(--mood-shadow)'
+                     }}>
+                  <div className="text-sm font-medium transition-colors duration-1000" 
+                       style={{ color: 'var(--mood-primary)' }}>
+                    Trust your instincts
+                  </div>
+                  <div className="text-xs mt-1 transition-colors duration-1000" 
+                       style={{ color: 'var(--mood-text)', opacity: 0.8 }}>
+                    +20 Determination, +15 Confidence
+                  </div>
+                </div>
+                
+                <div className="p-3 rounded border transition-all duration-1000 cursor-pointer hover:scale-105"
+                     style={{ 
+                       borderColor: 'var(--mood-border)',
+                       backgroundColor: 'var(--mood-shadow)'
+                     }}>
+                  <div className="text-sm font-medium transition-colors duration-1000" 
+                       style={{ color: 'var(--mood-primary)' }}>
+                    Analyze the situation
+                  </div>
+                  <div className="text-xs mt-1 transition-colors duration-1000" 
+                       style={{ color: 'var(--mood-text)', opacity: 0.8 }}>
+                    +25 Suspicion, +10 Influence
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex flex-wrap gap-2 mt-4">
                 <Badge variant="outline" 
                        className="transition-all duration-1000"
                        style={{ 
@@ -110,7 +166,7 @@ export default function MoodDemo() {
                          borderColor: 'var(--mood-highlight)',
                          color: 'var(--mood-highlight)'
                        }}>
-                  Cinematic
+                  {directorStyle.charAt(0).toUpperCase() + directorStyle.slice(1)} Style
                 </Badge>
                 <Badge variant="outline"
                        className="transition-all duration-1000"
@@ -118,7 +174,7 @@ export default function MoodDemo() {
                          borderColor: 'var(--mood-accent)',
                          color: 'var(--mood-accent)'
                        }}>
-                  Immersive
+                  Living Legend
                 </Badge>
               </div>
             </CardContent>

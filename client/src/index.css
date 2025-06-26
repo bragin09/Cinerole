@@ -82,6 +82,96 @@
   50% { opacity: 1; box-shadow: 0 0 30px var(--mood-glow); }
 }
 
+/* Cinematic mood transitions */
+.mood-cinematic-transition {
+  position: relative;
+  overflow: hidden;
+}
+
+.mood-cinematic-transition::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--mood-glow), transparent);
+  animation: cinematicSweep 4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes cinematicSweep {
+  0% { left: -100%; opacity: 0; }
+  50% { opacity: 0.3; }
+  100% { left: 100%; opacity: 0; }
+}
+
+/* Atmospheric particles */
+.mood-atmosphere {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mood-particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--mood-glow);
+  border-radius: 50%;
+  animation: floatParticle 8s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes floatParticle {
+  0% { 
+    transform: translateY(100vh) translateX(0) scale(0);
+    opacity: 0;
+  }
+  10% { 
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  90% { 
+    opacity: 0.6;
+  }
+  100% { 
+    transform: translateY(-10vh) translateX(20px) scale(0);
+    opacity: 0;
+  }
+}
+
+/* Emotional intensity effects */
+.mood-intensity-low {
+  filter: saturate(0.7) brightness(0.9);
+}
+
+.mood-intensity-medium {
+  filter: saturate(1.1) brightness(1.05);
+}
+
+.mood-intensity-high {
+  filter: saturate(1.3) brightness(1.1);
+  animation: intensityPulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes intensityPulse {
+  from { box-shadow: 0 0 20px var(--mood-glow); }
+  to { box-shadow: 0 0 40px var(--mood-glow), 0 0 60px var(--mood-glow); }
+}
+
+/* Mood transition animation */
+@keyframes moodTransition {
+  0% { opacity: 0; transform: scale(0.8); }
+  50% { opacity: 0.4; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
 .dark {
   --background: hsl(0, 0%, 4%);
   --foreground: hsl(0, 0%, 98%);
