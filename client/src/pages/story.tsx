@@ -4,9 +4,6 @@ import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
 import { EnhancedChoiceSystem } from "@/components/enhanced-choice-system";
-import { AIStoryDirector } from "@/components/ai-story-director";
-
-
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, PlayerArchetype } from "@shared/schema";
@@ -279,19 +276,7 @@ export default function StoryPage() {
           </div>
         </div>
 
-        {/* AI Story Director */}
-        <div className="mt-12 max-w-6xl mx-auto">
-          <div className="border border-gray-700 rounded-lg p-6 bg-gray-900/50">
-            <AIStoryDirector
-              currentScene={currentScene}
-              emotionalState={progress.emotionalState as EmotionalState}
-              playerStats={progress.stats as PlayerStats}
-              choiceHistory={choiceHistory}
-              storyId={parseInt(currentStoryId || '1')}
-              onNextScene={handleNextScene}
-            />
-          </div>
-        </div>
+
       </div>
     </div>
   );
