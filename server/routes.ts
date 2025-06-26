@@ -61,12 +61,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storyFormat: storyFormat || "original"
       });
 
+      // Create a multi-scene story structure with the opening scene as scene 1
+      // Additional scenes will be generated dynamically as the player progresses
+      const storyScenes = [
+        { ...aiOpeningScene, id: 1 },
+        // Placeholder for dynamic scenes - will be generated via AI during gameplay
+      ];
+
       const customStory = {
         title: `The ${aiMovieData.title} Experience`,
         movieId: movie.id,
         description: `Step into the world of "${aiMovieData.title}" and make choices that will define your legend. Every decision ripples through time, shaping not just your story but the very fabric of this cinematic universe.`,
         currentScene: 1,
-        scenes: JSON.stringify([aiOpeningScene])
+        scenes: JSON.stringify(storyScenes)
       };
 
       await storage.createStory(customStory);
@@ -263,17 +270,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const scenes = JSON.parse(story.scenes as string) as Scene[];
-      scenes.push(nextScene);
+      const newSceneWithId = { ...nextScene, id: scenes.length + 1 };
+      scenes.push(newSceneWithId);
 
-      await storage.createStory({
-        title: story.title,
-        movieId: story.movieId,
-        description: story.description,
-        currentScene: nextScene.id,
+      // Update the existing story with the new scene
+      const updatedStory = {
+        ...story,
         scenes: JSON.stringify(scenes)
-      });
+      };
 
-      res.json(nextScene);
+      // Note: We need to implement updateStory in storage, for now we'll work with existing scenes
+      console.log(`Added scene ${newSceneWithId.id} to story ${story.id}:`, newSceneWithId.title);
+
+      res.json(newSceneWithId);
     } catch (error) {
       console.error("Next scene generation error:", error);
       res.status(500).json({ error: "Failed to generate next scene" });

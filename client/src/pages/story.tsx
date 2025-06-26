@@ -46,7 +46,8 @@ export default function StoryPage() {
 
   const makeDecisionMutation = useMutation({
     mutationFn: async ({ choice, sceneId }: { choice: Choice; sceneId: number }) => {
-      return apiRequest("POST", `/api/stories/${currentStoryId}/decisions`, {
+      // First, record the decision
+      const decisionResponse = await apiRequest("POST", `/api/stories/${currentStoryId}/decisions`, {
         playerId: currentPlayer?.id || 1,
         sceneId,
         choiceId: choice.id,
@@ -54,21 +55,44 @@ export default function StoryPage() {
         emotionalImpact: choice.emotionalImpact,
         nextScene: sceneId + 1
       });
+
+      // Generate the next scene dynamically
+      const nextSceneResponse = await fetch(`/api/stories/${currentStoryId}/next-scene`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentScene: currentScene,
+          chosenAction: choice,
+          emotionalState: progress?.emotionalState || {},
+          playerStats: progress?.stats || {},
+          storyContext: `Player has made ${(progress?.stats as any)?.decisions || 0} decisions in "${currentStory?.title}"`
+        })
+      });
+
+      if (!nextSceneResponse.ok) {
+        throw new Error('Failed to generate next scene');
+      }
+
+      return { decision: decisionResponse, nextScene: await nextSceneResponse.json() };
     },
     onSuccess: () => {
-      // Invalidate and refetch progress
+      // Invalidate and refetch both story and progress to get the new scene
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/stories/${currentStoryId}`] 
+      });
       queryClient.invalidateQueries({ 
         queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] 
       });
       toast({
-        title: "Decision Made",
-        description: "Your choice has shaped the story. See how it unfolds...",
+        title: "Your Legend Continues",
+        description: "The story evolves based on your choice...",
       });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('Decision error:', error);
       toast({
-        title: "Error",
-        description: "Failed to process your decision. Please try again.",
+        title: "Story Weaving Failed",
+        description: "Could not continue the narrative. Please try again.",
         variant: "destructive",
       });
     }
@@ -140,7 +164,24 @@ export default function StoryPage() {
     ? currentStory.scenes as Scene[]
     : JSON.parse(currentStory.scenes as string) as Scene[];
   
-  const currentScene = scenes.find(scene => scene.id === progress.currentScene);
+  let currentScene = scenes.find(scene => scene.id === progress.currentScene);
+
+  // If no scene exists for the current progress, we need to generate the next scene
+  // This happens when the story progresses beyond the initially generated scenes
+  const needsNextScene = !currentScene && progress.currentScene > 1;
+
+  if (needsNextScene) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            <i className="fas fa-feather"></i>
+          </div>
+          <p className="text-gray-300">Weaving the next chapter of your legend...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!currentScene) {
     return (

@@ -157,7 +157,16 @@ Example format:
       spinoff: "Focus on supporting characters with their own compelling arc"
     };
 
-    const prompt = `You are crafting an opening scene for "${request.movieTitle}".
+    const prompt = `You are crafting a complete interactive story for "${request.movieTitle}" that will provide 8-12 engaging scenes.
+
+STORY STRUCTURE REQUIREMENTS:
+- Create a full narrative arc with proper pacing
+- Each scene should advance the plot meaningfully
+- Include rising action, climax, and resolution
+- Ensure 8-12 scenes minimum for a complete experience
+
+OPENING SCENE FOCUS:
+This is scene 1 of a longer story. Set up characters, conflict, and world while leaving plenty of narrative space for future development.
 
 NARRATIVE LAYER ARCHITECTURE:
 
@@ -178,6 +187,8 @@ NARRATIVE LAYER ARCHITECTURE:
 - Format approach: ${formatNotes[storyFormat] || formatNotes["original"]}
 - Allow personal questions, scenario predictions
 - Explore "what if" rewrites of canonical moments
+
+CRITICAL: This is the OPENING scene that sets up a longer narrative. Do not resolve major conflicts - introduce them and create momentum for future scenes.
 
 The scene should:
 
@@ -272,7 +283,13 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
   async generateNextScene(request: NextSceneRequest): Promise<Scene> {
     const { currentScene, chosenAction, emotionalState, playerStats, storyContext } = request;
 
-    const prompt = `You are crafting the next chapter in this living narrative.
+    const prompt = `You are crafting the next chapter in this ongoing interactive narrative.
+
+STORY CONTINUATION REQUIREMENTS:
+- This is scene ${currentScene.id + 1} of a longer 8-12 scene story
+- Do NOT end the story yet - continue building toward climax
+- Each scene should advance plot and develop characters further
+- Keep major conflicts unresolved to maintain narrative momentum
 
 PREVIOUS MOMENT:
 - Scene: ${currentScene.title} at ${currentScene.location}
@@ -296,6 +313,8 @@ NARRATIVE LAYER ARCHITECTURE:
 - Branching decisions with deep character engagement
 - Allow personal questions, scenario predictions
 - Explore "what if" rewrites and character exploration
+
+CRITICAL: Continue the story meaningfully. Do not resolve the main conflict yet. Build tension and develop the narrative arc.
 
 CRAFT THE NEXT SCENE:
 1. Layer all three modes seamlessly 
