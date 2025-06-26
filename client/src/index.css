@@ -30,6 +30,56 @@
   --cinema-gold: hsl(45, 100%, 51%);
   --cinema-red: hsl(0, 100%, 27%);
   --cinema-silver: hsl(0, 0%, 75%);
+
+  /* Immersive Story Mood Palette - Dynamic emotional colors */
+  --mood-primary: var(--cinema-gold);
+  --mood-secondary: var(--cinema-charcoal);
+  --mood-background: var(--cinema-black);
+  --mood-accent: hsl(30, 50%, 40%);
+  --mood-text: hsl(0, 0%, 91%);
+  --mood-highlight: hsl(48, 100%, 70%);
+  --mood-shadow: hsl(0, 0%, 6%);
+  --mood-border: hsl(0, 0%, 20%);
+  --mood-glow: hsla(45, 100%, 51%, 0.3);
+}
+
+/* Additional mood styles for dynamic components */
+.mood-aware {
+  transition: all 1000ms ease-out;
+  background-color: var(--mood-background);
+  border-color: var(--mood-border);
+  color: var(--mood-text);
+}
+
+.mood-primary {
+  color: var(--mood-primary);
+}
+
+.mood-highlight {
+  color: var(--mood-highlight);
+}
+
+.mood-glow {
+  box-shadow: 0 0 20px var(--mood-glow);
+}
+
+/* Dynamic mood transitions */
+.mood-transition {
+  transition: 
+    background-color 1000ms ease-out,
+    border-color 1000ms ease-out,
+    color 1000ms ease-out,
+    box-shadow 1000ms ease-out;
+}
+
+/* Enhanced mood indicators */
+.mood-pulse {
+  animation: moodPulse 3s ease-in-out infinite;
+}
+
+@keyframes moodPulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; box-shadow: 0 0 30px var(--mood-glow); }
 }
 
 .dark {

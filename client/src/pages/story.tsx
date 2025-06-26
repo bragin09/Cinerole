@@ -5,6 +5,7 @@ import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
 import { EnhancedChoiceSystem } from "@/components/enhanced-choice-system";
 import { AIStoryDirector } from "@/components/ai-story-director";
+import { ImmersiveMoodPalette, MoodTransitionOverlay, MoodAwareContainer } from "@/components/immersive-mood-palette";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, PlayerArchetype } from "@shared/schema";
@@ -15,6 +16,7 @@ export default function StoryPage() {
   const { toast } = useToast();
   const { currentPlayer, currentProgress, setCurrentProgress } = useGameStore();
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   // Parse URL parameters
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
@@ -62,9 +64,13 @@ export default function StoryPage() {
   const handleChoiceSelect = (choice: Choice) => {
     if (!story || !progress) return;
 
+    setIsTransitioning(true);
     setChoiceHistory(prev => [...prev, choice]);
     const currentSceneId = progress.currentScene;
     makeDecisionMutation.mutate({ choice, sceneId: currentSceneId });
+    
+    // Reset transition after delay
+    setTimeout(() => setIsTransitioning(false), 2000);
   };
 
   const handleNextScene = (nextScene: Scene) => {
@@ -124,39 +130,60 @@ export default function StoryPage() {
   };
 
   return (
-    <div className="min-h-screen py-12 px-6">
-      <EnhancedStoryScene
-        scene={currentScene}
-        emotionalState={progress.emotionalState as EmotionalState}
-        stats={progress.stats as PlayerStats}
-        progress={progress.progressPercentage}
-        archetype={currentArchetype}
-        onChoiceSelect={handleChoiceSelect}
-        isLoading={makeDecisionMutation.isPending}
+    <MoodAwareContainer useMoodBackground={true} className="min-h-screen">
+      {/* Immersive Mood Palette System */}
+      <ImmersiveMoodPalette 
+        emotionalState={progress?.emotionalState as EmotionalState || {
+          suspicion: 0, trust: 50, determination: 40, fear: 0,
+          confidence: 60, honor: 70, influence: 30, reputation: 50
+        }}
         directorStyle="nolan"
+        showIndicator={true}
       />
       
-      {/* Enhanced Choice System with Custom Input */}
-      <div className="mt-8 max-w-4xl mx-auto">
-        <EnhancedChoiceSystem
-          choices={currentScene?.choices || []}
-          onChoiceSelect={handleChoiceSelect}
-          isLoading={makeDecisionMutation.isPending}
-          allowCustomInput={true}
-        />
-      </div>
+      {/* Mood Transition Overlay */}
+      <MoodTransitionOverlay isTransitioning={isTransitioning} />
 
-      {/* AI Story Director */}
-      <div className="mt-12 max-w-6xl mx-auto">
-        <AIStoryDirector
-          currentScene={currentScene}
-          emotionalState={progress.emotionalState as EmotionalState}
-          playerStats={progress.stats as PlayerStats}
-          choiceHistory={choiceHistory}
-          storyId={parseInt(storyId)}
-          onNextScene={handleNextScene}
-        />
+      <div className="py-12 px-6">
+        <MoodAwareContainer className="border rounded-lg p-6 mb-8" useMoodBackground={false}>
+          <EnhancedStoryScene
+            scene={currentScene}
+            emotionalState={progress?.emotionalState as EmotionalState}
+            stats={progress?.stats as PlayerStats}
+            progress={progress?.progressPercentage || 0}
+            archetype={currentArchetype}
+            onChoiceSelect={handleChoiceSelect}
+            isLoading={makeDecisionMutation.isPending}
+            directorStyle="nolan"
+          />
+        </MoodAwareContainer>
+        
+        {/* Enhanced Choice System with Custom Input */}
+        <div className="mt-8 max-w-4xl mx-auto">
+          <MoodAwareContainer className="border rounded-lg p-4" useMoodBackground={false}>
+            <EnhancedChoiceSystem
+              choices={currentScene?.choices || []}
+              onChoiceSelect={handleChoiceSelect}
+              isLoading={makeDecisionMutation.isPending}
+              allowCustomInput={true}
+            />
+          </MoodAwareContainer>
+        </div>
+
+        {/* AI Story Director */}
+        <div className="mt-12 max-w-6xl mx-auto">
+          <MoodAwareContainer className="border rounded-lg p-6" useMoodBackground={false}>
+            <AIStoryDirector
+              currentScene={currentScene}
+              emotionalState={progress?.emotionalState as EmotionalState}
+              playerStats={progress?.stats as PlayerStats}
+              choiceHistory={choiceHistory}
+              storyId={parseInt(storyId)}
+              onNextScene={handleNextScene}
+            />
+          </MoodAwareContainer>
+        </div>
       </div>
-    </div>
+    </MoodAwareContainer>
   );
 }
