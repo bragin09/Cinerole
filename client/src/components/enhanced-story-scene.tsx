@@ -118,7 +118,7 @@ export function EnhancedStoryScene({
 
           {/* Cinematic Cut */}
           {scene.cinematicCut && (
-            <div className="p-8">
+            <div className="p-8 border-b border-gray-800">
               <div className="text-center">
                 <div className="bg-gray-900 p-4 rounded-lg border border-gray-700">
                   <p className="text-gray-300 italic font-credits">
@@ -128,6 +128,26 @@ export function EnhancedStoryScene({
               </div>
             </div>
           )}
+
+          {/* Choice Selection */}
+          <div className="p-8">
+            <div className="grid gap-4">
+              {scene.choices && scene.choices.length > 0 ? (
+                scene.choices.map((choice) => (
+                  <DecisionChoice
+                    key={choice.id}
+                    choice={choice}
+                    onSelect={onChoiceSelect}
+                    disabled={isLoading}
+                  />
+                ))
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-400">No choices available for this scene.</p>
+                </div>
+              )}
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>
