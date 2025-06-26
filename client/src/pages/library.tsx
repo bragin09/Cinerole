@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Filter, ListOrdered, Crown } from "lucide-react";
 import { MovieCard } from "@/components/movie-card";
 import { useLocation } from "wouter";
@@ -57,84 +58,37 @@ export default function Library() {
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-4xl font-cinematic text-cinema-gold">Cinematic Library</h1>
-          <div className="flex space-x-4">
-            <Button 
-              variant="outline" 
-              className="border-gray-600 text-gray-300 hover:text-cinema-gold"
-            >
-              <Filter className="w-4 h-4 mr-2" />
-              Filter
-            </Button>
-            <Button 
-              variant="outline" 
-              className="border-gray-600 text-gray-300 hover:text-cinema-gold"
-            >
-              <ListOrdered className="w-4 h-4 mr-2" />
-              ListOrdered
-            </Button>
-          </div>
-        </div>
-
-        {/* Genre Filter */}
-        <div className="mb-8">
-          <div className="flex flex-wrap gap-2">
-            {genres.map((genre) => (
-              <Button
-                key={genre}
-                variant={selectedGenre === genre ? "default" : "outline"}
-                size="sm"
-                className={
-                  selectedGenre === genre
-                    ? "bg-cinema-gold text-cinema-black"
-                    : "border-gray-600 bg-white hover:text-cinema-gold"
-                }
-                style={{
-                  color: selectedGenre === genre ? '#000000' : '#000000',
-                  backgroundColor: selectedGenre === genre ? undefined : '#ffffff'
-                }}
-                onClick={() => setSelectedGenre(genre)}
-              >
-                {genre === "all" ? "All Genres" : genre}
-              </Button>
-            ))}
-          </div>
-        </div>
-
-        {/* ListOrdered Options */}
-        <div className="mb-8">
-          <div className="flex gap-2">
-            <Button
-              variant={sortBy === "title" ? "default" : "outline"}
-              size="sm"
-              className={
-                sortBy === "title"
-                  ? "bg-cinema-gold text-cinema-black"
-                  : "border-gray-600 bg-white hover:text-cinema-gold"
-              }
-              style={{
-                color: sortBy === "title" ? '#000000' : '#000000',
-                backgroundColor: sortBy === "title" ? undefined : '#ffffff'
-              }}
-              onClick={() => setSortBy("title")}
-            >
-              Title
-            </Button>
-            <Button
-              variant={sortBy === "year" ? "default" : "outline"}
-              size="sm"
-              className={
-                sortBy === "year"
-                  ? "bg-cinema-gold text-cinema-black"
-                  : "border-gray-600 bg-white hover:text-cinema-gold"
-              }
-              style={{
-                color: sortBy === "year" ? '#000000' : '#000000',
-                backgroundColor: sortBy === "year" ? undefined : '#ffffff'
-              }}
-              onClick={() => setSortBy("year")}
-            >
-              Year
-            </Button>
+          
+          {/* Collapsed Filter Controls - Single Line */}
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <Filter className="w-4 h-4 text-gray-400" />
+              <Select value={selectedGenre} onValueChange={setSelectedGenre}>
+                <SelectTrigger className="w-40 bg-gray-800 border-gray-600 text-white">
+                  <SelectValue placeholder="Genre" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-600">
+                  {genres.map((genre) => (
+                    <SelectItem key={genre} value={genre} className="text-white hover:bg-gray-700">
+                      {genre === "all" ? "All Genres" : genre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <ListOrdered className="w-4 h-4 text-gray-400" />
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-32 bg-gray-800 border-gray-600 text-white">
+                  <SelectValue placeholder="Sort" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-600">
+                  <SelectItem value="title" className="text-white hover:bg-gray-700">Title</SelectItem>
+                  <SelectItem value="year" className="text-white hover:bg-gray-700">Year</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
 
