@@ -25,6 +25,61 @@ export interface NextSceneRequest {
 }
 
 export class AIStoryService {
+  async generateMoviePoster(title: string, genre: string, directorStyle: string, description: string) {
+    const stylePrompts: Record<string, string> = {
+      nolan: "dark, moody cinematography with cold blue tones, geometric composition, minimalist design, urban architecture, dramatic lighting contrasts",
+      tarantino: "bold retro aesthetic, saturated colors, vintage film poster style, dynamic character poses, stylized typography, pulp fiction influence",
+      malick: "ethereal natural lighting, golden hour warmth, organic compositions, pastoral landscapes, dreamy soft focus, romantic impressionism",
+      kubrick: "symmetric geometric framing, stark lighting, clinical precision, bold primary colors, architectural perfection, psychological tension",
+      scorsese: "gritty urban realism, warm amber tones, dynamic movement, character-focused composition, street photography influence, intense drama",
+      wright: "vibrant pop colors, kinetic energy, comic book aesthetic, playful typography, dynamic angles, British visual wit"
+    };
+
+    const genreVisuals: Record<string, string> = {
+      "Action": "explosive scenes, dynamic motion, heroic poses",
+      "Drama": "emotional intensity, close character portraits, atmospheric mood",
+      "Comedy": "bright cheerful colors, playful compositions, expressive characters",
+      "Thriller": "dark shadows, suspenseful atmosphere, mysterious elements",
+      "Sci-Fi": "futuristic elements, technological aesthetics, otherworldly atmosphere",
+      "Historical": "period-appropriate costumes, authentic settings, epic scope",
+      "Romance": "warm intimate lighting, soft romantic tones, elegant composition"
+    };
+
+    const prompt = `Create a cinematic movie poster for "${title}" - ${description.substring(0, 100)}...
+
+Visual Style: ${stylePrompts[directorStyle] || stylePrompts["nolan"]}
+Genre Elements: ${genreVisuals[genre] || "dramatic cinematic composition"}
+
+Requirements:
+- Professional movie poster quality
+- ${directorStyle.charAt(0).toUpperCase() + directorStyle.slice(1)} director signature visual style
+- Atmospheric and cinematic
+- High contrast and visual impact
+- No text or titles on the image
+- Suitable for a ${genre} film
+- Dramatic composition that captures the essence of the story`;
+
+    try {
+      const response = await openai.images.generate({
+        model: "dall-e-3",
+        prompt: prompt,
+        n: 1,
+        size: "1024x1024",
+        quality: "hd",
+        style: "vivid"
+      });
+
+      if (response.data && response.data[0]?.url) {
+        return response.data[0].url;
+      }
+      throw new Error("No image generated");
+    } catch (error) {
+      console.error("Failed to generate movie poster:", error);
+      // Fallback to a themed cinematic image from Unsplash
+      return `https://images.unsplash.com/photo-1489599005989-37c5709c5dd4?w=400&h=600&fit=crop&auto=format&q=80`;
+    }
+  }
+
   async generateCustomMovie(title: string, directorStyle: string = "nolan", storyFormat: string = "original") {
     const directorContexts: Record<string, string> = {
       nolan: "mind-bending narratives with non-linear storytelling and stunning cinematography",

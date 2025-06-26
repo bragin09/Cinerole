@@ -90,49 +90,83 @@ export default function CustomMovie() {
   };
 
   const handleStartStory = async () => {
-    if (!customMovie) return;
-
-    // Create player if needed
-    let playerId = currentPlayer?.id;
-    if (!currentPlayer) {
-      const initials = movieTitle.split(" ").map(word => word[0]?.toUpperCase()).join("").slice(0, 2) || "CU";
-      const newPlayer = await createPlayerMutation.mutateAsync({
-        name: `${movieTitle} Explorer`,
-        initials
-      });
-      playerId = newPlayer.id;
+    if (!customMovie) {
+      console.error("No custom movie available");
+      return;
     }
 
-    // Get the story for this movie
-    const storiesResponse = await fetch(`/api/movies/${customMovie.id}/stories`);
-    const stories = await storiesResponse.json();
-    const story = stories[0];
+    console.log("Starting story for movie:", customMovie.title);
 
-    if (story && playerId) {
-      // Create story progress for the player
-      try {
-        await fetch(`/api/players/${playerId}/stories/${story.id}/progress`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            currentScene: 1,
-            progressPercentage: 0,
-            emotionalState: {
-              suspicion: 0, trust: 50, determination: 40, fear: 0,
-              confidence: 60, honor: 70, influence: 30, reputation: 50
-            },
-            stats: {
-              decisions: 0, alliances: 0, betrayals: 0, 
-              discoveries: 0, legendaryActs: 0, generationalImpact: 0
-            }
-          })
+    try {
+      // Create player if needed
+      let playerId = currentPlayer?.id;
+      if (!currentPlayer) {
+        console.log("Creating new player...");
+        const initials = movieTitle.split(" ").map(word => word[0]?.toUpperCase()).join("").slice(0, 2) || "CU";
+        const newPlayer = await createPlayerMutation.mutateAsync({
+          name: `${movieTitle} Explorer`,
+          initials
         });
-      } catch (error) {
-        console.error("Failed to create story progress:", error);
+        playerId = newPlayer.id;
+        console.log("Created player with ID:", playerId);
+      } else {
+        console.log("Using existing player:", playerId);
+      }
+
+      // Get the story for this movie
+      console.log("Fetching stories for movie ID:", customMovie.id);
+      const storiesResponse = await fetch(`/api/movies/${customMovie.id}/stories`);
+      
+      if (!storiesResponse.ok) {
+        throw new Error(`Failed to fetch stories: ${storiesResponse.status}`);
+      }
+      
+      const stories = await storiesResponse.json();
+      const story = stories[0];
+      
+      console.log("Found story:", story?.title);
+
+      if (!story) {
+        console.error("No story found for movie");
+        return;
+      }
+
+      if (!playerId) {
+        console.error("No player ID available");
+        return;
+      }
+
+      // Create story progress for the player
+      console.log("Creating story progress...");
+      const progressResponse = await fetch(`/api/players/${playerId}/stories/${story.id}/progress`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentScene: 1,
+          progressPercentage: 0,
+          emotionalState: {
+            suspicion: 0, trust: 50, determination: 40, fear: 0,
+            confidence: 60, honor: 70, influence: 30, reputation: 50
+          },
+          stats: {
+            decisions: 0, alliances: 0, betrayals: 0, 
+            discoveries: 0, legendaryActs: 0, generationalImpact: 0
+          }
+        })
+      });
+
+      if (!progressResponse.ok) {
+        console.error("Failed to create story progress:", progressResponse.status);
+      } else {
+        console.log("Story progress created successfully");
       }
 
       // Navigate to story with the story ID
+      console.log("Navigating to story:", story.id);
       setLocation(`/story?story=${story.id}`);
+      
+    } catch (error) {
+      console.error("Error starting story:", error);
     }
   };
 

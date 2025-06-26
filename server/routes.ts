@@ -35,12 +35,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storyFormat || "original"
       );
       
+      // Generate AI-powered movie poster matching director style and story
+      const posterUrl = await aiStoryService.generateMoviePoster(
+        aiMovieData.title,
+        aiMovieData.genre,
+        directorStyle || "nolan",
+        aiMovieData.description
+      );
+      
       const customMovie = {
         title: aiMovieData.title,
         genre: aiMovieData.genre,
         description: aiMovieData.description,
         year: aiMovieData.year,
-        imageUrl: `https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&h=600&fit=crop&auto=format&q=80`
+        imageUrl: posterUrl
       };
 
       const movie = await storage.createMovie(customMovie);
