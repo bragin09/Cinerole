@@ -19,6 +19,58 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Stripe webhook to handle successful payments
+  app.post('/api/stripe-webhook', express.raw({type: 'application/json'}), async (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    let event;
+
+    try {
+      event = stripe.webhooks.constructEvent(req.body, sig as string, process.env.STRIPE_WEBHOOK_SECRET || '');
+    } catch (err: any) {
+      console.log(`Webhook signature verification failed.`, err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    // Handle the event
+    switch (event.type) {
+      case 'payment_intent.succeeded':
+        const paymentIntent = event.data.object;
+        console.log('Payment succeeded:', paymentIntent.id);
+        
+        // Find subscription by payment intent metadata
+        if (paymentIntent.metadata?.subscription_id) {
+          const subscription = await stripe.subscriptions.retrieve(paymentIntent.metadata.subscription_id);
+          
+          // Update subscription status in database
+          if (subscription.customer) {
+            const customer = await stripe.customers.retrieve(subscription.customer as string);
+            if (customer && !customer.deleted && customer.email) {
+              const player = await storage.getPlayerByEmail(customer.email);
+              if (player) {
+                await storage.updatePlayerSubscription(player.id, {
+                  subscriptionTier: subscription.items.data[0].price.id === process.env.STRIPE_DIRECTOR_PRICE_ID ? 'director' : 'auteur',
+                  subscriptionStatus: 'active',
+                  stripeSubscriptionId: subscription.id,
+                  subscriptionEndDate: new Date(subscription.current_period_end * 1000)
+                });
+                console.log('Updated player subscription status to active');
+              }
+            }
+          }
+        }
+        break;
+        
+      case 'invoice.payment_succeeded':
+        console.log('Invoice payment succeeded');
+        break;
+        
+      default:
+        console.log(`Unhandled event type ${event.type}`);
+    }
+
+    res.json({received: true});
+  });
   // Movies API
   app.get("/api/movies", async (req, res) => {
     try {
