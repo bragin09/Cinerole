@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Play, Crown, Sword, Eye, Heart, Shield, Zap, Brain } from "lucide-react";
-import { DecisionChoice } from "./decision-choice";
+import { EnhancedChoiceSystem } from "./enhanced-choice-system";
 import type { Scene, EmotionalState, PlayerStats, Choice, PlayerArchetype, AtmosphereData } from "@shared/schema";
 
 interface EnhancedStorySceneProps {
@@ -131,22 +131,18 @@ export function EnhancedStoryScene({
 
           {/* Choice Selection */}
           <div className="p-8">
-            <div className="grid gap-4">
-              {scene.choices && scene.choices.length > 0 ? (
-                scene.choices.map((choice) => (
-                  <DecisionChoice
-                    key={choice.id}
-                    choice={choice}
-                    onSelect={onChoiceSelect}
-                    disabled={isLoading}
-                  />
-                ))
-              ) : (
-                <div className="text-center py-8">
-                  <p className="text-gray-400">No choices available for this scene.</p>
-                </div>
-              )}
-            </div>
+            {scene.choices && scene.choices.length > 0 ? (
+              <EnhancedChoiceSystem
+                choices={scene.choices}
+                onChoiceSelect={onChoiceSelect}
+                isLoading={isLoading}
+                allowCustomInput={true}
+              />
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-gray-400">No choices available for this scene.</p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
