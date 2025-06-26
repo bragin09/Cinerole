@@ -142,6 +142,7 @@ Changelog:
 - June 26, 2025. Resolved story freezing after choice selection - fixed loading state management, added proper timeout handling for AI scene generation, improved error handling, and ensured smooth transitions between story scenes
 - June 26, 2025. Implemented Player Vision HUD system - added comprehensive top-screen display showing emotional state tracking, player statistics, story progress, archetype status, and real-time legend progression with visual indicators and progress bars
 - June 26, 2025. Removed immersive mood palette and atmospheric effects system - cleaned up Story Atmosphere panels, mood transition overlays, and dynamic color schemes to simplify the interface and focus on core narrative experience
+- June 26, 2025. Removed Player Vision HUD system - eliminated the comprehensive top-screen status display showing emotional states, player statistics, and archetype progression to create a cleaner, more focused narrative interface
 ```
 
 ## User Preferences

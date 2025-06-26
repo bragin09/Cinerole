@@ -6,7 +6,7 @@ import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
 import { EnhancedChoiceSystem } from "@/components/enhanced-choice-system";
 import { AIStoryDirector } from "@/components/ai-story-director";
 
-import { PlayerVisionHUD } from "@/components/player-vision-hud";
+
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, PlayerArchetype } from "@shared/schema";
@@ -253,23 +253,6 @@ export default function StoryPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800">
-      {/* Player Vision HUD - Top of Screen */}
-      <PlayerVisionHUD
-        emotionalState={progress?.emotionalState as EmotionalState || {
-          suspicion: 0, trust: 50, determination: 40, fear: 0,
-          confidence: 60, honor: 70, influence: 30, reputation: 50
-        }}
-        playerStats={progress?.stats as PlayerStats || {
-          decisions: 0, alliances: 0, betrayals: 0, 
-          discoveries: 0, legendaryActs: 0, generationalImpact: 0
-        }}
-        archetype={currentArchetype}
-        storyTitle={currentStory?.title || "Unknown Story"}
-        currentScene={progress?.currentScene || 1}
-        totalScenes={scenes.length}
-        playerName={currentPlayer?.initials || "You"}
-      />
-
       <div className="py-12 px-6">
         <div className="border border-gray-700 rounded-lg p-6 mb-8 bg-gray-900/50">
           <EnhancedStoryScene
