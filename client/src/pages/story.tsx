@@ -90,13 +90,10 @@ export default function StoryPage() {
       }
     },
     onSuccess: async () => {
-      // Reset transition state first
+      // Immediately reset transition state
       setIsTransitioning(false);
       
-      // Force refresh counter to trigger re-render
-      setForceRefresh(prev => prev + 1);
-      
-      // Force refetch both queries immediately
+      // Force refresh both queries
       await Promise.all([
         queryClient.refetchQueries({ 
           queryKey: [`/api/stories/${currentStoryId}`] 
@@ -106,11 +103,13 @@ export default function StoryPage() {
         })
       ]);
       
-      // Additional delay to ensure data is loaded and force exit from loading state
+      // Force component refresh
+      setForceRefresh(prev => prev + 1);
+      
+      // Aggressive failsafe - ensure loading state is cleared after short delay
       setTimeout(() => {
         setIsTransitioning(false);
-        setForceRefresh(prev => prev + 1);
-      }, 2000);
+      }, 500);
       
       toast({
         title: "Your Legend Continues",
@@ -120,11 +119,23 @@ export default function StoryPage() {
     onError: (error) => {
       console.error('Decision error:', error);
       setIsTransitioning(false); // Reset loading state on error
+      
+      // Force clear loading state after error
+      setTimeout(() => {
+        setIsTransitioning(false);
+      }, 100);
+      
       toast({
         title: "Story Weaving Failed",
         description: "Could not continue the narrative. Please try again.",
         variant: "destructive",
       });
+    },
+    onSettled: () => {
+      // Always clear loading state when mutation settles (success or error)
+      setTimeout(() => {
+        setIsTransitioning(false);
+      }, 1000);
     }
   });
 
@@ -259,7 +270,7 @@ export default function StoryPage() {
             progress={progress?.progressPercentage || 0}
             archetype={currentArchetype}
             onChoiceSelect={handleChoiceSelect}
-            isLoading={makeDecisionMutation.isPending}
+            isLoading={makeDecisionMutation.isPending || isTransitioning}
             directorStyle="nolan"
           />
         </div>
@@ -270,7 +281,7 @@ export default function StoryPage() {
             <EnhancedChoiceSystem
               choices={currentScene?.choices || []}
               onChoiceSelect={handleChoiceSelect}
-              isLoading={makeDecisionMutation.isPending}
+              isLoading={makeDecisionMutation.isPending || isTransitioning}
               allowCustomInput={true}
             />
           </div>
