@@ -88,16 +88,41 @@ button:not(.bg-gradient-to-r) {
   color: white !important;
 }
 
-/* Movie card text visibility */
+/* Movie card text visibility - comprehensive rules */
 .movie-card h3,
-.movie-card p {
-  color: white !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
-  font-weight: 600 !important;
+.movie-card h3 *,
+.movie-card p,
+.movie-card p * {
+  color: #ffffff !important;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 1) !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
 }
 
-.movie-card p {
-  color: rgb(209, 213, 219) !important;
+.movie-card p,
+.movie-card p * {
+  color: #d1d5db !important;
+  font-weight: 500 !important;
+}
+
+/* Force movie card text to be visible across all possible CSS conflicts */
+div[class*="movie-card"] h3,
+div[class*="movie-card"] p {
+  color: #ffffff !important;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 1) !important;
+  font-size: 1.125rem !important;
+  line-height: 1.4 !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 10 !important;
+}
+
+div[class*="movie-card"] p {
+  color: #d1d5db !important;
+  font-size: 0.875rem !important;
   font-weight: 500 !important;
 }
 
