@@ -35,14 +35,14 @@ export function Header() {
         <nav className="hidden md:flex space-x-8">
           {navigation.map((item) => (
             <Link key={item.name} href={item.href}>
-              <a
-                className={`text-gray-300 hover:text-cinema-gold transition-colors flex items-center ${
+              <span
+                className={`text-gray-300 hover:text-cinema-gold transition-colors flex items-center cursor-pointer ${
                   location === item.href ? "text-cinema-gold" : ""
                 }`}
               >
                 {item.icon && <item.icon className="h-4 w-4 mr-2" />}
                 {item.name}
-              </a>
+              </span>
             </Link>
           ))}
         </nav>

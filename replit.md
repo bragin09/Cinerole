@@ -198,6 +198,7 @@ Changelog:
 - June 26, 2025. Implemented comprehensive monetization system with Stripe subscription integration - added three-tier subscription model (Viewer/Director/Auteur), full payment processing with webhooks, subscription management interface, database schema enhancements for subscription tracking, and feature access control system based on subscription tiers
 - June 26, 2025. Completed subscription access control implementation - added subscription gates throughout application, restricted movie library to 3 classics for free users with premium preview section, implemented custom movie creation restrictions, added subscription tier badge in header, and created comprehensive upgrade prompts with seamless monetization flow
 - June 26, 2025. Collapsed filter view interface - transformed multi-row genre button layout into single-line dropdown system with compact Genre and Sort dropdowns, improved space efficiency while maintaining full filtering functionality
+- June 26, 2025. Fixed React markup validation error - resolved nested anchor tag warning in header navigation by replacing nested `<a>` elements with `<span>` elements inside wouter Link components
 ```
 
 ## User Preferences
