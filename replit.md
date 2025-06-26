@@ -199,6 +199,7 @@ Changelog:
 - June 26, 2025. Completed subscription access control implementation - added subscription gates throughout application, restricted movie library to 3 classics for free users with premium preview section, implemented custom movie creation restrictions, added subscription tier badge in header, and created comprehensive upgrade prompts with seamless monetization flow
 - June 26, 2025. Collapsed filter view interface - transformed multi-row genre button layout into single-line dropdown system with compact Genre and Sort dropdowns, improved space efficiency while maintaining full filtering functionality
 - June 26, 2025. Fixed React markup validation error - resolved nested anchor tag warning in header navigation by replacing nested `<a>` elements with `<span>` elements inside wouter Link components
+- June 26, 2025. Updated free plan to 5 popular American movies - replaced previous selection with The Shawshank Redemption, Forrest Gump, It's a Wonderful Life, Back to the Future, and Titanic based on mass market popularity research, updated subscription page descriptions and access control logic
 ```
 
 ## User Preferences
