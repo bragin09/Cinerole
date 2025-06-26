@@ -268,16 +268,26 @@ export default function StoryPage() {
 
 
 
-  // Mutation to refetch story data when continuing
+  // Mutation to update progress to next scene
   const continueStoryMutation = useMutation({
     mutationFn: async () => {
-      // Force refetch both story and progress data
-      await queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
-      await queryClient.invalidateQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
-      return true;
+      // Update progress to the next scene
+      const response = await fetch(`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentScene: (progress?.currentScene || 1) + 1
+        }),
+      });
+      
+      if (!response.ok) throw new Error('Failed to update progress');
+      return response.json();
     },
-    onSuccess: () => {
-      // Data will be automatically refetched due to invalidation
+    onSuccess: (updatedProgress) => {
+      // Update the store and invalidate queries
+      setCurrentProgress(updatedProgress);
+      queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
     },
   });
 
