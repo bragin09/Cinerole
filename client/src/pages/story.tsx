@@ -96,7 +96,7 @@ export default function StoryPage() {
       const nextSceneData = await nextSceneResponse.json();
       return { decision: decisionResponse, nextScene: nextSceneData };
     },
-    onSuccess: (data, variables) => {
+    onSuccess: async (data, variables) => {
       setChoiceHistory(prev => [...prev, variables.choice]);
       
       // Update progress to next scene
@@ -108,14 +108,27 @@ export default function StoryPage() {
       
       setCurrentProgress(updatedProgress);
       
-      // Invalidate queries to refetch updated data
-      queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
-      
-      toast({
-        title: "Choice Made",
-        description: "Your story continues...",
-      });
+      // Automatically update progress via API and refresh data
+      try {
+        await fetch(`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            currentScene: variables.sceneId + 1
+          }),
+        });
+        
+        // Force refresh of story and progress data
+        queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
+        
+        toast({
+          title: "Choice Made",
+          description: "Your story continues...",
+        });
+      } catch (error) {
+        console.error('Failed to update progress:', error);
+      }
     },
     onError: (error) => {
       console.error('Decision error:', error);
@@ -127,25 +140,7 @@ export default function StoryPage() {
     }
   });
 
-  const continueStoryMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch(`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          currentScene: (progress?.currentScene || 1) + 1
-        }),
-      });
-      
-      if (!response.ok) throw new Error('Failed to update progress');
-      return response.json();
-    },
-    onSuccess: (updatedProgress) => {
-      setCurrentProgress(updatedProgress);
-      queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStoryId}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`] });
-    },
-  });
+
 
   // Early returns after all hooks
   if (storyLoading || storiesLoading || progressLoading) {
@@ -191,25 +186,15 @@ export default function StoryPage() {
   const currentScene = scenes.find(scene => scene.id === progress.currentScene);
   const needsNextScene = !currentScene && progress.currentScene > 1;
 
-  // Show continue button when scene data becomes stale
+  // Automatically show loading when scene is missing (it will auto-reload from the onSuccess handler)
   if (needsNextScene && !makeDecisionMutation.isPending) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center max-w-md">
-          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
             ⟳
           </div>
-          <h2 className="text-xl text-cinema-gold mb-4">Continue Your Legend</h2>
-          <p className="text-gray-300 mb-6">
-            Your next scene is ready. Click to continue your story.
-          </p>
-          <button
-            onClick={() => continueStoryMutation.mutate()}
-            disabled={continueStoryMutation.isPending}
-            className="px-6 py-3 bg-cinema-gold text-cinema-black rounded-lg font-semibold hover:bg-cinema-gold/90 disabled:opacity-50"
-          >
-            {continueStoryMutation.isPending ? 'Loading...' : 'Continue Story'}
-          </button>
+          <p className="text-gray-300">Loading next scene...</p>
         </div>
       </div>
     );
