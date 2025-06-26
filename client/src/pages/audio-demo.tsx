@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { Volume2, Music, Mic, Waves, Play, Pause, SkipForward } from "lucide-react";
 import { CinematicAudioControls, AudioVisualization } from "@/components/cinematic-audio-controls";
 import { VoiceActingDialogue, createDialogueFromNarrative } from "@/components/voice-acting-dialogue";
+import { VoiceTestControls } from "@/components/voice-test-controls";
 import { cinematicAudioEngine, directorAudioProfiles } from "@/lib/audio-engine";
 import type { EmotionalState } from "@shared/schema";
 
@@ -214,8 +215,11 @@ export default function AudioDemo() {
         </div>
 
         {/* Main Demo Tabs */}
-        <Tabs defaultValue="controls" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 bg-cinema-charcoal border-cinema-gold/30">
+        <Tabs defaultValue="voice-test" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 bg-cinema-charcoal border-cinema-gold/30">
+            <TabsTrigger value="voice-test" className="data-[state=active]:bg-cinema-gold data-[state=active]:text-cinema-charcoal">
+              Voice Test
+            </TabsTrigger>
             <TabsTrigger value="controls" className="data-[state=active]:bg-cinema-gold data-[state=active]:text-cinema-charcoal">
               Audio Controls
             </TabsTrigger>
@@ -226,6 +230,19 @@ export default function AudioDemo() {
               Soundscape Demo
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="voice-test" className="space-y-6">
+            <VoiceTestControls />
+            <Card className="p-4 bg-cinema-navy/50 border-cinema-gold/20">
+              <h4 className="text-cinema-gold font-medium mb-2">Troubleshooting Voice Issues</h4>
+              <div className="text-sm text-gray-300 space-y-2">
+                <p>• <strong>No sound:</strong> Check browser volume and permissions</p>
+                <p>• <strong>No voices:</strong> Try refreshing or use Chrome/Safari</p>
+                <p>• <strong>Robotic voice:</strong> Select a different voice from the dropdown</p>
+                <p>• <strong>Not working:</strong> Some browsers require clicking "Test Voice" first</p>
+              </div>
+            </Card>
+          </TabsContent>
 
           <TabsContent value="controls" className="space-y-6">
             <CinematicAudioControls

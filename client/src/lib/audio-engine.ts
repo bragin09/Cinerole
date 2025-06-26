@@ -256,30 +256,88 @@ export class CinematicAudioEngine {
     this.currentProfile = directorAudioProfiles[directorId] || directorAudioProfiles.nolan;
   }
 
-  async playDialogue(config: VoiceActingConfig) {
-    // In a real implementation, this would use text-to-speech or pre-recorded audio
-    console.log(`Playing dialogue: "${config.text}" with voice ${config.voiceId}`);
-    
-    // Simulate voice synthesis with Web Speech API (basic implementation)
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(config.text);
-      utterance.pitch = config.pitch;
-      utterance.rate = config.speed;
-      utterance.volume = 0.8;
+  async playDialogue(config: VoiceActingConfig): Promise<void> {
+    return new Promise((resolve, reject) => {
+      console.log(`Playing dialogue: "${config.text}" with voice ${config.voiceId}`);
       
-      // Try to match character voice
-      const voices = speechSynthesis.getVoices();
-      const selectedVoice = voices.find(voice => 
-        voice.name.toLowerCase().includes(config.character.toLowerCase()) ||
-        voice.name.toLowerCase().includes('en')
-      );
-      
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
+      if (!('speechSynthesis' in window)) {
+        console.warn('Speech synthesis not supported');
+        reject(new Error('Speech synthesis not supported'));
+        return;
       }
-      
-      speechSynthesis.speak(utterance);
-    }
+
+      // Wait for voices to load if not already loaded
+      const playWithVoices = () => {
+        const voices = speechSynthesis.getVoices();
+        console.log('Available voices:', voices.length);
+        
+        const utterance = new SpeechSynthesisUtterance(config.text);
+        utterance.pitch = Math.max(0.1, Math.min(2, config.pitch));
+        utterance.rate = Math.max(0.1, Math.min(10, config.speed));
+        utterance.volume = 0.9;
+        
+        // Find best voice match
+        let selectedVoice = voices.find(voice => 
+          voice.lang.includes('en') && voice.localService
+        );
+        
+        if (!selectedVoice) {
+          selectedVoice = voices.find(voice => voice.lang.includes('en'));
+        }
+        
+        if (!selectedVoice && voices.length > 0) {
+          selectedVoice = voices[0];
+        }
+        
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+          console.log('Using voice:', selectedVoice.name);
+        } else {
+          console.warn('No voices available');
+        }
+        
+        utterance.onstart = () => {
+          console.log('Speech started');
+        };
+        
+        utterance.onend = () => {
+          console.log('Speech ended');
+          resolve();
+        };
+        
+        utterance.onerror = (event) => {
+          console.error('Speech error:', event.error);
+          reject(new Error(`Speech synthesis error: ${event.error}`));
+        };
+        
+        // Cancel any existing speech
+        speechSynthesis.cancel();
+        
+        // Small delay to ensure cancellation is processed
+        setTimeout(() => {
+          speechSynthesis.speak(utterance);
+        }, 100);
+      };
+
+      // Check if voices are already loaded
+      const voices = speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        playWithVoices();
+      } else {
+        // Wait for voices to load
+        const voicesLoadedHandler = () => {
+          speechSynthesis.removeEventListener('voiceschanged', voicesLoadedHandler);
+          playWithVoices();
+        };
+        speechSynthesis.addEventListener('voiceschanged', voicesLoadedHandler);
+        
+        // Fallback timeout in case voiceschanged doesn't fire
+        setTimeout(() => {
+          speechSynthesis.removeEventListener('voiceschanged', voicesLoadedHandler);
+          playWithVoices();
+        }, 1000);
+      }
+    });
   }
 
   playAmbientSoundscape(emotionalState: EmotionalState) {
