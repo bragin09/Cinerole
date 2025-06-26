@@ -116,35 +116,18 @@ export function EnhancedStoryScene({
             </div>
           </div>
 
-          {/* Decision Points */}
-          <div className="p-8">
-            <div className="flex items-center mb-6">
-              <Zap className="w-6 h-6 text-cinema-gold mr-3" />
-              <h4 className="text-xl font-cinematic text-cinema-gold">What legend will you forge?</h4>
-            </div>
-            
-            <div className="space-y-4">
-              {scene.choices.map((choice) => (
-                <DecisionChoice
-                  key={choice.id}
-                  choice={choice}
-                  onSelect={onChoiceSelect}
-                  disabled={isLoading}
-                />
-              ))}
-            </div>
-
-            {/* Cinematic Cut */}
-            {scene.cinematicCut && (
-              <div className="mt-8 text-center">
+          {/* Cinematic Cut */}
+          {scene.cinematicCut && (
+            <div className="p-8">
+              <div className="text-center">
                 <div className="bg-gray-900 p-4 rounded-lg border border-gray-700">
                   <p className="text-gray-300 italic font-credits">
                     "{scene.cinematicCut}"
                   </p>
                 </div>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
