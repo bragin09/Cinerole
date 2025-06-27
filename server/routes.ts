@@ -912,6 +912,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate next scene in test mode
+  app.post('/api/test/next-scene', async (req, res) => {
+    try {
+      const { currentScene, choice, storyContext, directorStyle, genre } = req.body;
+      
+      const nextSceneRequest = {
+        currentScene,
+        chosenAction: choice,
+        emotionalState: {
+          suspicion: 0, trust: 50, determination: 40, fear: 0,
+          confidence: 60, honor: 70, influence: 30, reputation: 50
+        },
+        playerStats: {
+          decisions: 1, alliances: 0, betrayals: 0,
+          discoveries: 0, legendaryActs: 0, generationalImpact: 0
+        },
+        storyContext: `${storyContext} | Director Style: ${directorStyle} | Genre: ${genre}`
+      };
+      
+      const nextScene = await aiStoryService.generateNextScene(nextSceneRequest);
+      
+      res.json(nextScene);
+    } catch (error) {
+      console.error('Error generating next test scene:', error);
+      res.status(500).json({ message: 'Failed to generate next scene' });
+    }
+  });
+
   // Like a story
   app.post("/api/community/stories/:id/like", async (req, res) => {
     try {

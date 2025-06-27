@@ -5,6 +5,7 @@ import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
 import { MoodPalette } from "@/components/mood-palette";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats } from "@shared/schema";
 
 export default function StoryPage() {
@@ -403,6 +404,42 @@ export default function StoryPage() {
     );
   }
 
+  const generateTestNextScene = async (choice: Choice) => {
+    if (!testData) return;
+    
+    try {
+      // Use apiRequest for proper API calls
+      const response = await apiRequest('POST', '/api/test/next-scene', {
+        currentScene: testData.previewScene,
+        choice: choice,
+        storyContext: `${testData.title}: ${testData.description}`,
+        directorStyle: testData.directorStyle,
+        genre: testData.genre
+      });
+      
+      const nextSceneData = await response.json();
+      
+      // Update test data with the new scene
+      const updatedTestData = {
+        ...testData,
+        previewScene: nextSceneData
+      };
+      
+      // Store updated test data
+      sessionStorage.setItem(`test-story-${testData.storyId}`, JSON.stringify(updatedTestData));
+      
+      // Force a page refresh to show the new scene
+      window.location.reload();
+    } catch (error) {
+      console.error('Failed to generate next scene:', error);
+      toast({
+        title: "Scene Generation Error",
+        description: "Could not generate next scene. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleChoice = (choice: Choice) => {
     console.log('=== HANDLE CHOICE CALLED ===');
     console.log('Choice:', choice.text);
@@ -412,12 +449,15 @@ export default function StoryPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     
     if (isTestMode) {
-      // In test mode, just show a toast and don't make any API calls
+      // In test mode, generate a follow-up scene to show story progression
       toast({
-        title: "Test Mode",
-        description: "This is a preview - story choices are not saved in test mode.",
+        title: "Test Mode - Generating Next Scene",
+        description: "Creating next scene to show how your story continues...",
         variant: "default",
       });
+      
+      // Generate a follow-up scene using the test story API
+      generateTestNextScene(choice);
       return;
     }
     
