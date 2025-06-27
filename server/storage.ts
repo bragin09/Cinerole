@@ -1,8 +1,8 @@
 import { 
-  movies, stories, players, storyProgress, decisions,
-  type Movie, type Story, type Player, type StoryProgress, type Decision,
+  movies, stories, players, storyProgress, decisions, creditTransactions,
+  type Movie, type Story, type Player, type StoryProgress, type Decision, type CreditTransaction,
   type InsertMovie, type InsertStory, type InsertPlayer, 
-  type InsertStoryProgress, type InsertDecision,
+  type InsertStoryProgress, type InsertDecision, type InsertCreditTransaction,
   type Scene, type Choice, type EmotionalState, type PlayerStats
 } from "@shared/schema";
 import { db } from "./db";
@@ -41,6 +41,14 @@ export interface IStorage {
   // Decision operations
   getDecisions(storyProgressId: number): Promise<Decision[]>;
   createDecision(decision: InsertDecision): Promise<Decision>;
+
+  // Credit operations
+  getPlayerCredits(playerId: number): Promise<number>;
+  updatePlayerCredits(playerId: number, credits: number): Promise<Player>;
+  spendCredits(playerId: number, amount: number, type: string, description: string, movieId?: number): Promise<boolean>;
+  addCredits(playerId: number, amount: number, type: string, description: string): Promise<boolean>;
+  getCreditTransactions(playerId: number): Promise<CreditTransaction[]>;
+  createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -149,6 +157,89 @@ export class DatabaseStorage implements IStorage {
   async createDecision(decision: InsertDecision): Promise<Decision> {
     const [newDecision] = await db.insert(decisions).values(decision).returning();
     return newDecision;
+  }
+
+  // Credit operations
+  async getPlayerCredits(playerId: number): Promise<number> {
+    const [player] = await db.select().from(players).where(eq(players.id, playerId));
+    return player?.credits || 0;
+  }
+
+  async updatePlayerCredits(playerId: number, credits: number): Promise<Player> {
+    const [updatedPlayer] = await db
+      .update(players)
+      .set({ credits })
+      .where(eq(players.id, playerId))
+      .returning();
+    return updatedPlayer;
+  }
+
+  async spendCredits(playerId: number, amount: number, type: string, description: string, movieId?: number): Promise<boolean> {
+    const currentCredits = await this.getPlayerCredits(playerId);
+    
+    if (currentCredits < amount) {
+      return false; // Insufficient credits
+    }
+
+    // Update player credits
+    await this.updatePlayerCredits(playerId, currentCredits - amount);
+    
+    // Record transaction
+    await this.createCreditTransaction({
+      playerId,
+      amount: -amount,
+      type,
+      description,
+      movieId
+    });
+
+    // Update total spent
+    await db
+      .update(players)
+      .set({ 
+        totalCreditsSpent: (currentCredits - amount) 
+      })
+      .where(eq(players.id, playerId));
+
+    return true;
+  }
+
+  async addCredits(playerId: number, amount: number, type: string, description: string): Promise<boolean> {
+    const currentCredits = await this.getPlayerCredits(playerId);
+    
+    // Update player credits
+    await this.updatePlayerCredits(playerId, currentCredits + amount);
+    
+    // Record transaction
+    await this.createCreditTransaction({
+      playerId,
+      amount,
+      type,
+      description
+    });
+
+    // Update total earned
+    const [player] = await db.select().from(players).where(eq(players.id, playerId));
+    await db
+      .update(players)
+      .set({ 
+        totalCreditsEarned: (player?.totalCreditsEarned || 0) + amount 
+      })
+      .where(eq(players.id, playerId));
+
+    return true;
+  }
+
+  async getCreditTransactions(playerId: number): Promise<CreditTransaction[]> {
+    return db.select().from(creditTransactions).where(eq(creditTransactions.playerId, playerId));
+  }
+
+  async createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction> {
+    const [newTransaction] = await db
+      .insert(creditTransactions)
+      .values(transaction)
+      .returning();
+    return newTransaction;
   }
 }
 

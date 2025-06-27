@@ -7,13 +7,15 @@ import { Filter, ListOrdered, Crown, Play, Star } from "lucide-react";
 import { EnhancedMovieCard } from "@/components/enhanced-movie-card";
 import { SkeletonCard } from "@/components/enhanced-loading";
 import { useLocation } from "wouter";
-import { InlineUpgradePrompt } from "@/components/subscription-gate";
-import { useSubscription } from "@/hooks/use-subscription";
+import { useGameStore } from "@/lib/store";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Movie } from "@shared/schema";
 
 export default function EnhancedLibrary() {
   const [, setLocation] = useLocation();
-  const { canAccess, tier } = useSubscription();
+  const { currentPlayer } = useGameStore();
+  const { toast } = useToast();
   const [selectedGenre, setSelectedGenre] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("title");
 
@@ -33,10 +35,7 @@ export default function EnhancedLibrary() {
         return false;
       }
       
-      // Subscription filter - free users only see 4 classic movies
-      if (!canAccess("canAccessFullLibrary") && !freeMovieTitles.includes(movie.title)) {
-        return false;
-      }
+      // Show all movies - access is controlled by credits at selection time
       
       return true;
     })
@@ -49,8 +48,46 @@ export default function EnhancedLibrary() {
   // Premium movies that require subscription
   const premiumMovies = movies.filter(movie => !freeMovieTitles.includes(movie.title));
 
-  const handleMovieSelect = (movie: Movie) => {
-    // For now, navigate to story with the first story for this movie
+  const handleMovieSelect = async (movie: Movie) => {
+    const isFreeMovie = freeMovieTitles.includes(movie.title);
+    
+    if (!isFreeMovie && currentPlayer) {
+      // Check if player has enough credits (25 credits for premium movie access)
+      try {
+        const creditsData = await apiRequest('GET', `/api/players/${currentPlayer.id}/credits`);
+        if (creditsData?.credits < 25) {
+          toast({
+            title: "Insufficient Credits",
+            description: "You need 25 credits to access premium movies. Visit the Credits page to get more!",
+            variant: "destructive",
+          });
+          setLocation("/credits");
+          return;
+        }
+        
+        // Spend credits for premium movie access
+        await apiRequest('POST', `/api/players/${currentPlayer.id}/credits/spend`, {
+          amount: 25,
+          type: "premium_movie",
+          description: `Unlocked ${movie.title}`,
+          movieId: movie.id
+        });
+        
+        toast({
+          title: "Movie Unlocked!",
+          description: `${movie.title} unlocked for 25 credits. Enjoy your cinematic journey!`,
+        });
+      } catch (error) {
+        toast({
+          title: "Error",
+          description: "Failed to process credits. Please try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    
+    // Navigate to story
     setLocation(`/story?movie=${movie.id}&story=1`);
   };
 
@@ -112,14 +149,12 @@ export default function EnhancedLibrary() {
                   </div>
                 </div>
                 
-                {tier === "free" && (
-                  <div className="flex items-center px-4 py-2 bg-gradient-to-r from-cinema-gold/10 to-yellow-500/10 rounded-lg border border-cinema-gold/30">
-                    <Crown className="h-4 w-4 mr-2 text-cinema-gold" />
-                    <span className="text-sm text-gray-300">
-                      Viewing <span className="text-cinema-gold font-semibold">{freeMovieTitles.length}</span> of {movies.length} movies
-                    </span>
-                  </div>
-                )}
+                <div className="flex items-center px-4 py-2 bg-gradient-to-r from-cinema-gold/10 to-yellow-500/10 rounded-lg border border-cinema-gold/30">
+                  <Crown className="h-4 w-4 mr-2 text-cinema-gold" />
+                  <span className="text-sm text-gray-300">
+                    <span className="text-cinema-gold font-semibold">{freeMovieTitles.length}</span> free classics + {premiumMovies.length} premium movies
+                  </span>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -223,26 +258,24 @@ export default function EnhancedLibrary() {
           </div>
         )}
 
-        {/* Call to Action for Subscribers */}
-        {canAccess("canAccessFullLibrary") && (
-          <div className="text-center mt-12">
-            <Card className="bg-gradient-to-r from-purple-600/10 to-cinema-gold/10 border-purple-500/30 backdrop-blur-md inline-block">
-              <CardContent className="p-8">
-                <h3 className="text-2xl font-bold text-cinema-gold mb-4">Ready to Create Your Own Story?</h3>
-                <p className="text-gray-300 mb-6">
-                  Use our AI-powered custom movie creator to build entirely new cinematic experiences.
-                </p>
-                <Button 
-                  onClick={() => setLocation("/custom-movie")}
-                  className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-600 text-white font-semibold px-6 py-3"
-                >
-                  <Star className="h-4 w-4 mr-2" />
-                  Create Custom Movie
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+        {/* Call to Action */}
+        <div className="text-center mt-12">
+          <Card className="bg-gradient-to-r from-purple-600/10 to-cinema-gold/10 border-purple-500/30 backdrop-blur-md inline-block">
+            <CardContent className="p-8">
+              <h3 className="text-2xl font-bold text-cinema-gold mb-4">Ready to Create Your Own Story?</h3>
+              <p className="text-gray-300 mb-6">
+                Use our AI-powered custom movie creator to build entirely new cinematic experiences.
+              </p>
+              <Button 
+                onClick={() => setLocation("/custom-movie")}
+                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-600 text-white font-semibold px-6 py-3"
+              >
+                <Star className="h-4 w-4 mr-2" />
+                Create Custom Movie
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

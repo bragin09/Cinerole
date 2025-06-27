@@ -206,6 +206,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get player credits
+  app.get("/api/players/:id/credits", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.id);
+      const credits = await storage.getPlayerCredits(playerId);
+      res.json({ credits });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching credits: " + error.message });
+    }
+  });
+
+  // Purchase credits
+  app.post("/api/players/:id/credits/purchase", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.id);
+      const { amount, type = "purchase" } = req.body;
+      
+      const success = await storage.addCredits(
+        playerId, 
+        amount, 
+        type, 
+        `Purchased ${amount} credits`
+      );
+      
+      if (success) {
+        const newBalance = await storage.getPlayerCredits(playerId);
+        res.json({ success: true, credits: newBalance });
+      } else {
+        res.status(400).json({ message: "Failed to add credits" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: "Error purchasing credits: " + error.message });
+    }
+  });
+
+  // Spend credits
+  app.post("/api/players/:id/credits/spend", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.id);
+      const { amount, type, description, movieId } = req.body;
+      
+      const success = await storage.spendCredits(playerId, amount, type, description, movieId);
+      
+      if (success) {
+        const newBalance = await storage.getPlayerCredits(playerId);
+        res.json({ success: true, credits: newBalance });
+      } else {
+        res.status(400).json({ message: "Insufficient credits" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: "Error spending credits: " + error.message });
+    }
+  });
+
+  // Get credit transaction history
+  app.get("/api/players/:id/credits/transactions", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.id);
+      const transactions = await storage.getCreditTransactions(playerId);
+      res.json(transactions);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching transactions: " + error.message });
+    }
+  });
+
   // Story Progress API
   app.get("/api/players/:playerId/stories/:storyId/progress", async (req, res) => {
     try {

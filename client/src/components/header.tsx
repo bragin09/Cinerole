@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
-import { Bell, Wand2, Crown, Star, Zap } from "lucide-react";
+import { Bell, Wand2, Crown, Star, Zap, Coins } from "lucide-react";
 import { useGameStore } from "@/lib/store";
 import { useSubscription } from "@/hooks/use-subscription";
+import { CreditsDisplay } from "@/components/credits-display";
 
 export function Header() {
   const [location] = useLocation();
@@ -14,7 +15,7 @@ export function Header() {
     { name: "Library", href: "/library" },
     { name: "Create Custom", href: "/custom-movie", icon: Wand2 },
     { name: "My Stories", href: "/stories" },
-    { name: "Subscription", href: "/subscription", icon: Crown },
+    { name: "Credits", href: "/credits", icon: Coins },
     { name: "Mood Demo", href: "/mood-demo" },
     { name: "Audio Demo", href: "/audio-demo" },
     { name: "API Integration", href: "/api-integration" }
@@ -57,23 +58,9 @@ export function Header() {
         </nav>
         
         <div className="flex items-center space-x-4">
-          {/* Subscription Tier Badge */}
-          {tier && (
-            <Badge 
-              className={`
-                ${tier === "free" ? "bg-gradient-to-r from-gray-600 to-gray-500 text-white shadow-lg" : ""}
-                ${tier === "director" ? "bg-gradient-to-r from-cinema-gold to-yellow-500 text-black shadow-lg shadow-yellow-500/25" : ""}
-                ${tier === "auteur" ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25" : ""}
-                flex items-center px-3 py-1 transition-all duration-300 hover:scale-105 border-0
-              `}
-            >
-              {tier === "free" && <Star className="h-3 w-3 mr-1 animate-pulse" />}
-              {tier === "director" && <Crown className="h-3 w-3 mr-1 animate-pulse" />}
-              {tier === "auteur" && <Zap className="h-3 w-3 mr-1 animate-pulse" />}
-              <span className="font-semibold tracking-wide">
-                {tier === "free" ? "Viewer" : tier === "director" ? "Director" : "Auteur"}
-              </span>
-            </Badge>
+          {/* Credits Display */}
+          {currentPlayer && (
+            <CreditsDisplay playerId={currentPlayer.id} compact={true} />
           )}
           
           <Button 

@@ -63,36 +63,37 @@ CineRole is a revolutionary AAA-caliber cinematic narrative operating system tha
 
 ## Monetization System
 
-### Subscription Tiers
+### Credits-Based Model (Inspired by Replit)
 
-**Free Tier - "Viewer" ($0/month)**
-- Access to 3 classic movies (Casablanca, Citizen Kane, Vertigo)
-- Basic emotional tracking
-- Standard story scenes (5-6 per story)
-- Community director style
+**Free Explorer Plan**
+- 100 Credits monthly (resets each month)
+- Access to 4 beloved American classics (free forever)
+- Up to 10 scenes per story 
+- Basic emotional tracking and director styles
 
-**Premium Tier - "Director" ($9.99/month)**
-- Access to full movie library (40+ titles)
-- All 6 director styles (Nolan, Tarantino, Malick, Kubrick, Scorsese, Wright)
-- Extended narratives (8-12 scenes)
-- Custom movie creation with AI
-- Advanced emotional intelligence system
-- "Forge Your Own Path" custom choices
+**Credit Packages**
+- **Starter Pack**: 250 Credits for $4.99 (2.5x value)
+- **Creator Pack**: 600 Credits for $9.99 (6x value) - Most Popular
+- **Legend Pack**: 1,500 Credits for $19.99 (15x value)
 
-**Legend Tier - "Auteur" ($19.99/month)**
-- Everything in Director tier
-- Priority AI generation (faster response times)
-- Exclusive unreleased movies
-- Advanced archetype progression tracking
-- Generational impact system
-- Voice acting and cinematic audio
-- Early access to new features
+**Credit Usage Pricing**
+- **Premium Movie Access**: 25 Credits per movie unlock
+- **Director Style Selection**: 10 Credits per premium style
+- **Custom Choice Creation**: 5 Credits per "Forge Your Own Path"
+- **Voice Acting & Audio**: 20 Credits per story session
+- **Custom Movie Creation**: 50 Credits per AI-generated movie
 
-### Payment Integration
-- **Stripe Integration**: Full subscription management with webhooks
-- **Subscription Control**: Feature access based on subscription tier
-- **Database Schema**: Enhanced player model with subscription tracking
-- **Frontend Components**: Complete subscription management interface
+**Free Credit Earning**
+- **Daily Login**: 2 Credits per day
+- **Story Completion**: 5 Credits bonus per finished story
+- **Community Reviews**: 3 Credits per helpful movie review
+- **Referrals**: 50 Credits per new user signup
+
+### Technical Implementation
+- **Database Schema**: Enhanced player model with credits tracking
+- **Transaction System**: Complete credit transaction history
+- **API Integration**: RESTful credit management endpoints
+- **Frontend Components**: Credits display, purchase flow, transaction history
 
 ## External Dependencies
 
@@ -204,6 +205,7 @@ Changelog:
 - June 26, 2025. Refined free plan to 4 beloved American classics - removed "It's a Wonderful Life", finalized selection as The Shawshank Redemption, Forrest Gump, Back to the Future, and Titanic with high-quality traditional movie poster styling
 - June 26, 2025. Completed Stripe integration with real payment processing - configured actual price IDs from user's Stripe dashboard (Director: price_1ReIlBASc3jVoAA3x4X6maKS, Auteur: price_1ReImKASc3jVoAA3pu5CMlsk), fixed infinite re-render loop in player initialization, and verified successful subscription creation with live Stripe API
 - June 26, 2025. Fixed missing client secret issue preventing Stripe payment form display - implemented automatic payment intent creation when Stripe doesn't auto-generate one, ensuring reliable payment processing flow with real client secrets (pi_3ReJPxASc3jVoAA33vfMEnW4_secret_C5HqkOjVzIyUNtiJ0s21uwlqv confirmed working)
+- June 27, 2025. Implemented comprehensive credits-based monetization system inspired by Replit - replaced subscription tiers with flexible credit packages ($4.99-$19.99), added credit transaction tracking, created credits display component with compact header integration, implemented credit-based movie access (25 credits per premium movie), enhanced free plan to 10 scenes per movie with 4 beloved classics, and completed database migration with credit management API endpoints
 ```
 
 ## User Preferences
