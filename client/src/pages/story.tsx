@@ -154,11 +154,63 @@ export default function StoryPage() {
     );
   }
 
-  if (!currentStory || !progress) {
+  if (!currentStory) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-400">Story not found</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If no progress exists, create it automatically
+  const createProgressMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          playerId: currentPlayer?.id,
+          storyId: parseInt(currentStoryId),
+          currentScene: 1,
+          emotionalState: {
+            suspicion: 0, trust: 50, determination: 40, fear: 0,
+            confidence: 60, honor: 70, influence: 30, reputation: 50
+          },
+          stats: {
+            decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
+            legendaryActs: 0, generationalImpact: 0
+          }
+        })
+      });
+      if (!response.ok) throw new Error('Failed to create progress');
+      return response.json();
+    },
+    onSuccess: () => {
+      refetchProgress();
+      toast({
+        title: "Story Started",
+        description: "Your adventure begins...",
+      });
+    }
+  });
+
+  // Auto-create progress if it doesn't exist
+  useEffect(() => {
+    if (currentStory && currentPlayer && !progress && !progressLoading && !createProgressMutation.isPending) {
+      createProgressMutation.mutate();
+    }
+  }, [currentStory, currentPlayer, progress, progressLoading]);
+
+  if (!progress && !createProgressMutation.isPending) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            ⟳
+          </div>
+          <p className="text-gray-300">Initializing your story...</p>
         </div>
       </div>
     );
