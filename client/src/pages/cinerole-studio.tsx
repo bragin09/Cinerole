@@ -48,6 +48,7 @@ const storyFormats = [
 
 export default function CineroleStudio() {
   const [activeTab, setActiveTab] = useState<"create" | "manage" | "collaborate">("create");
+  const [editingStory, setEditingStory] = useState<any>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { currentPlayer } = useGameStore();
@@ -103,8 +104,55 @@ export default function CineroleStudio() {
     },
   });
 
+  // Update story mutation
+  const updateStoryMutation = useMutation({
+    mutationFn: async (data: { id: number; updates: z.infer<typeof storySchema> }) => {
+      const response = await apiRequest("PUT", `/api/community/stories/${data.id}`, data.updates);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Story Updated",
+        description: "Your story has been updated successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/community/my-stories", currentPlayer?.id] });
+      setEditingStory(null);
+      setActiveTab("manage");
+      form.reset();
+    },
+    onError: (error) => {
+      toast({
+        title: "Update Failed",
+        description: `Error: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: z.infer<typeof storySchema>) => {
-    createStoryMutation.mutate(data);
+    if (editingStory) {
+      updateStoryMutation.mutate({ id: editingStory.id, updates: data });
+    } else {
+      createStoryMutation.mutate(data);
+    }
+  };
+
+  // Handle editing story
+  const handleEditStory = (story: any) => {
+    setEditingStory(story);
+    form.reset({
+      title: story.title,
+      description: story.description,
+      genre: story.genre,
+      directorStyle: story.directorStyle,
+      storyFormat: story.storyFormat,
+    });
+    setActiveTab("create");
+  };
+
+  const handleCancelEdit = () => {
+    setEditingStory(null);
+    form.reset();
   };
 
   return (
@@ -157,10 +205,13 @@ export default function CineroleStudio() {
               <CardHeader>
                 <CardTitle className="text-cinema-gold flex items-center gap-2">
                   <Film className="w-6 h-6" />
-                  Create New Story
+                  {editingStory ? "Edit Story" : "Create New Story"}
                 </CardTitle>
                 <CardDescription className="text-gray-300">
-                  Build your cinematic narrative with professional storytelling tools
+                  {editingStory 
+                    ? `Editing: ${editingStory.title}` 
+                    : "Build your cinematic narrative with professional storytelling tools"
+                  }
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -285,12 +336,26 @@ export default function CineroleStudio() {
                     <div className="flex gap-4">
                       <Button
                         type="submit"
-                        disabled={createStoryMutation.isPending}
+                        disabled={createStoryMutation.isPending || updateStoryMutation.isPending}
                         className="bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
                       >
                         <Save className="w-4 h-4 mr-2" />
-                        {createStoryMutation.isPending ? "Creating..." : "Create Story"}
+                        {editingStory 
+                          ? (updateStoryMutation.isPending ? "Updating..." : "Update Story")
+                          : (createStoryMutation.isPending ? "Creating..." : "Create Story")
+                        }
                       </Button>
+                      
+                      {editingStory && (
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={handleCancelEdit}
+                          className="border-gray-600 text-white hover:bg-red-600 hover:border-red-600"
+                        >
+                          Cancel Edit
+                        </Button>
+                      )}
                       
                       <Button type="button" variant="outline" className="border-gray-600 text-white">
                         <Eye className="w-4 h-4 mr-2" />
@@ -369,12 +434,7 @@ export default function CineroleStudio() {
                               size="sm" 
                               variant="outline" 
                               className="border-gray-600 text-white hover:bg-cinema-gold hover:text-black"
-                              onClick={() => {
-                                toast({
-                                  title: "Edit Story",
-                                  description: "Story editing feature coming soon!",
-                                });
-                              }}
+                              onClick={() => handleEditStory(story)}
                             >
                               <Settings className="w-4 h-4 mr-1" />
                               Edit

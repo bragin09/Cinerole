@@ -853,6 +853,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update community story
+  app.put("/api/community/stories/:id", async (req, res) => {
+    try {
+      const storyId = parseInt(req.params.id);
+      const { title, description, genre, directorStyle, storyFormat } = req.body;
+      
+      const updates = {
+        title,
+        description,
+        genre,
+        directorStyle,
+        storyFormat,
+      };
+
+      const updatedStory = await storage.updateCommunityStory(storyId, updates);
+      res.json(updatedStory);
+    } catch (error) {
+      console.error("Error updating community story:", error);
+      res.status(500).json({ message: "Failed to update story" });
+    }
+  });
+
   // Like a story
   app.post("/api/community/stories/:id/like", async (req, res) => {
     try {
