@@ -184,7 +184,7 @@ export default function CineroleStudio() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black text-white">
+    <div className="cinerole-studio min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black text-white">
       <div className="container mx-auto px-6 py-8">
         {/* Header */}
         <div className="text-center mb-8">
@@ -391,20 +391,19 @@ export default function CineroleStudio() {
                         </Button>
                       )}
                       
-                      <Button 
+                      <button 
                         type="button" 
-                        variant="outline" 
-                        className="border-2 border-gray-600 text-white hover:bg-cinema-gold hover:text-black bg-slate-800/50 font-semibold"
+                        className="px-4 py-2 border-2 border-gray-600 rounded-md font-semibold text-white bg-slate-800/50 hover:bg-cinema-gold hover:text-black transition-colors flex items-center gap-2"
                         style={{ 
-                          color: 'white !important', 
+                          color: 'white', 
                           backgroundColor: 'rgba(30, 41, 59, 0.5)', 
                           borderColor: '#6b7280',
                           minHeight: '40px'
                         }}
                       >
-                        <Eye className="w-4 h-4 mr-2 text-white" />
-                        <span style={{ color: 'white !important' }}>Preview</span>
-                      </Button>
+                        <Eye className="w-4 h-4" style={{ color: 'white' }} />
+                        <span style={{ color: 'white' }}>Preview</span>
+                      </button>
                     </div>
                   </form>
                 </Form>

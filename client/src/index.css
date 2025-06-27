@@ -43,6 +43,28 @@
   --mood-glow: hsla(45, 100%, 51%, 0.3);
 }
 
+/* Force button text visibility */
+button span {
+  color: inherit !important;
+}
+
+button[class*="outline"] span {
+  color: white !important;
+}
+
+button[class*="outline"] svg {
+  color: white !important;
+}
+
+/* Extra specific override for Cinerole Studio buttons */
+.cinerole-studio button[class*="outline"] {
+  color: white !important;
+}
+
+.cinerole-studio button[class*="outline"] * {
+  color: white !important;
+}
+
 /* Enhanced Animations and Visual Effects */
 @keyframes shimmer {
   0% { background-position: -1000px 0; }
