@@ -9,7 +9,7 @@ import { useGameStore } from "@/lib/store";
 import { apiRequest } from "@/lib/queryClient";
 import Home from "@/pages/home";
 import EnhancedLibrary from "@/pages/enhanced-library-new";
-import StoryPage from "@/pages/story-fixed";
+import StoryPage from "@/pages/story";
 import ApiIntegration from "@/pages/api-integration";
 import EnhancedNarrativeEngine from "@/pages/enhanced-narrative-engine";
 import CustomMovie from "@/pages/custom-movie";
