@@ -379,15 +379,31 @@ export default function CineroleStudio() {
                           type="button" 
                           variant="outline" 
                           onClick={handleCancelEdit}
-                          className="border-gray-600 text-white hover:bg-red-600 hover:border-red-600"
+                          className="border-2 border-gray-600 text-white hover:bg-red-600 hover:border-red-600 bg-slate-800/50 font-semibold"
+                          style={{ 
+                            color: 'white !important', 
+                            backgroundColor: 'rgba(30, 41, 59, 0.5)', 
+                            borderColor: '#6b7280',
+                            minHeight: '40px'
+                          }}
                         >
-                          Cancel Edit
+                          <span style={{ color: 'white !important' }}>Cancel Edit</span>
                         </Button>
                       )}
                       
-                      <Button type="button" variant="outline" className="border-gray-600 text-white">
-                        <Eye className="w-4 h-4 mr-2" />
-                        Preview
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        className="border-2 border-gray-600 text-white hover:bg-cinema-gold hover:text-black bg-slate-800/50 font-semibold"
+                        style={{ 
+                          color: 'white !important', 
+                          backgroundColor: 'rgba(30, 41, 59, 0.5)', 
+                          borderColor: '#6b7280',
+                          minHeight: '40px'
+                        }}
+                      >
+                        <Eye className="w-4 h-4 mr-2 text-white" />
+                        <span style={{ color: 'white !important' }}>Preview</span>
                       </Button>
                     </div>
                   </form>
