@@ -135,8 +135,10 @@ export default function StoryPage() {
           throw new Error(`Next scene failed: ${errorData}`);
         }
 
+        console.log('Both API calls successful, parsing responses...');
         const decisionData = await decisionResponse.json();
         const nextSceneData = await nextSceneResponse.json();
+        console.log('Next scene data received:', nextSceneData?.title || 'No title');
         
         // Update story progress with new scene
         if (nextSceneData && progress) {

@@ -353,6 +353,8 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
   async generateNextScene(request: NextSceneRequest): Promise<Scene> {
     const { currentScene, chosenAction, emotionalState, playerStats, storyContext } = request;
 
+    console.log('Generating next scene for choice:', chosenAction.text);
+
     const prompt = `You are crafting the next chapter in this ongoing interactive narrative.
 
 STORY CONTINUATION REQUIREMENTS:
@@ -488,16 +490,26 @@ Return JSON with this exact structure and FOUR choices:
 }`;
 
     try {
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.9,
-        max_tokens: 2000
-      });
+      console.log('Starting OpenAI API call for next scene...');
+      
+      const response = await Promise.race([
+        openai.chat.completions.create({
+          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.9,
+          max_tokens: 2000
+        }),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('AI request timeout after 30 seconds')), 30000)
+        )
+      ]) as any;
 
+      console.log('OpenAI API call completed successfully');
       const content = response.choices[0]?.message?.content?.trim();
       if (!content) throw new Error('No response from AI');
 
+      console.log('Processing AI response...');
+      
       // Clean the response - remove markdown code blocks if present
       let cleanContent = content;
       if (content.startsWith('```json')) {
@@ -516,10 +528,42 @@ Return JSON with this exact structure and FOUR choices:
         });
       }
       
+      console.log(`Generated scene: ${scene.title}`);
       return scene;
     } catch (error) {
       console.error('AI Next Scene Generation Error:', error);
-      throw new Error('Failed to generate next scene with AI');
+      // Return a fallback scene to prevent complete failure
+      return {
+        id: currentScene.id + 1,
+        title: "Continuing Your Journey",
+        location: currentScene.location || "Unknown Location",
+        narrative: "The story continues as you reflect on your recent choice. The path ahead remains uncertain, but your determination guides you forward.",
+        choices: [
+          {
+            id: "fallback_1",
+            text: "Continue exploring",
+            description: "Move forward with curiosity",
+            riskLevel: "low" as const,
+            type: "analytical" as const,
+            emotionalImpact: { determination: 5, confidence: 3 }
+          },
+          {
+            id: "fallback_2", 
+            text: "Take a moment to think",
+            description: "Pause and consider your options",
+            riskLevel: "low" as const,
+            type: "passive" as const,
+            emotionalImpact: { trust: 3, honor: 2 }
+          }
+        ],
+        atmosphere: {
+          weather: "Calm",
+          sounds: ["distant murmurs", "gentle breeze"],
+          temperature: "Comfortable",
+          lighting: "Soft natural light",
+          mood: "Contemplative"
+        }
+      };
     }
   }
 
