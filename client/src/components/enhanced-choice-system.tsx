@@ -24,6 +24,7 @@ export function EnhancedChoiceSystem({
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customChoiceText, setCustomChoiceText] = useState("");
   const [customChoiceDescription, setCustomChoiceDescription] = useState("");
+  const [isProcessingCustomChoice, setIsProcessingCustomChoice] = useState(false);
 
   const getRiskIcon = (riskLevel: string) => {
     switch (riskLevel) {
@@ -56,8 +57,9 @@ export function EnhancedChoiceSystem({
   };
 
   const handleCustomChoice = async () => {
-    if (!customChoiceText.trim()) return;
+    if (!customChoiceText.trim() || isProcessingCustomChoice) return;
 
+    setIsProcessingCustomChoice(true);
     try {
       // Enhance the custom choice using AI
       const response = await fetch('/api/choices/enhance', {
@@ -125,6 +127,7 @@ export function EnhancedChoiceSystem({
       onChoiceSelect(customChoice);
     } finally {
       console.log('Closing custom choice dialog and resetting form');
+      setIsProcessingCustomChoice(false);
       setShowCustomInput(false);
       setCustomChoiceText("");
       setCustomChoiceDescription("");
@@ -282,10 +285,10 @@ export function EnhancedChoiceSystem({
                 <div className="flex space-x-3">
                   <Button
                     onClick={handleCustomChoice}
-                    disabled={!customChoiceText.trim() || isLoading}
+                    disabled={!customChoiceText.trim() || isLoading || isProcessingCustomChoice}
                     className="flex-1 bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
                   >
-                    Make This Choice
+                    {isProcessingCustomChoice ? "Creating Choice..." : "Make This Choice"}
                   </Button>
                   <Button
                     onClick={() => setShowCustomInput(false)}
