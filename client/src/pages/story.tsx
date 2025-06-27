@@ -87,59 +87,100 @@ export default function StoryPage() {
 
   const makeDecisionMutation = useMutation({
     mutationFn: async ({ choice }: { choice: Choice }) => {
-      const decisionResponse = await fetch(`/api/stories/${currentStoryId}/decisions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          playerId: currentPlayer?.id,
-          storyProgressId: progress?.id,
-          sceneId: progress?.currentScene || 1,
-          choiceId: choice.id,
-          choiceText: choice.text,
-          emotionalImpact: choice.emotionalImpact || {}
-        }),
-      });
+      try {
+        const decisionResponse = await fetch(`/api/stories/${currentStoryId}/decisions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            playerId: currentPlayer?.id,
+            storyProgressId: progress?.id,
+            sceneId: progress?.currentScene || 1,
+            choiceId: choice.id,
+            choiceText: choice.text,
+            emotionalImpact: choice.emotionalImpact || {}
+          }),
+        });
 
-      const nextSceneResponse = await fetch('/api/ai/next-scene', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          currentScene: {
-            id: progress?.currentScene || 1,
-            title: "Current Scene", 
-            location: "Current Location", 
-            narrative: "Current narrative",
-            choices: [choice],
-          },
-          chosenAction: choice,
-          emotionalState: progress?.emotionalState || {
-            suspicion: 0, trust: 50, determination: 40, fear: 0,
-            confidence: 60, honor: 70, influence: 30, reputation: 50
-          },
-          playerStats: progress?.stats || {
-            decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
-            legendaryActs: 0, generationalImpact: 0
-          },
-          storyContext: currentStory?.description || "Story context"
-        }),
-      });
+        if (!decisionResponse.ok) {
+          const errorData = await decisionResponse.text();
+          throw new Error(`Decision failed: ${errorData}`);
+        }
 
-      if (!nextSceneResponse.ok) throw new Error('Failed to generate next scene');
-      const nextSceneData = await nextSceneResponse.json();
-      return { decision: await decisionResponse.json(), nextScene: nextSceneData };
+        const nextSceneResponse = await fetch('/api/ai/next-scene', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            currentScene: {
+              id: progress?.currentScene || 1,
+              title: "Current Scene", 
+              location: "Current Location", 
+              narrative: "Current narrative",
+              choices: [choice],
+            },
+            chosenAction: choice,
+            emotionalState: progress?.emotionalState || {
+              suspicion: 0, trust: 50, determination: 40, fear: 0,
+              confidence: 60, honor: 70, influence: 30, reputation: 50
+            },
+            playerStats: progress?.stats || {
+              decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
+              legendaryActs: 0, generationalImpact: 0
+            },
+            storyContext: currentStory?.description || "Story context"
+          }),
+        });
+
+        if (!nextSceneResponse.ok) {
+          const errorData = await nextSceneResponse.text();
+          throw new Error(`Next scene failed: ${errorData}`);
+        }
+
+        const decisionData = await decisionResponse.json();
+        const nextSceneData = await nextSceneResponse.json();
+        
+        // Update story progress with new scene
+        if (nextSceneData && progress) {
+          const updateProgressResponse = await fetch(`/api/progress/${progress.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              currentScene: (progress.currentScene || 1) + 1,
+              progressPercentage: Math.min(100, (progress.progressPercentage || 0) + 10)
+            })
+          });
+          
+          if (!updateProgressResponse.ok) {
+            console.warn('Failed to update progress, but continuing');
+          }
+        }
+        
+        return { decision: decisionData, nextScene: nextSceneData };
+      } catch (error) {
+        console.error('Mutation error details:', error);
+        throw error;
+      }
     },
     onSuccess: (data, variables) => {
-      setChoiceHistory(prev => [...prev, variables.choice]);
-      
-      // Trigger automatic refresh after a short delay
-      setTimeout(() => {
-        setAutoRefreshTrigger(prev => prev + 1);
-      }, 1500);
-      
-      toast({
-        title: "Choice Made",
-        description: "Your story continues...",
-      });
+      try {
+        setChoiceHistory(prev => [...prev, variables.choice]);
+        
+        // Trigger automatic refresh after a short delay
+        setTimeout(() => {
+          setAutoRefreshTrigger(prev => prev + 1);
+        }, 1500);
+        
+        toast({
+          title: "Choice Made",
+          description: "Your story continues...",
+        });
+      } catch (error) {
+        console.error('Success handler error:', error);
+        toast({
+          title: "Error",
+          description: "Story progression failed. Please refresh the page.",
+          variant: "destructive",
+        });
+      }
     },
     onError: (error) => {
       console.error('Decision error:', error);
