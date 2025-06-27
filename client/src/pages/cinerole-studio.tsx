@@ -365,11 +365,31 @@ export default function CineroleStudio() {
                             </Badge>
                           </div>
                           <div className="flex gap-2">
-                            <Button size="sm" variant="outline" className="border-gray-600 text-white">
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              className="border-gray-600 text-white hover:bg-cinema-gold hover:text-black"
+                              onClick={() => {
+                                toast({
+                                  title: "Edit Story",
+                                  description: "Story editing feature coming soon!",
+                                });
+                              }}
+                            >
                               <Settings className="w-4 h-4 mr-1" />
                               Edit
                             </Button>
-                            <Button size="sm" variant="outline" className="border-gray-600 text-white">
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              className="border-gray-600 text-white hover:bg-cinema-gold hover:text-black"
+                              onClick={() => {
+                                toast({
+                                  title: "Test Story",
+                                  description: "Story testing feature coming soon!",
+                                });
+                              }}
+                            >
                               <Play className="w-4 h-4 mr-1" />
                               Test
                             </Button>
