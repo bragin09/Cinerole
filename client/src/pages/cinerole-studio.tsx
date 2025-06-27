@@ -79,7 +79,11 @@ export default function CineroleStudio() {
   // Create story mutation
   const createStoryMutation = useMutation({
     mutationFn: async (data: z.infer<typeof storySchema>) => {
-      const response = await apiRequest("POST", "/api/community/stories", data);
+      const storyData = {
+        ...data,
+        creatorId: currentPlayer?.id
+      };
+      const response = await apiRequest("POST", "/api/community/stories", storyData);
       return response.json();
     },
     onSuccess: () => {
@@ -87,7 +91,7 @@ export default function CineroleStudio() {
         title: "Story Created",
         description: "Your new story has been created and saved as a draft.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/community/my-stories"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/community/my-stories", currentPlayer?.id] });
       form.reset();
     },
     onError: (error) => {

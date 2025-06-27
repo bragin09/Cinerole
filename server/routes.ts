@@ -829,10 +829,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new community story
   app.post("/api/community/stories", async (req, res) => {
     try {
-      const { title, description, genre, directorStyle, storyFormat } = req.body;
+      const { title, description, genre, directorStyle, storyFormat, creatorId } = req.body;
       
-      // For now, use a default creator ID (in real app, get from session)
-      const creatorId = 1;
+      if (!creatorId) {
+        return res.status(400).json({ message: "Creator ID is required" });
+      }
       
       const storyData = {
         title,
