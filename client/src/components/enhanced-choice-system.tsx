@@ -76,8 +76,10 @@ export function EnhancedChoiceSystem({
         if (customChoiceDescription.trim()) {
           enhancedChoice.description = customChoiceDescription.trim();
         }
+        console.log('Enhanced choice created, calling onChoiceSelect:', enhancedChoice);
         onChoiceSelect(enhancedChoice);
       } else {
+        console.log('AI enhancement failed, using fallback choice');
         // Fallback to basic custom choice if AI enhancement fails
         const customChoice: Choice = {
           id: `custom_${Date.now()}`,
@@ -122,6 +124,7 @@ export function EnhancedChoiceSystem({
       };
       onChoiceSelect(customChoice);
     } finally {
+      console.log('Closing custom choice dialog and resetting form');
       setShowCustomInput(false);
       setCustomChoiceText("");
       setCustomChoiceDescription("");
