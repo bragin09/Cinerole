@@ -14,10 +14,9 @@ export function Header() {
   const navigation = [
     { name: "Library", href: "/library" },
     { name: "Create Custom", href: "/custom-movie", icon: Wand2 },
+    { name: "Community Hub", href: "/community", icon: Star },
     { name: "My Stories", href: "/stories" },
     { name: "Credits", href: "/credits", icon: Coins },
-    { name: "Mood Demo", href: "/mood-demo" },
-    { name: "Audio Demo", href: "/audio-demo" },
     { name: "API Integration", href: "/api-integration" }
   ];
 

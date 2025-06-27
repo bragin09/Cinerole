@@ -797,6 +797,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Community Hub API routes
+  
+  // Get all published community stories
+  app.get("/api/community/stories", async (req, res) => {
+    try {
+      const stories = await storage.getCommunityStories();
+      res.json(stories);
+    } catch (error) {
+      console.error("Error fetching community stories:", error);
+      res.status(500).json({ message: "Failed to fetch stories" });
+    }
+  });
+
+  // Get user's own stories
+  app.get("/api/community/my-stories", async (req, res) => {
+    try {
+      const playerId = req.query.playerId as string;
+      if (!playerId) {
+        return res.status(400).json({ message: "Player ID required" });
+      }
+      
+      const stories = await storage.getStoriesByCreator(parseInt(playerId));
+      res.json(stories);
+    } catch (error) {
+      console.error("Error fetching user stories:", error);
+      res.status(500).json({ message: "Failed to fetch user stories" });
+    }
+  });
+
+  // Create new community story
+  app.post("/api/community/stories", async (req, res) => {
+    try {
+      const { title, description, genre, directorStyle, storyFormat } = req.body;
+      
+      // For now, use a default creator ID (in real app, get from session)
+      const creatorId = 1;
+      
+      const storyData = {
+        title,
+        description,
+        creatorId,
+        genre,
+        directorStyle,
+        storyFormat,
+        scenes: [], // Start with empty scenes
+      };
+
+      const newStory = await storage.createCommunityStory(storyData);
+      res.json(newStory);
+    } catch (error) {
+      console.error("Error creating community story:", error);
+      res.status(500).json({ message: "Failed to create story" });
+    }
+  });
+
+  // Like a story
+  app.post("/api/community/stories/:id/like", async (req, res) => {
+    try {
+      const storyId = parseInt(req.params.id);
+      const playerId = 1; // In real app, get from session
+      
+      const like = await storage.likeStory(storyId, playerId);
+      res.json(like);
+    } catch (error) {
+      console.error("Error liking story:", error);
+      res.status(500).json({ message: "Failed to like story" });
+    }
+  });
+
+  // Attend story premiere
+  app.post("/api/community/stories/:id/attend", async (req, res) => {
+    try {
+      const storyId = parseInt(req.params.id);
+      const { reaction } = req.body;
+      const playerId = 1; // In real app, get from session
+      
+      const attendance = await storage.attendPremiere({
+        storyId,
+        attendeeId: playerId,
+        reaction: reaction || "neutral"
+      });
+      
+      res.json(attendance);
+    } catch (error) {
+      console.error("Error attending premiere:", error);
+      res.status(500).json({ message: "Failed to attend premiere" });
+    }
+  });
+
+  // Get upcoming premieres
+  app.get("/api/community/premieres", async (req, res) => {
+    try {
+      // This would need a more complex query in real implementation
+      const premieres = []; // Placeholder for now
+      res.json(premieres);
+    } catch (error) {
+      console.error("Error fetching premieres:", error);
+      res.status(500).json({ message: "Failed to fetch premieres" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
