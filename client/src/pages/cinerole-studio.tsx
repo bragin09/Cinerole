@@ -183,6 +183,15 @@ export default function CineroleStudio() {
     testStoryMutation.mutate(story.id);
   };
 
+  const handlePreview = () => {
+    const formData = form.getValues();
+    
+    toast({
+      title: "Story Preview",
+      description: `Title: ${formData.title || 'Untitled'}\nGenre: ${formData.genre || 'Not selected'}\nDirector: ${formData.directorStyle || 'Not selected'}\nFormat: ${formData.storyFormat || 'Not selected'}`,
+    });
+  };
+
   return (
     <div className="cinerole-studio min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black text-white">
       <div className="container mx-auto px-6 py-8">
@@ -393,6 +402,7 @@ export default function CineroleStudio() {
                       
                       <button 
                         type="button" 
+                        onClick={handlePreview}
                         className="px-4 py-2 border-2 border-gray-600 rounded-md font-semibold text-white bg-slate-800/50 hover:bg-cinema-gold hover:text-black transition-colors flex items-center gap-2"
                         style={{ 
                           color: 'white', 
