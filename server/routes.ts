@@ -377,6 +377,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test endpoint to verify API connectivity
+  app.post("/api/test-choice", async (req, res) => {
+    console.log('Test choice API called');
+    res.json({ message: "Choice API is working", timestamp: new Date().toISOString() });
+  });
+
   // AI-powered dynamic scene generation
   app.post("/api/stories/:id/next-scene", async (req, res) => {
     try {

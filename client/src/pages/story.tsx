@@ -106,28 +106,11 @@ export default function StoryPage() {
           throw new Error(`Decision failed: ${errorData}`);
         }
 
-        const nextSceneResponse = await fetch(`/api/stories/${currentStoryId}/next-scene`, {
+        // Test with simple API first
+        const nextSceneResponse = await fetch('/api/test-choice', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            currentScene: {
-              id: progress?.currentScene || 1,
-              title: "Current Scene", 
-              location: "Current Location", 
-              narrative: "Current narrative",
-              choices: [choice],
-            },
-            chosenAction: choice,
-            emotionalState: progress?.emotionalState || {
-              suspicion: 0, trust: 50, determination: 40, fear: 0,
-              confidence: 60, honor: 70, influence: 30, reputation: 50
-            },
-            playerStats: progress?.stats || {
-              decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
-              legendaryActs: 0, generationalImpact: 0
-            },
-            storyContext: currentStory?.description || "Story context"
-          }),
+          body: JSON.stringify({ test: 'data' }),
         });
 
         if (!nextSceneResponse.ok) {
@@ -137,8 +120,41 @@ export default function StoryPage() {
 
         console.log('Both API calls successful, parsing responses...');
         const decisionData = await decisionResponse.json();
-        const nextSceneData = await nextSceneResponse.json();
-        console.log('Next scene data received:', nextSceneData?.title || 'No title');
+        const testData = await nextSceneResponse.json();
+        console.log('Test API response:', testData);
+        
+        // Mock next scene data for testing
+        const nextSceneData = {
+          id: (progress?.currentScene || 1) + 1,
+          title: "Test Scene - Your Choice Was Received",
+          location: "Test Location",
+          narrative: `You chose: "${choice.text}". This is a test scene to verify the API flow is working.`,
+          choices: [
+            {
+              id: "test_1",
+              text: "Continue testing",
+              description: "Test the next scene generation",
+              riskLevel: "low" as const,
+              type: "analytical" as const,
+              emotionalImpact: { confidence: 5 }
+            },
+            {
+              id: "test_2",
+              text: "Go back to story",
+              description: "Return to the main story",
+              riskLevel: "low" as const,
+              type: "diplomatic" as const,
+              emotionalImpact: { trust: 3 }
+            }
+          ],
+          atmosphere: {
+            weather: "Clear",
+            sounds: ["test sounds"],
+            temperature: "Comfortable",
+            lighting: "Bright",
+            mood: "Testing"
+          }
+        };
         
         // Update story progress with new scene
         if (nextSceneData && progress) {
