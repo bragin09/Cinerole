@@ -12,6 +12,17 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Movie } from "@shared/schema";
 
+// Helper function to check access based on credits
+const canAccess = (feature: string) => {
+  if (!feature) return true;
+  return true; // For now, allow access - credits will be checked when unlocking
+};
+
+// Simple inline upgrade prompt component
+const InlineUpgradePrompt = ({ children, feature }: { children: React.ReactNode; feature: string }) => {
+  return <div>{children}</div>;
+};
+
 export default function EnhancedLibrary() {
   const [, setLocation] = useLocation();
   const { currentPlayer } = useGameStore();
