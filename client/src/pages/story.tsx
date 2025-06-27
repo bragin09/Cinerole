@@ -106,7 +106,7 @@ export default function StoryPage() {
           throw new Error(`Decision failed: ${errorData}`);
         }
 
-        const nextSceneResponse = await fetch('/api/ai/next-scene', {
+        const nextSceneResponse = await fetch(`/api/stories/${currentStoryId}/next-scene`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
