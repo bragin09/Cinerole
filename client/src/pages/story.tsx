@@ -265,13 +265,13 @@ export default function StoryPage() {
           suspicion: 0, trust: 50, determination: 40, fear: 0,
           confidence: 60, honor: 70, influence: 30, reputation: 50
         }}
-        playerStats={progress?.stats || {
+        stats={progress?.stats || {
           decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
           legendaryActs: 0, generationalImpact: 0
         }}
-        choiceHistory={choiceHistory}
-        storyId={parseInt(currentStoryId)}
-        onChoice={handleChoice}
+        progress={progress?.progressPercentage || 0}
+        onChoiceSelect={handleChoice}
+        isLoading={makeDecisionMutation.isPending}
       />
     </div>
   );
