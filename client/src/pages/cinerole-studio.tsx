@@ -155,6 +155,31 @@ export default function CineroleStudio() {
     form.reset();
   };
 
+  // Test story mutation
+  const testStoryMutation = useMutation({
+    mutationFn: async (storyId: number) => {
+      const response = await apiRequest("POST", `/api/community/stories/${storyId}/test`);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      // Store test data in session storage for the story page to access
+      sessionStorage.setItem(`test-story-${data.storyId}`, JSON.stringify(data));
+      // Navigate to the test story page with the preview data
+      window.location.href = `/story/test/${data.storyId}`;
+    },
+    onError: (error) => {
+      toast({
+        title: "Test Failed",
+        description: `Error: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleTestStory = (story: any) => {
+    testStoryMutation.mutate(story.id);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black text-white">
       <div className="container mx-auto px-6 py-8">
@@ -443,12 +468,7 @@ export default function CineroleStudio() {
                               size="sm" 
                               variant="outline" 
                               className="border-gray-600 text-white hover:bg-cinema-gold hover:text-black"
-                              onClick={() => {
-                                toast({
-                                  title: "Test Story",
-                                  description: "Story testing feature coming soon!",
-                                });
-                              }}
+                              onClick={() => handleTestStory(story)}
                             >
                               <Play className="w-4 h-4 mr-1" />
                               Test

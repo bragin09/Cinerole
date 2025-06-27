@@ -875,6 +875,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test community story - generate preview scene
+  app.post("/api/community/stories/:id/test", async (req, res) => {
+    try {
+      const storyId = parseInt(req.params.id);
+      const story = await storage.getCommunityStory(storyId);
+      
+      if (!story) {
+        return res.status(404).json({ message: "Story not found" });
+      }
+
+      // Generate a preview opening scene using AI
+      const previewScene = await aiStoryService.generateOpeningScene({
+        movieTitle: story.title,
+        genre: story.genre,
+        directorStyle: story.directorStyle,
+        storyFormat: story.storyFormat,
+        sceneContext: story.description,
+      });
+
+      // Store the preview scene temporarily (you could also save to DB if needed)
+      const testData = {
+        storyId: story.id,
+        title: story.title,
+        description: story.description,
+        genre: story.genre,
+        directorStyle: story.directorStyle,
+        previewScene: previewScene,
+        isTestMode: true,
+      };
+
+      res.json(testData);
+    } catch (error) {
+      console.error("Error testing community story:", error);
+      res.status(500).json({ message: "Failed to generate story preview" });
+    }
+  });
+
   // Like a story
   app.post("/api/community/stories/:id/like", async (req, res) => {
     try {

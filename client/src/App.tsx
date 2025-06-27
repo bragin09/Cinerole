@@ -30,6 +30,7 @@ function Router() {
       <Route path="/library" component={EnhancedLibrary} />
       <Route path="/story" component={StoryPage} />
       <Route path="/story/:id" component={StoryPage} />
+      <Route path="/story/test/:id" component={StoryPage} />
       <Route path="/stories" component={StoryPage} />
       <Route path="/stories/:id" component={StoryPage} />
       <Route path="/custom-movie" component={CustomMovie} />

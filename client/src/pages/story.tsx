@@ -20,7 +20,8 @@ export default function StoryPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const movieId = urlParams.get('movieId');
   const pathParts = location.split('/');
-  const storyIdFromPath = pathParts[2];
+  const isTestMode = pathParts[2] === 'test';
+  const storyIdFromPath = isTestMode ? pathParts[3] : pathParts[2];
   const storyId = storyIdFromPath || urlParams.get('story');
   
   console.log('Story page debug:', {
@@ -28,13 +29,28 @@ export default function StoryPage() {
     pathParts,
     storyIdFromPath,
     movieId,
-    storyId
+    storyId,
+    isTestMode
+  });
+
+  // Test mode: Get preview data from test endpoint
+  const { data: testData, isLoading: testLoading } = useQuery({
+    queryKey: [`/api/community/stories/${storyId}/test-data`],
+    enabled: isTestMode && !!storyId,
+    queryFn: async () => {
+      // Get test data from localStorage or session storage (set by test endpoint)
+      const stored = sessionStorage.getItem(`test-story-${storyId}`);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+      throw new Error('Test data not found');
+    },
   });
 
   // First, try to get stories by movie ID (when coming from library)
   const { data: stories, isLoading: storiesLoading } = useQuery<Story[]>({
     queryKey: [`/api/movies/${storyIdFromPath}/stories`],
-    enabled: !!storyIdFromPath,
+    enabled: !!storyIdFromPath && !isTestMode,
     queryFn: async () => {
       console.log(`Fetching stories for movie ID: ${storyIdFromPath}`);
       const response = await fetch(`/api/movies/${storyIdFromPath}/stories?t=${Date.now()}`);
@@ -46,7 +62,7 @@ export default function StoryPage() {
   // If we have a specific story ID in query params, fetch that story directly
   const { data: story, isLoading: storyLoading, refetch: refetchStory } = useQuery<Story>({
     queryKey: [`/api/stories/${storyId || 'none'}`],
-    enabled: !!storyId && !storyIdFromPath,
+    enabled: !!storyId && !storyIdFromPath && !isTestMode,
     queryFn: async () => {
       const response = await fetch(`/api/stories/${storyId}?t=${Date.now()}`);
       if (!response.ok) throw new Error('Failed to fetch story');
@@ -59,7 +75,7 @@ export default function StoryPage() {
 
   const { data: progress, isLoading: progressLoading, refetch: refetchProgress } = useQuery<StoryProgress>({
     queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`],
-    enabled: !!currentPlayer && !!currentStoryId,
+    enabled: !!currentPlayer && !!currentStoryId && !isTestMode,
     queryFn: async () => {
       const response = await fetch(`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress?t=${Date.now()}`);
       if (!response.ok) throw new Error('Failed to fetch progress');
@@ -278,14 +294,25 @@ export default function StoryPage() {
     );
   }
 
-  // Parse scenes from story data
-  const scenes: Scene[] = Array.isArray(currentStory.scenes) 
-    ? currentStory.scenes 
-    : typeof currentStory.scenes === 'string' 
-      ? JSON.parse(currentStory.scenes) 
-      : [];
-  const currentScene = scenes.find(scene => scene.id === progress?.currentScene);
-  const needsNextScene = !currentScene && progress && progress.currentScene > 1;
+  // Parse scenes from story data - handle test mode differently
+  let scenes: Scene[] = [];
+  let currentScene: Scene | undefined;
+  let needsNextScene = false;
+
+  if (isTestMode && testData) {
+    // In test mode, use the preview scene from test data
+    scenes = [testData.previewScene];
+    currentScene = testData.previewScene;
+  } else {
+    // Normal mode - parse scenes from story data
+    scenes = Array.isArray(currentStory.scenes) 
+      ? currentStory.scenes 
+      : typeof currentStory.scenes === 'string' 
+        ? JSON.parse(currentStory.scenes) 
+        : [];
+    currentScene = scenes.find(scene => scene.id === progress?.currentScene);
+    needsNextScene = !currentScene && progress && progress.currentScene > 1;
+  }
 
   // Show loading during mutation
   if (makeDecisionMutation.isPending || createProgressMutation.isPending) {
@@ -332,9 +359,20 @@ export default function StoryPage() {
     console.log('=== HANDLE CHOICE CALLED ===');
     console.log('Choice:', choice.text);
     console.log('Choice ID:', choice.id);
-    console.log('Mutation pending?', makeDecisionMutation.isPending);
+    console.log('Is test mode?', isTestMode);
     
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+    if (isTestMode) {
+      // In test mode, just show a toast and don't make any API calls
+      toast({
+        title: "Test Mode",
+        description: "This is a preview - story choices are not saved in test mode.",
+        variant: "default",
+      });
+      return;
+    }
+    
     makeDecisionMutation.mutate({ choice });
   };
 
