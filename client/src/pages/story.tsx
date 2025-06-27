@@ -102,6 +102,12 @@ export default function StoryPage() {
 
   const makeDecisionMutation = useMutation({
     mutationFn: async ({ choice }: { choice: Choice }) => {
+      console.log('=== MUTATION STARTED ===');
+      console.log('Choice selected:', choice.text);
+      console.log('Current player:', currentPlayer?.id);
+      console.log('Current story ID:', currentStoryId);
+      console.log('Progress ID:', progress?.id);
+      
       try {
         const decisionResponse = await fetch(`/api/stories/${currentStoryId}/decisions`, {
           method: 'POST',
@@ -322,6 +328,11 @@ export default function StoryPage() {
   }
 
   const handleChoice = (choice: Choice) => {
+    console.log('=== HANDLE CHOICE CALLED ===');
+    console.log('Choice:', choice.text);
+    console.log('Choice ID:', choice.id);
+    console.log('Mutation pending?', makeDecisionMutation.isPending);
+    
     window.scrollTo({ top: 0, behavior: 'smooth' });
     makeDecisionMutation.mutate({ choice });
   };
