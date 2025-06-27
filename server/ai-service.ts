@@ -355,49 +355,13 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
 
     console.log('Generating next scene for choice:', chosenAction.text);
 
-    const prompt = `You are crafting the next chapter in this ongoing interactive narrative.
+    const prompt = `Continue this story. Previous scene: "${currentScene.title}" - Player chose: "${chosenAction.text}". Create scene ${currentScene.id + 1}.
 
-STORY CONTINUATION REQUIREMENTS:
-- This is scene ${currentScene.id + 1} of a longer 8-12 scene story
-- Do NOT end the story yet - continue building toward climax
-- Each scene should advance plot and develop characters further
-- Keep major conflicts unresolved to maintain narrative momentum
-
-PREVIOUS MOMENT:
-- Scene: ${currentScene.title} at ${currentScene.location}
-- The choice made: "${chosenAction.text}" - ${chosenAction.description}
-- Inner landscape: trust ${emotionalState.trust || 0}, determination ${emotionalState.determination || 0}, fear ${emotionalState.fear || 0}
-- Journey so far: ${playerStats.decisions || 0} decisions made, ${playerStats.discoveries || 0} truths uncovered
-
-NARRATIVE LAYER ARCHITECTURE:
-
-🧠 LIVE NOVEL MODE:
-- Second-person past tense with emotional interiority
-- Character detail, sensory realism, intimate pacing
-- Metaphor-free human psychology, natural dialogue
-
-🎬 CINEMATIC SCENE MODE:
-- Settings, atmosphere, tension
-- Emotional cinematography: light, space, breath, stillness
-- Performance notes through subtext and physical details
-
-🎮 INTERACTIVE GAME LAYER:
-- Branching decisions with deep character engagement
-- Allow personal questions, scenario predictions
-- Explore "what if" rewrites and character exploration
-
-CRITICAL: Continue the story meaningfully. Do not resolve the main conflict yet. Build tension and develop the narrative arc.
-
-CRAFT THE NEXT SCENE:
-1. Layer all three modes seamlessly 
-2. Honor the emotional weight of the previous choice
-3. Escalate through character truth and consequence
-4. Create EXACTLY FOUR distinct choices enabling deeper character exploration
-5. Include interactive prompts for character engagement
-6. Each choice should have distinct emotional impacts and consequences
-7. Include rich atmospheric details and internal monologue
-
-The scene should feel like a natural progression that acknowledges the player's previous choice while opening new narrative possibilities.
+Requirements:
+- Brief 2-sentence narrative showing consequences  
+- 4 distinct choices with different approaches
+- Don't end the story yet - build toward climax
+- Second-person perspective
 
 Return JSON with this exact structure and FOUR choices:
 {
@@ -496,8 +460,8 @@ Return JSON with this exact structure and FOUR choices:
         openai.chat.completions.create({
           model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
           messages: [{ role: "user", content: prompt }],
-          temperature: 0.9,
-          max_tokens: 2000
+          temperature: 0.7,
+          max_tokens: 800
         }),
         new Promise((_, reject) => 
           setTimeout(() => reject(new Error('AI request timeout after 30 seconds')), 30000)

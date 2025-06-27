@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
+import { MoodPalette } from "@/components/mood-palette";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats } from "@shared/schema";
 
@@ -339,6 +340,12 @@ export default function StoryPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black">
+      <MoodPalette 
+        emotionalState={progress?.emotionalState || {
+          suspicion: 0, trust: 50, determination: 40, fear: 0,
+          confidence: 60, honor: 70, influence: 30, reputation: 50
+        }}
+      />
       <EnhancedStoryScene
         scene={sceneToDisplay}
         emotionalState={progress?.emotionalState || {
