@@ -74,8 +74,26 @@ export default function StoryPage() {
     },
   });
 
-  const currentStory = story || stories?.[0];
-  const currentStoryId = currentStory?.id?.toString() || storyId || '1';
+  // Handle currentStory for test mode
+  let currentStory;
+  let currentStoryId;
+  
+  if (isTestMode && testData) {
+    // In test mode, create a mock story object from test data
+    currentStory = {
+      id: testData.storyId,
+      title: testData.title,
+      description: testData.description,
+      scenes: [testData.previewScene], // Use the preview scene
+      movieId: 0, // Not applicable in test mode
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    currentStoryId = testData.storyId.toString();
+  } else {
+    currentStory = story || stories?.[0];
+    currentStoryId = currentStory?.id?.toString() || storyId || '1';
+  }
 
   const { data: progress, isLoading: progressLoading, refetch: refetchProgress } = useQuery<StoryProgress>({
     queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`],
