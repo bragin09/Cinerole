@@ -34,14 +34,18 @@ export default function StoryPage() {
   });
 
   // Test mode: Get preview data from test endpoint
-  const { data: testData, isLoading: testLoading } = useQuery({
+  const { data: testData, isLoading: testLoading, error: testError } = useQuery({
     queryKey: [`/api/community/stories/${storyId}/test-data`],
     enabled: isTestMode && !!storyId,
     queryFn: async () => {
+      console.log('Looking for test data for story:', storyId);
       // Get test data from localStorage or session storage (set by test endpoint)
       const stored = sessionStorage.getItem(`test-story-${storyId}`);
+      console.log('Found stored test data:', stored ? 'YES' : 'NO');
       if (stored) {
-        return JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        console.log('Parsed test data:', parsed);
+        return parsed;
       }
       throw new Error('Test data not found');
     },
@@ -281,17 +285,43 @@ export default function StoryPage() {
     );
   }
 
-  if (!progress && !createProgressMutation.isPending) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
-            ⟳
+  // In test mode, don't wait for progress - only check if test data is loading
+  if (isTestMode) {
+    if (testLoading) {
+      return (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+              ⟳
+            </div>
+            <p className="text-gray-300">Loading test preview...</p>
           </div>
-          <p className="text-gray-300">Initializing your story...</p>
         </div>
-      </div>
-    );
+      );
+    }
+    if (testError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-red-400">Test data not found. Please try the test button again.</p>
+          </div>
+        </div>
+      );
+    }
+  } else {
+    // Normal mode - check for progress
+    if (!progress && !createProgressMutation.isPending) {
+      return (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+              ⟳
+            </div>
+            <p className="text-gray-300">Initializing your story...</p>
+          </div>
+        </div>
+      );
+    }
   }
 
   // Parse scenes from story data - handle test mode differently

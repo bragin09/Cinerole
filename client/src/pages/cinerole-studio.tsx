@@ -163,7 +163,10 @@ export default function CineroleStudio() {
     },
     onSuccess: (data) => {
       // Store test data in session storage for the story page to access
+      console.log('Test story response data:', data);
       sessionStorage.setItem(`test-story-${data.storyId}`, JSON.stringify(data));
+      console.log('Stored test data in session storage for story:', data.storyId);
+      
       // Navigate to the test story page with the preview data
       window.location.href = `/story/test/${data.storyId}`;
     },
