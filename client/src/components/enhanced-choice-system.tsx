@@ -80,6 +80,9 @@ export function EnhancedChoiceSystem({
         }
         console.log('Enhanced choice created, calling onChoiceSelect:', enhancedChoice);
         onChoiceSelect(enhancedChoice);
+        
+        // Add a brief delay to show success before closing
+        await new Promise(resolve => setTimeout(resolve, 500));
       } else {
         console.log('AI enhancement failed, using fallback choice');
         // Fallback to basic custom choice if AI enhancement fails
@@ -125,6 +128,9 @@ export function EnhancedChoiceSystem({
         moralWeight: "heavy"
       };
       onChoiceSelect(customChoice);
+      
+      // Add a brief delay to show success before closing
+      await new Promise(resolve => setTimeout(resolve, 500));
     } finally {
       console.log('Closing custom choice dialog and resetting form');
       setIsProcessingCustomChoice(false);
@@ -286,9 +292,16 @@ export function EnhancedChoiceSystem({
                   <Button
                     onClick={handleCustomChoice}
                     disabled={!customChoiceText.trim() || isLoading || isProcessingCustomChoice}
-                    className="flex-1 bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
+                    className="flex-1 bg-cinema-gold hover:bg-yellow-600 text-black font-semibold disabled:bg-gray-600 disabled:text-gray-400"
                   >
-                    {isProcessingCustomChoice ? "Creating Choice..." : "Make This Choice"}
+                    {isProcessingCustomChoice ? (
+                      <div className="flex items-center">
+                        <div className="animate-spin w-4 h-4 border-2 border-black border-t-transparent rounded-full mr-2"></div>
+                        Creating Choice...
+                      </div>
+                    ) : (
+                      "Make This Choice"
+                    )}
                   </Button>
                   <Button
                     onClick={() => setShowCustomInput(false)}
