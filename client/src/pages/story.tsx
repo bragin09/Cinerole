@@ -21,21 +21,36 @@ export default function StoryPage() {
   const pathParts = location.split('/');
   const storyIdFromPath = pathParts[2];
   const storyId = storyIdFromPath || urlParams.get('story');
+  
+  console.log('Story page debug:', {
+    location,
+    pathParts,
+    storyIdFromPath,
+    movieId,
+    storyId
+  });
 
-  // Always call all queries - use enabled to control execution
+  // First, try to get stories by movie ID (when coming from library)
+  const { data: stories, isLoading: storiesLoading } = useQuery<Story[]>({
+    queryKey: [`/api/movies/${storyIdFromPath}/stories`],
+    enabled: !!storyIdFromPath,
+    queryFn: async () => {
+      console.log(`Fetching stories for movie ID: ${storyIdFromPath}`);
+      const response = await fetch(`/api/movies/${storyIdFromPath}/stories?t=${Date.now()}`);
+      if (!response.ok) throw new Error('Failed to fetch stories for movie');
+      return response.json();
+    },
+  });
+
+  // If we have a specific story ID in query params, fetch that story directly
   const { data: story, isLoading: storyLoading, refetch: refetchStory } = useQuery<Story>({
     queryKey: [`/api/stories/${storyId || 'none'}`],
-    enabled: !!storyId,
+    enabled: !!storyId && !storyIdFromPath,
     queryFn: async () => {
       const response = await fetch(`/api/stories/${storyId}?t=${Date.now()}`);
       if (!response.ok) throw new Error('Failed to fetch story');
       return response.json();
     },
-  });
-
-  const { data: stories, isLoading: storiesLoading } = useQuery<Story[]>({
-    queryKey: [`/api/movies/${movieId || 'none'}/stories`],
-    enabled: !!movieId && !storyId,
   });
 
   const currentStory = story || stories?.[0];
