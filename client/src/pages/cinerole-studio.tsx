@@ -13,6 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Film, Wand2, Users, Save, Eye, Settings, Play } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { useGameStore } from "@/lib/store";
 
 const storySchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -49,6 +50,7 @@ export default function CineroleStudio() {
   const [activeTab, setActiveTab] = useState<"create" | "manage" | "collaborate">("create");
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { currentPlayer } = useGameStore();
 
   const form = useForm<z.infer<typeof storySchema>>({
     resolver: zodResolver(storySchema),
@@ -63,7 +65,14 @@ export default function CineroleStudio() {
 
   // Fetch user's stories
   const { data: userStories = [], isLoading: storiesLoading } = useQuery({
-    queryKey: ["/api/community/my-stories"],
+    queryKey: ["/api/community/my-stories", currentPlayer?.id],
+    queryFn: async () => {
+      if (!currentPlayer?.id) return [];
+      const response = await fetch(`/api/community/my-stories?playerId=${currentPlayer.id}`);
+      if (!response.ok) throw new Error('Failed to fetch stories');
+      return response.json();
+    },
+    enabled: !!currentPlayer?.id,
     retry: false,
   });
 
