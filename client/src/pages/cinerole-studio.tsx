@@ -461,20 +461,39 @@ export default function CineroleStudio() {
                             <Button 
                               size="sm" 
                               variant="outline" 
-                              className="border-gray-600 text-white hover:bg-cinema-gold hover:text-black"
+                              className="border-2 border-gray-600 text-white hover:bg-cinema-gold hover:text-black bg-slate-800/50 font-semibold"
                               onClick={() => handleEditStory(story)}
+                              style={{ 
+                                color: 'white !important', 
+                                backgroundColor: 'rgba(30, 41, 59, 0.5)', 
+                                borderColor: '#6b7280',
+                                minHeight: '36px'
+                              }}
                             >
-                              <Settings className="w-4 h-4 mr-1" />
-                              Edit
+                              <Settings className="w-4 h-4 mr-1 text-white" />
+                              <span style={{ color: 'white !important' }}>Edit</span>
                             </Button>
                             <Button 
                               size="sm" 
                               variant="outline" 
-                              className="border-gray-600 text-white hover:bg-cinema-gold hover:text-black"
+                              className="border-2 border-gray-600 text-white hover:bg-cinema-gold hover:text-black bg-slate-800/50 font-semibold"
                               onClick={() => handleTestStory(story)}
+                              disabled={testStoryMutation.isPending}
+                              style={{ 
+                                color: 'white !important', 
+                                backgroundColor: 'rgba(30, 41, 59, 0.5)', 
+                                borderColor: '#6b7280',
+                                minHeight: '36px'
+                              }}
                             >
-                              <Play className="w-4 h-4 mr-1" />
-                              Test
+                              {testStoryMutation.isPending ? (
+                                <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-1"></div>
+                              ) : (
+                                <Play className="w-4 h-4 mr-1 text-white" />
+                              )}
+                              <span style={{ color: 'white !important' }}>
+                                {testStoryMutation.isPending ? 'Testing...' : 'Test'}
+                              </span>
                             </Button>
                           </div>
                         </CardContent>
