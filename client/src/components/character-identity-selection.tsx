@@ -245,9 +245,8 @@ export function CharacterIdentitySelection({
 
         <div className="text-center">
           <Button
-            variant="outline"
             onClick={() => setIsCustomMode(!isCustomMode)}
-            className="border-cinema-gold text-cinema-gold hover:bg-cinema-gold hover:text-cinema-black"
+            className="border-2 border-cinema-gold bg-cinema-gold text-cinema-black hover:bg-yellow-500 hover:border-yellow-500 font-bold px-6 py-3 transition-all duration-300"
           >
             {isCustomMode ? "Choose from AI Suggestions" : "Create Your Own Identity"}
           </Button>
