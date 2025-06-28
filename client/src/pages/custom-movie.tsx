@@ -162,7 +162,7 @@ export default function CustomMovie() {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 second timeout
       
-      const movieResponse = await fetch("/api/movies/custom", {
+      const movieResponse = await fetch("http://localhost:5000/api/movies/custom", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
