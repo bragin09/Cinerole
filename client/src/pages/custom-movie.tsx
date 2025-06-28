@@ -11,6 +11,7 @@ import { Film, Sparkles, Wand2, Clapperboard, Camera } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
+import { useToast } from "@/hooks/use-toast";
 import { SubscriptionGate, InlineUpgradePrompt } from "@/components/subscription-gate";
 import { useSubscription } from "@/hooks/use-subscription";
 import type { Movie, Story, Player, DirectorStyle } from "@shared/schema";
@@ -37,6 +38,7 @@ export default function CustomMovie() {
   const [, setLocation] = useLocation();
   const { currentPlayer, setCurrentPlayer } = useGameStore();
   const { canAccess } = useSubscription();
+  const { toast } = useToast();
   const [movieTitle, setMovieTitle] = useState("");
   const [selectedDirector, setSelectedDirector] = useState("nolan");
   const [selectedFormat, setSelectedFormat] = useState("original");
@@ -93,8 +95,17 @@ export default function CustomMovie() {
   };
 
   const handleStartStory = async () => {
+    console.log("=== BEGIN LEGEND BUTTON CLICKED ===");
+    console.log("Custom movie data:", customMovie);
+    console.log("Current player:", currentPlayer);
+    
     if (!customMovie) {
       console.error("No custom movie available");
+      toast({
+        title: "Error",
+        description: "No movie found. Please generate a movie first.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -167,10 +178,22 @@ export default function CustomMovie() {
 
       // Navigate to story with the story ID
       console.log("Navigating to story:", story.id);
-      setLocation(`/story?story=${story.id}`);
+      const storyUrl = `/story?story=${story.id}`;
+      console.log("Navigation URL:", storyUrl);
+      setLocation(storyUrl);
+      
+      toast({
+        title: "Legend Begins!",
+        description: "Your interactive story is starting...",
+      });
       
     } catch (error) {
       console.error("Error starting story:", error);
+      toast({
+        title: "Error Starting Story",
+        description: `Failed to begin your legend: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        variant: "destructive",
+      });
     }
   };
 
