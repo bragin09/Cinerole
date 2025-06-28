@@ -8,11 +8,13 @@ import { MovieCard } from "@/components/movie-card";
 import { useLocation } from "wouter";
 import { InlineUpgradePrompt } from "@/components/subscription-gate";
 import { useSubscription } from "@/hooks/use-subscription";
+import { useAdmin } from "@/hooks/useAdmin";
 import type { Movie } from "@shared/schema";
 
 export default function Library() {
   const [, setLocation] = useLocation();
   const { canAccess, tier } = useSubscription();
+  const { isAdmin } = useAdmin();
   const [selectedGenre, setSelectedGenre] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("title");
 
@@ -121,8 +123,31 @@ export default function Library() {
           </div>
         )}
 
+        {/* Premium Movies Section - Show differently for admin vs free users */}
+        {premiumMovies.length > 0 && isAdmin && (
+          // Admin view: Full access to premium movies
+          <div className="mt-12">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-cinema-gold flex items-center">
+                <Crown className="h-6 w-6 mr-2" />
+                Premium Collection ({premiumMovies.length} Movies) - Admin Access
+              </h2>
+            </div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+              {premiumMovies.map((movie) => (
+                <MovieCard
+                  key={movie.id}
+                  movie={movie}
+                  onClick={handleMovieSelect}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Premium Movies Preview for Free Users */}
-        {!canAccess("canAccessFullLibrary") && premiumMovies.length > 0 && (
+        {!canAccess("canAccessFullLibrary") && !isAdmin && premiumMovies.length > 0 && (
           <div className="mt-12">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-cinema-gold flex items-center">
