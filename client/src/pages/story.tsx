@@ -101,6 +101,7 @@ export default function StoryPage() {
         body: JSON.stringify({
           playerId: currentPlayer?.id,
           storyProgressId: progress?.id,
+          sceneId: progress?.currentScene || 1,
           choiceId: choice.id,
           choiceText: choice.text,
           emotionalImpact: choice.emotionalImpact || {}
