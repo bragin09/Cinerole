@@ -354,7 +354,16 @@ export default function StoryPage() {
   }
 
   // Show character identity selection if identity hasn't been chosen yet
+  console.log('Character identity check:', {
+    isTestMode,
+    progress,
+    characterIdentity,
+    identityChosen: (progress as any)?.identityChosen,
+    shouldShowSelection: !isTestMode && progress && !characterIdentity && !(progress as any).identityChosen
+  });
+  
   if (!isTestMode && progress && !characterIdentity && !(progress as any).identityChosen) {
+    console.log('Showing character identity selection');
     return (
       <CharacterIdentitySelection
         storyId={parseInt(currentStoryId)}
