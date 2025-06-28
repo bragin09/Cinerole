@@ -79,6 +79,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Alternative custom movie endpoint with different path
   app.post("/api/create-custom-movie", async (req, res) => {
+    console.log("IMPORTANT: Alternative endpoint reached!");
+    console.log("Request method:", req.method);
+    console.log("Request URL:", req.url);
+    console.log("Request body:", req.body);
+    console.log("Request headers:", req.headers);
+    
     try {
       const { title, directorStyle, storyFormat } = req.body;
       console.log(`Alternative endpoint: Creating custom movie: ${title} with director ${directorStyle} and format ${storyFormat}`);
