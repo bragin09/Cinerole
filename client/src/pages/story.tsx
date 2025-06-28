@@ -87,6 +87,15 @@ export default function StoryPage() {
     gcTime: 300000
   });
 
+  // Get movie data to get the correct movie title
+  const { data: movieData } = useQuery({
+    queryKey: [`/api/movies/${story?.movieId}`],
+    enabled: !!story?.movieId,
+    queryFn: async () => {
+      return await apiRequest("GET", `/api/movies/${story.movieId}`);
+    }
+  });
+
   // Get or create player progress
   const { data: progress, isLoading: progressLoading, refetch: refetchProgress } = useQuery<StoryProgress>({
     queryKey: [`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`, autoRefreshTrigger],
@@ -308,7 +317,7 @@ export default function StoryPage() {
       <CharacterIdentitySelection
         storyId={parseInt(currentStoryId || '0')}
         playerId={currentPlayer?.id || 1}
-        movieTitle={currentStory?.title || "Current Story"}
+        movieTitle={movieData?.title || currentStory?.title || "Current Story"}
         onIdentitySelected={handleIdentitySelected}
       />
     );
