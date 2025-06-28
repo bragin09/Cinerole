@@ -61,40 +61,6 @@ CineRole is a revolutionary AAA-caliber cinematic narrative operating system tha
 3. **State Persistence**: All progress automatically saved to database and local storage
 4. **Real-time Updates**: UI updates reflect immediate consequences of player decisions
 
-## Monetization System
-
-### Credits-Based Model (Inspired by Replit)
-
-**Free Explorer Plan**
-- 100 Credits monthly (resets each month)
-- Access to 4 beloved American classics (free forever)
-- Up to 10 scenes per story 
-- Basic emotional tracking and director styles
-
-**Credit Packages**
-- **Starter Pack**: 250 Credits for $4.99 (2.5x value)
-- **Creator Pack**: 600 Credits for $9.99 (6x value) - Most Popular
-- **Legend Pack**: 1,500 Credits for $19.99 (15x value)
-
-**Credit Usage Pricing**
-- **Premium Movie Access**: 25 Credits per movie unlock
-- **Director Style Selection**: 10 Credits per premium style
-- **Custom Choice Creation**: 5 Credits per "Forge Your Own Path"
-- **Voice Acting & Audio**: 20 Credits per story session
-- **Custom Movie Creation**: 50 Credits per AI-generated movie
-
-**Free Credit Earning**
-- **Daily Login**: 2 Credits per day
-- **Story Completion**: 5 Credits bonus per finished story
-- **Community Reviews**: 3 Credits per helpful movie review
-- **Referrals**: 50 Credits per new user signup
-
-### Technical Implementation
-- **Database Schema**: Enhanced player model with credits tracking
-- **Transaction System**: Complete credit transaction history
-- **API Integration**: RESTful credit management endpoints
-- **Frontend Components**: Credits display, purchase flow, transaction history
-
 ## External Dependencies
 
 ### Core Libraries
@@ -102,9 +68,6 @@ CineRole is a revolutionary AAA-caliber cinematic narrative operating system tha
 - **@neondatabase/serverless**: PostgreSQL database connection
 - **drizzle-orm**: Type-safe database operations
 - **wouter**: Lightweight client-side routing
-- **stripe**: Payment processing and subscription management
-- **@stripe/react-stripe-js**: Stripe React components
-- **@stripe/stripe-js**: Stripe JavaScript SDK
 
 ### UI Components
 - **@radix-ui/***: Accessible UI primitives for consistent design
@@ -170,42 +133,6 @@ Changelog:
 - June 26, 2025. Enhanced movie card visibility in Cinematic Library - movie titles and genres now display immediately with elegant golden hover effects and permanent gradient backgrounds for optimal readability
 - June 26, 2025. Implemented comprehensive Cinematic Audio System with voice acting, dynamic soundscapes, and director-specific audio profiles - includes Web Audio API synthesis, speech synthesis for character dialogue, emotional audio mixing, and dedicated audio demo page with full controls
 - June 26, 2025. Fixed and enhanced voice synthesis system with comprehensive voice testing controls, improved browser compatibility, and proper voice loading - confirmed working with 176+ system voices and real-time speech generation
-- June 26, 2025. Fixed "Begin Your Legend" button functionality with comprehensive debugging - resolved player creation logic, story progress validation, and story loading routing issues for seamless custom movie to interactive story transition
-- June 26, 2025. Implemented dynamic story continuation system - fixed premature story endings by adding AI-powered next scene generation, enhanced story structure requirements for 8-12 scene narratives, and integrated proper scene progression to prevent "Story Complete" after single interactions
-- June 26, 2025. Fixed choice generation and text visibility issues - resolved AI prompt templates to generate exactly four distinct choices instead of one, upgraded to GPT-4o model, improved text contrast and readability across all choice components with enhanced CSS styling and proper color schemes
-- June 26, 2025. Fixed AI JSON parsing errors preventing custom movie creation - resolved markdown code block handling in AI responses, updated all AI service methods to GPT-4o model, and ensured proper JSON extraction from AI-generated content
-- June 26, 2025. Enhanced interface text visibility across all components - fixed invisible button text in example sections, improved contrast ratios for all interactive elements, and added comprehensive CSS rules to ensure readable text throughout the application
-- June 26, 2025. Fixed choice button formatting and layout issues - resolved text overlap in decision choices, improved spacing and visual hierarchy, and enhanced button height to properly display both choice text and descriptions
-- June 26, 2025. Resolved story freezing after choice selection - fixed loading state management, added proper timeout handling for AI scene generation, improved error handling, and ensured smooth transitions between story scenes
-- June 26, 2025. Implemented Player Vision HUD system - added comprehensive top-screen display showing emotional state tracking, player statistics, story progress, archetype status, and real-time legend progression with visual indicators and progress bars
-- June 26, 2025. Removed immersive mood palette and atmospheric effects system - cleaned up Story Atmosphere panels, mood transition overlays, and dynamic color schemes to simplify the interface and focus on core narrative experience
-- June 26, 2025. Removed Player Vision HUD system - eliminated the comprehensive top-screen status display showing emotional states, player statistics, and archetype progression to create a cleaner, more focused narrative interface
-- June 26, 2025. Removed AI Story Director component - eliminated the "What legend will you forge?" analysis panel showing choice breakdowns and character insights to streamline the story interface further
-- June 26, 2025. Removed emotional state tracking displays - eliminated "Your Legend's Essence" progress bars, archetype progression indicators, and "Your Living Legend" statistics panel to create a completely clean narrative interface focused solely on story content
-- June 26, 2025. Final interface cleanup - completely removed "What legend will you forge?" choice analysis section from story scenes, leaving only pure narrative content, atmospheric details, and cinematic cuts for maximum immersion
-- June 26, 2025. Resolved persistent loading screen freeze - implemented cache bypass with timestamp-based query functions, added error handling for missing scene data, and eliminated infinite 304 response loops that prevented story progression
-- June 26, 2025. Fixed loading freeze after first choice - implemented automatic page refresh mechanism with 1-second delay when scene data becomes stale, ensuring smooth story progression from scene to scene without manual intervention
-- June 26, 2025. Resolved React hooks violation crash - eliminated conditional useEffect usage that was causing "Rendered more hooks than during the previous render" error, replaced with simple "Continue Story" button for scene transitions
-- June 26, 2025. Fixed missing choice display issue - restored the 4-choice selection interface in enhanced story scene component that was accidentally removed, ensuring players can see and select from available story choices
-- June 26, 2025. Implemented automatic story progression - eliminated manual "Continue Story" button requirement, stories now automatically advance to next scene after each choice without user intervention
-- June 26, 2025. Fixed automatic progression freezing issue - implemented direct cache updates using React Query setQueryData to immediately display new scenes without waiting for API refetch, eliminating loading screen freeze after choice selection
-- June 26, 2025. Resolved React hooks violation crashes - completely rebuilt story page component with proper hook ordering, eliminated conditional useEffect usage, and implemented clean automatic progression system using useEffect with autoRefreshTrigger state for seamless story flow
-- June 26, 2025. Fixed story progression and decision recording - resolved player ID lookup issue preventing choice submission, added updateStory database method for scene persistence, corrected scene parsing from JSON strings, and implemented proper scene advancement logic for continuous story flow without page reloads
-- June 26, 2025. Added custom user choice input system - integrated "Forge Your Own Path" button allowing players to create personalized story choices with custom text and descriptions, enhanced with AI processing for emotional impact calculation and seamless integration with existing choice system
-- June 26, 2025. Fixed button text visibility issues - resolved invisible text on custom choice buttons by adding proper text color classes and contrast ratios for optimal readability across all interactive elements
-- June 26, 2025. Enhanced custom choice input form text visibility - added white text colors with gray placeholders for input and textarea fields, ensuring proper contrast and readability in the custom choice creation form
-- June 26, 2025. Implemented automatic scroll-to-top behavior - added smooth scrolling to page top when story scenes advance, ensuring users start reading each new scene from the beginning rather than staying at the choice section
-- June 26, 2025. Fixed persistent movie card text visibility issues - rebuilt movie card component with inline styles, dark background containers, high z-index values, and fallback text to ensure movie titles and genres always display properly in the Cinematic Library interface
-- June 26, 2025. Implemented comprehensive monetization system with Stripe subscription integration - added three-tier subscription model (Viewer/Director/Auteur), full payment processing with webhooks, subscription management interface, database schema enhancements for subscription tracking, and feature access control system based on subscription tiers
-- June 26, 2025. Completed subscription access control implementation - added subscription gates throughout application, restricted movie library to 3 classics for free users with premium preview section, implemented custom movie creation restrictions, added subscription tier badge in header, and created comprehensive upgrade prompts with seamless monetization flow
-- June 26, 2025. Collapsed filter view interface - transformed multi-row genre button layout into single-line dropdown system with compact Genre and Sort dropdowns, improved space efficiency while maintaining full filtering functionality
-- June 26, 2025. Fixed React markup validation error - resolved nested anchor tag warning in header navigation by replacing nested `<a>` elements with `<span>` elements inside wouter Link components
-- June 26, 2025. Updated free plan to 5 popular American movies - replaced previous selection with The Shawshank Redemption, Forrest Gump, It's a Wonderful Life, Back to the Future, and Titanic based on mass market popularity research, updated subscription page descriptions and access control logic
-- June 26, 2025. Fixed duplicate movie entries and redesigned movie cards - removed duplicate Forrest Gump entry, eliminated all white colors from movie card layout, implemented dark cinematic theme with cinema-gold accents and proper typography using Playfair Display for titles
-- June 26, 2025. Refined free plan to 4 beloved American classics - removed "It's a Wonderful Life", finalized selection as The Shawshank Redemption, Forrest Gump, Back to the Future, and Titanic with high-quality traditional movie poster styling
-- June 26, 2025. Completed Stripe integration with real payment processing - configured actual price IDs from user's Stripe dashboard (Director: price_1ReIlBASc3jVoAA3x4X6maKS, Auteur: price_1ReImKASc3jVoAA3pu5CMlsk), fixed infinite re-render loop in player initialization, and verified successful subscription creation with live Stripe API
-- June 26, 2025. Fixed missing client secret issue preventing Stripe payment form display - implemented automatic payment intent creation when Stripe doesn't auto-generate one, ensuring reliable payment processing flow with real client secrets (pi_3ReJPxASc3jVoAA33vfMEnW4_secret_C5HqkOjVzIyUNtiJ0s21uwlqv confirmed working)
-- June 27, 2025. Implemented comprehensive credits-based monetization system inspired by Replit - replaced subscription tiers with flexible credit packages ($4.99-$19.99), added credit transaction tracking, created credits display component with compact header integration, implemented credit-based movie access (25 credits per premium movie), enhanced free plan to 10 scenes per movie with 4 beloved classics, and completed database migration with credit management API endpoints
 ```
 
 ## User Preferences

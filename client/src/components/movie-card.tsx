@@ -7,74 +7,21 @@ interface MovieCardProps {
 }
 
 export function MovieCard({ movie, onClick }: MovieCardProps) {
-  // Debug: Log movie data to console
-  console.log('MovieCard render:', { title: movie.title, genre: movie.genre, id: movie.id });
-
   return (
     <div
       className="group cursor-pointer movie-card"
       onClick={() => onClick(movie)}
     >
-      <div 
-        className="relative overflow-hidden rounded-xl shadow-xl h-80"
-        style={{ 
-          backgroundColor: '#1f2937',
-          background: 'linear-gradient(135deg, #374151 0%, #1f2937 100%)'
-        }}
-      >
+      <div className="relative overflow-hidden rounded-xl bg-cinema-charcoal shadow-xl">
         <img
           src={movie.imageUrl}
           alt={`${movie.title} movie poster`}
-          className="w-full h-full object-cover absolute inset-0"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.style.display = 'none';
-          }}
+          className="w-full h-80 object-cover"
         />
-        
-        {/* Dark cinematic text overlay */}
-        <div 
-          className="absolute bottom-0 left-0 right-0 p-4"
-          style={{
-            background: 'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.8) 70%, transparent 100%)',
-            zIndex: 1000
-          }}
-        >
-          <div 
-            style={{
-              backgroundColor: 'rgba(17, 24, 39, 0.95)',
-              padding: '12px',
-              borderRadius: '8px',
-              border: '1px solid rgba(209, 154, 73, 0.3)',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.6)'
-            }}
-          >
-            <div 
-              style={{ 
-                color: '#d1975a',
-                fontSize: '1rem',
-                fontWeight: '700',
-                lineHeight: '1.3',
-                marginBottom: '6px',
-                textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
-                fontFamily: 'Playfair Display, serif'
-              }}
-            >
-              {movie.title || 'Unknown Title'}
-            </div>
-            <div 
-              style={{ 
-                color: '#9ca3af',
-                fontSize: '0.875rem',
-                fontWeight: '500',
-                lineHeight: '1.2',
-                textShadow: '1px 1px 2px rgba(0,0,0,0.6)',
-                fontFamily: 'Inter, sans-serif'
-              }}
-            >
-              {movie.genre || 'Unknown Genre'}
-            </div>
-          </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent transition-opacity overlay" />
+        <div className="absolute bottom-0 left-0 right-0 p-4 transition-all duration-300 details">
+          <h3 className="text-white font-semibold mb-1 group-hover:text-cinema-gold transition-colors duration-300">{movie.title}</h3>
+          <p className="text-gray-300 text-sm group-hover:text-cinema-cream transition-colors duration-300">{movie.genre}</p>
         </div>
       </div>
     </div>
