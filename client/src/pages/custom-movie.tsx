@@ -338,17 +338,31 @@ export default function CustomMovie() {
                 
                 {/* Debug Test Button */}
                 <Button 
-                  onClick={() => {
+                  onClick={async () => {
                     console.log("DIRECT NAVIGATION TEST...");
-                    const testUrl = `/story?story=${customMovie?.id || 1}`;
-                    console.log("Test URL:", testUrl);
-                    window.location.href = testUrl;
+                    try {
+                      // Get stories for this movie
+                      const storiesResponse = await fetch(`/api/movies/${customMovie?.id}/stories`);
+                      const stories = await storiesResponse.json();
+                      console.log("Stories found:", stories);
+                      
+                      if (stories.length > 0) {
+                        const story = stories[0];
+                        const testUrl = `/story?story=${story.id}`;
+                        console.log("Test URL:", testUrl);
+                        window.location.href = testUrl;
+                      } else {
+                        console.error("No stories found for movie");
+                      }
+                    } catch (error) {
+                      console.error("Debug navigation error:", error);
+                    }
                   }}
                   size="sm"
                   variant="outline"
                   className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
                 >
-                  DEBUG: Direct Story Page
+                  DEBUG: Find & Navigate to Story
                 </Button>
               </div>
             </CardContent>
