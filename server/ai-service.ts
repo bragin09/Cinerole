@@ -482,6 +482,33 @@ Return JSON with this exact structure and FOUR choices:
         cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
       }
 
+      // More aggressive JSON cleaning to handle AI response issues
+      cleanContent = cleanContent
+        .replace(/\n/g, ' ') // Replace newlines with spaces instead of escaping
+        .replace(/\r/g, ' ') // Replace carriage returns with spaces  
+        .replace(/\t/g, ' ') // Replace tabs with spaces
+        .replace(/"/g, '"')  // Normalize smart quotes
+        .replace(/"/g, '"')  // Normalize smart quotes
+        .replace(/'/g, "'")  // Normalize smart apostrophes
+        .replace(/'/g, "'")  // Normalize smart apostrophes
+        .replace(/\s+/g, ' ') // Collapse multiple spaces
+        .trim();
+
+      // Try to find and extract valid JSON if it's embedded in other text
+      const jsonMatch = cleanContent.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        cleanContent = jsonMatch[0];
+      }
+      
+      // Handle common JSON syntax issues
+      cleanContent = cleanContent
+        .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
+        .replace(/([{,]\s*)(\w+):/g, '$1"$2":') // Quote unquoted keys
+        .replace(/:\s*'([^']*)'/g, ': "$1"') // Replace single quotes with double quotes
+
+      console.log('Attempting to parse JSON...');
+      console.log('Final cleaned content length:', cleanContent.length);
+      console.log('First 200 chars:', cleanContent.substring(0, 200));
       const scene = JSON.parse(cleanContent);
       scene.id = currentScene.id + 1;
       
@@ -504,7 +531,7 @@ Return JSON with this exact structure and FOUR choices:
         narrative: "The story continues as you reflect on your recent choice. The path ahead remains uncertain, but your determination guides you forward.",
         choices: [
           {
-            id: "fallback_1",
+            id: "fallback_analytical",
             text: "Continue exploring",
             description: "Move forward with curiosity",
             riskLevel: "low" as const,
@@ -512,12 +539,28 @@ Return JSON with this exact structure and FOUR choices:
             emotionalImpact: { determination: 5, confidence: 3 }
           },
           {
-            id: "fallback_2", 
+            id: "fallback_diplomatic", 
             text: "Take a moment to think",
             description: "Pause and consider your options",
             riskLevel: "low" as const,
-            type: "passive" as const,
+            type: "diplomatic" as const,
             emotionalImpact: { trust: 3, honor: 2 }
+          },
+          {
+            id: "fallback_aggressive",
+            text: "Push forward boldly",
+            description: "Take decisive action",
+            riskLevel: "medium" as const,
+            type: "aggressive" as const,
+            emotionalImpact: { confidence: 8, determination: 5 }
+          },
+          {
+            id: "fallback_sacrificial",
+            text: "Proceed with caution",
+            description: "Consider others before yourself",
+            riskLevel: "medium" as const,
+            type: "sacrificial" as const,
+            emotionalImpact: { honor: 6, trust: 4 }
           }
         ],
         atmosphere: {
