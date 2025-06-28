@@ -137,18 +137,10 @@ export default function StoryPage() {
     onSuccess: (data) => {
       console.log('Opening scene generated:', data);
       
-      if (data.openingScene) {
-        // Clear all React Query cache and force refresh
-        queryClient.clear();
-        
-        // Set the generating flag to false
-        setIsGeneratingOpening(false);
-        
-        // Force a complete page navigation refresh
-        setTimeout(() => {
-          window.location.href = `/story?story=${currentStoryId}&refresh=${Date.now()}`;
-        }, 500);
-      }
+      // Simple reload after successful generation
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
     },
     onError: (error) => {
       console.error('Error generating opening scene:', error);

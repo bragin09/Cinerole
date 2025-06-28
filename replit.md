@@ -220,6 +220,7 @@ Changelog:
 - June 28, 2025. Fixed critical React hooks violation causing app crashes - completely reorganized story page component to ensure all hooks (useState, useEffect, useQuery, useMutation) are declared at the very top before any conditional logic or early returns, eliminating "Rendered more hooks than during the previous render" error and ensuring stable component rendering
 - June 28, 2025. Fixed "Scene not found" error after character identity selection - implemented automatic opening scene generation system by adding `/api/stories/:storyId/generate-opening` endpoint and frontend logic to detect empty stories and trigger AI-powered opening scene creation using character identity context, ensuring smooth transition from identity selection to interactive story experience
 - June 28, 2025. Fixed infinite API loop freeze after character identity selection - resolved "Beginning your legend..." endless loading screen by implementing proper state management with isGeneratingOpening flag, preventing infinite mutations, and using page reload after successful opening scene generation for stable story initialization
+- June 28, 2025. Implemented reliable "Begin Your Legend" button solution - replaced automatic scene generation with manual button click to prevent infinite loops, simplified page refresh mechanism using window.location.reload() after 1-second delay, ensuring smooth transition from character identity selection to interactive story experience
 ```
 
 ## User Preferences
