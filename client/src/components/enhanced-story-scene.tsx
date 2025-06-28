@@ -1,9 +1,11 @@
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Play, Crown, Sword, Eye, Heart, Shield, Zap, Brain } from "lucide-react";
+import { Play, Crown, Sword, Eye, Heart, Shield, Zap, Brain, MessageCircle } from "lucide-react";
 import { EnhancedChoiceSystem } from "./enhanced-choice-system";
 import type { Scene, EmotionalState, PlayerStats, Choice, PlayerArchetype, AtmosphereData } from "@shared/schema";
+
+
 
 interface EnhancedStorySceneProps {
   scene: Scene;
@@ -50,6 +52,7 @@ export function EnhancedStoryScene({
   isLoading,
   directorStyle = "nolan"
 }: EnhancedStorySceneProps) {
+
   const atmosphere = scene.atmosphere || {
     weather: "Fog rolls through the city streets",
     sounds: ["distant footsteps", "car horns", "whispered conversations"],
@@ -79,9 +82,34 @@ export function EnhancedStoryScene({
           {/* Cinematic Narrative */}
           <div className="p-8 border-b border-gray-800">
             <div className="prose prose-invert max-w-none mb-6">
-              <p className="text-lg leading-relaxed text-gray-200 font-credits">
-                {scene.narrative}
-              </p>
+              <div className="text-lg leading-relaxed text-gray-200 font-credits space-y-4">
+                {scene.narrative.split(/("[^"]*")/g).map((part, index) => {
+                  if (part.startsWith('"') && part.endsWith('"')) {
+                    const dialogueText = part.slice(1, -1);
+                    return (
+                      <div key={index} className="my-6 flex items-start space-x-3">
+                        <div className="flex-shrink-0 w-8 h-8 bg-cinema-gold rounded-full flex items-center justify-center mt-1">
+                          <MessageCircle className="w-4 h-4 text-cinema-black" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="bg-gray-900 border border-gray-700 rounded-lg p-4 relative">
+                            <div className="absolute -left-2 top-4 w-0 h-0 border-t-[6px] border-b-[6px] border-r-[8px] border-t-transparent border-b-transparent border-r-gray-900"></div>
+                            <p className="text-cinema-gold font-medium text-lg leading-relaxed italic">
+                              "{dialogueText}"
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  } else {
+                    return part.trim() ? (
+                      <p key={index} className="mb-4 leading-relaxed">
+                        {part.trim()}
+                      </p>
+                    ) : null;
+                  }
+                }).filter(Boolean)}
+              </div>
             </div>
 
             {/* Internal Monologue */}
