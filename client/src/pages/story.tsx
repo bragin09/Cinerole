@@ -138,8 +138,16 @@ export default function StoryPage() {
       console.log('Opening scene generated:', data);
       
       if (data.openingScene) {
-        // Force page reload to show the new content
-        window.location.reload();
+        // Clear all React Query cache and force refresh
+        queryClient.clear();
+        
+        // Set the generating flag to false
+        setIsGeneratingOpening(false);
+        
+        // Force a complete page navigation refresh
+        setTimeout(() => {
+          window.location.href = `/story?story=${currentStoryId}&refresh=${Date.now()}`;
+        }, 500);
       }
     },
     onError: (error) => {
@@ -404,14 +412,31 @@ export default function StoryPage() {
     currentScene = scenes[0]; // Default to first scene
   }
 
-  // If no scenes exist and we have character identity, generate opening scene
-  if (!currentScene && scenes.length === 0 && characterIdentity && progress && !generateOpeningSceneMutation.isPending && !isGeneratingOpening) {
-    console.log('No scenes found, generating opening scene with character identity:', characterIdentity);
-    generateOpeningSceneMutation.mutate();
+  // If no scenes exist and we have character identity, show button to generate opening scene
+  if (!currentScene && scenes.length === 0 && characterIdentity && progress && !generateOpeningSceneMutation.isPending) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4">
+            ⟳
+          </div>
+          <p className="text-gray-300 mb-6">Ready to begin your legend...</p>
+          <button 
+            onClick={() => {
+              console.log('Manual opening scene generation triggered');
+              generateOpeningSceneMutation.mutate();
+            }}
+            className="bg-cinema-gold text-cinema-black px-6 py-3 rounded-lg font-bold hover:bg-yellow-400 transition-colors"
+          >
+            Begin Your Legend
+          </button>
+        </div>
+      </div>
+    );
   }
 
   // Show loading while generating opening scene
-  if (generateOpeningSceneMutation.isPending || isGeneratingOpening) {
+  if (generateOpeningSceneMutation.isPending) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
