@@ -131,40 +131,47 @@ export function CharacterIdentitySelection({
         </div>
 
         {!isCustomMode ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            {identityChoices?.map((identity: any, index: number) => (
-              <Card 
-                key={identity.id} 
-                className="bg-gray-900 border-gray-700 hover:border-cinema-gold transition-colors cursor-pointer"
-                onClick={() => handleSelectIdentity(identity)}
-              >
-                <CardHeader>
-                  <CardTitle className="text-cinema-gold text-xl">
-                    {identity.name}
-                  </CardTitle>
-                  <CardDescription className="text-gray-400">
-                    {identity.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="text-white">
-                  <div className="space-y-2 text-sm">
-                    <div>
-                      <span className="font-semibold text-cinema-gold">Origin:</span> {identity.origin}
+          isLoading ? (
+            <div className="flex justify-center items-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cinema-gold"></div>
+              <span className="ml-3 text-gray-300">Generating character identities...</span>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+              {Array.isArray(identityChoices) && identityChoices.map((identity: any, index: number) => (
+                <Card 
+                  key={identity.id} 
+                  className="bg-gray-900 border-gray-700 hover:border-cinema-gold transition-colors cursor-pointer"
+                  onClick={() => handleSelectIdentity(identity)}
+                >
+                  <CardHeader>
+                    <CardTitle className="text-cinema-gold text-xl">
+                      {identity.name}
+                    </CardTitle>
+                    <CardDescription className="text-gray-400">
+                      {identity.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="text-white">
+                    <div className="space-y-2 text-sm">
+                      <div>
+                        <span className="font-semibold text-cinema-gold">Origin:</span> {identity.origin}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-cinema-gold">Background:</span> {identity.background}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-cinema-gold">Motivation:</span> {identity.motivation}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-cinema-gold">Trait:</span> {identity.personalityTrait}
+                      </div>
                     </div>
-                    <div>
-                      <span className="font-semibold text-cinema-gold">Background:</span> {identity.background}
-                    </div>
-                    <div>
-                      <span className="font-semibold text-cinema-gold">Motivation:</span> {identity.motivation}
-                    </div>
-                    <div>
-                      <span className="font-semibold text-cinema-gold">Trait:</span> {identity.personalityTrait}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )
         ) : (
           <Card className="bg-gray-900 border-gray-700 max-w-2xl mx-auto mb-8">
             <CardHeader>
