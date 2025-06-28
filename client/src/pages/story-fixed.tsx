@@ -61,10 +61,12 @@ export default function StoryPage() {
           playerId: currentPlayer?.id,
           storyId: parseInt(currentStoryId),
           currentScene: 1,
+          decisions: [],
           emotionalState: {
             suspicion: 0, trust: 50, determination: 40, fear: 0,
             confidence: 60, honor: 70, influence: 30, reputation: 50
           },
+          progressPercentage: 0,
           stats: {
             decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
             legendaryActs: 0, generationalImpact: 0
