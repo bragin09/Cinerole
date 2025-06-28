@@ -38,17 +38,17 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
+      <Route path="/story" component={StoryPage} />
+      <Route path="/story/:id" component={StoryPage} />
+      <Route path="/story/test/:id" component={StoryPage} />
+      <Route path="/stories" component={StoryPage} />
+      <Route path="/stories/:id" component={StoryPage} />
+      <Route path="/custom-movie" component={CustomMovie} />
       {isAuthenticated ? (
         <>
           <Route path="/" component={EnhancedNarrativeEngine} />
           <Route path="/home" component={Home} />
           <Route path="/library" component={EnhancedLibrary} />
-          <Route path="/story" component={StoryPage} />
-          <Route path="/story/:id" component={StoryPage} />
-          <Route path="/story/test/:id" component={StoryPage} />
-          <Route path="/stories" component={StoryPage} />
-          <Route path="/stories/:id" component={StoryPage} />
-          <Route path="/custom-movie" component={CustomMovie} />
           <Route path="/mood-demo" component={MoodDemo} />
           <Route path="/audio-demo" component={AudioDemo} />
           <Route path="/subscription" component={SubscriptionRedirect} />
@@ -60,7 +60,10 @@ function Router() {
           <Route component={NotFound} />
         </>
       ) : (
-        <Route component={Login} />
+        <>
+          <Route path="/" component={EnhancedNarrativeEngine} />
+          <Route component={NotFound} />
+        </>
       )}
     </Switch>
   );

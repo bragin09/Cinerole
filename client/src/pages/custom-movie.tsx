@@ -210,8 +210,18 @@ export default function CustomMovie() {
       const storyUrl = `/story?story=${story.id}`;
       console.log("Navigation URL:", storyUrl);
       console.log("About to call setLocation...");
+      console.log("Current location before navigation:", location);
       setLocation(storyUrl);
       console.log("setLocation called successfully");
+      
+      // Check if navigation actually happened
+      setTimeout(() => {
+        console.log("Location after navigation attempt:", window.location.pathname + window.location.search);
+        console.log("Expected:", storyUrl);
+        if (window.location.pathname + window.location.search !== storyUrl) {
+          console.error("Navigation failed - stayed on same page or redirected elsewhere");
+        }
+      }, 100);
       
       toast({
         title: "Legend Begins!",
