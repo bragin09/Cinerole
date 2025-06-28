@@ -23,6 +23,7 @@ export default function StoryPage() {
   // Parse URL parameters
   const urlParams = new URLSearchParams(window.location.search);
   const movieId = urlParams.get('movieId');
+  const refreshParam = urlParams.get('refresh'); // Cache-busting parameter
   const pathParts = location.split('/');
   const isTestMode = pathParts[2] === 'test';
   const storyIdFromPath = isTestMode ? pathParts[3] : pathParts[2];
@@ -66,7 +67,7 @@ export default function StoryPage() {
   // Get specific story data
   const currentStoryId = storyId || (stories && stories.length > 0 ? stories[0].id.toString() : null);
   const { data: story, isLoading: storyLoading, refetch: refetchStory } = useQuery<Story>({
-    queryKey: [`/api/stories/${currentStoryId}`, autoRefreshTrigger],
+    queryKey: [`/api/stories/${currentStoryId}`, autoRefreshTrigger, refreshParam],
     enabled: !!currentStoryId,
     queryFn: async () => {
       console.log('Fetching story data for ID:', currentStoryId);
@@ -121,6 +122,9 @@ export default function StoryPage() {
     }
   });
 
+  // Define currentStory early so mutations can access it
+  const currentStory = isTestMode ? testData?.story : story;
+
   const [isGeneratingOpening, setIsGeneratingOpening] = useState(false);
   
   const generateOpeningSceneMutation = useMutation({
@@ -137,9 +141,13 @@ export default function StoryPage() {
     onSuccess: (data) => {
       console.log('Opening scene generated:', data);
       
-      // Simple reload after successful generation
+      // Clear cache and force refresh with cache-busting
+      queryClient.clear();
+      
+      // Navigate to story with fresh cache-busting parameter
       setTimeout(() => {
-        window.location.reload();
+        const refreshParam = `?refresh=${Date.now()}`;
+        window.location.href = `/story?story=${currentStoryId}${refreshParam}`;
       }, 1000);
     },
     onError: (error) => {
@@ -227,15 +235,16 @@ export default function StoryPage() {
     }
   }, [progress]);
 
+  // Note: currentStory is defined above near mutations
+
   // Apply director palette based on story's director style
   useEffect(() => {
-    const currentStory = isTestMode ? testData?.story : story;
     if (currentStory) {
       const directorStyle = (currentStory as any)?.directorStyle || 'nolan';
       console.log('Applying director palette for:', directorStyle);
       applyDirectorPalette(directorStyle);
     }
-  }, [isTestMode, testData, story]);
+  }, [currentStory]);
 
   // Character identity selection handler
   const handleIdentitySelected = (identity: CharacterIdentity) => {
@@ -245,7 +254,7 @@ export default function StoryPage() {
   };
 
   // For test mode, use test data; otherwise use regular story data  
-  const currentStory = isTestMode ? testData?.story : story;
+  // Note: currentStory is already defined in useEffect above
 
   // ALL CONDITIONAL RENDERING AFTER ALL HOOKS
   // Show loading state if no story ID available and not in test mode
@@ -261,6 +270,8 @@ export default function StoryPage() {
       </div>
     );
   }
+
+
 
   // Loading states
   if ((!isTestMode && (storiesLoading || storyLoading || progressLoading)) || (isTestMode && testLoading)) {
