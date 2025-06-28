@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, serial, integer, jsonb, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -70,6 +70,17 @@ export const creditTransactions = pgTable("credit_transactions", {
   timestamp: timestamp("timestamp").defaultNow(),
 });
 
+// Admin users table for authentication
+export const adminUsers = pgTable("admin_users", {
+  id: serial("id").primaryKey(),
+  email: text("email").unique().notNull(),
+  passwordHash: text("password_hash").notNull(),
+  isActive: integer("is_active").default(1),
+  lastLogin: timestamp("last_login"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertMovieSchema = createInsertSchema(movies).omit({
   id: true,
 });
@@ -98,10 +109,18 @@ export const insertCreditTransactionSchema = createInsertSchema(creditTransactio
   timestamp: true,
 });
 
+export const insertAdminUserSchema = createInsertSchema(adminUsers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastLogin: true,
+});
+
 export type Movie = typeof movies.$inferSelect;
 export type Story = typeof stories.$inferSelect;
 export type Player = typeof players.$inferSelect;
 export type StoryProgress = typeof storyProgress.$inferSelect;
+export type AdminUser = typeof adminUsers.$inferSelect;
 export type Decision = typeof decisions.$inferSelect;
 export type CreditTransaction = typeof creditTransactions.$inferSelect;
 
@@ -111,6 +130,7 @@ export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
 export type InsertStoryProgress = z.infer<typeof insertStoryProgressSchema>;
 export type InsertDecision = z.infer<typeof insertDecisionSchema>;
 export type InsertCreditTransaction = z.infer<typeof insertCreditTransactionSchema>;
+export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 
 // Enhanced narrative engine types
 export interface Scene {

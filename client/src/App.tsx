@@ -17,6 +17,9 @@ import MoodDemo from "@/pages/mood-demo";
 import AudioDemo from "@/pages/audio-demo";
 import SubscriptionRedirect from "@/pages/subscription-redirect";
 import CreditsPage from "@/pages/credits";
+import Login from "@/pages/login";
+import Signup from "@/pages/signup";
+import AdminDashboard from "@/pages/admin-dashboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -34,6 +37,9 @@ function Router() {
       <Route path="/audio-demo" component={AudioDemo} />
       <Route path="/subscription" component={SubscriptionRedirect} />
       <Route path="/credits" component={CreditsPage} />
+      <Route path="/login" component={Login} />
+      <Route path="/signup" component={Signup} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route path="/api-integration" component={ApiIntegration} />
       <Route component={NotFound} />
     </Switch>

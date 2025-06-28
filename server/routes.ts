@@ -4,10 +4,12 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { aiStoryService } from "./ai-service";
 import Stripe from "stripe";
+import bcrypt from "bcryptjs";
 import { 
   insertPlayerSchema, 
   insertStoryProgressSchema, 
   insertDecisionSchema,
+  insertAdminUserSchema,
   storyProgress,
   type EmotionalState,
   type Scene 
@@ -766,6 +768,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error('Webhook error:', error);
       res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Authentication routes
+  app.post("/api/auth/signup", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      // Check if admin already exists
+      const existingAdmin = await storage.getAdminByEmail(email);
+      if (existingAdmin) {
+        return res.status(400).json({ message: "Admin with this email already exists" });
+      }
+
+      // Hash password
+      const passwordHash = await bcrypt.hash(password, 12);
+
+      // Create admin user
+      const newAdmin = await storage.createAdmin({
+        email,
+        passwordHash,
+        isActive: 1
+      });
+
+      res.status(201).json({ 
+        message: "Admin account created successfully",
+        email: newAdmin.email
+      });
+    } catch (error: any) {
+      console.error("Signup error:", error);
+      res.status(500).json({ message: "Failed to create admin account" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+
+      // Find admin by email
+      const admin = await storage.getAdminByEmail(email);
+      if (!admin) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Check if admin is active
+      if (!admin.isActive) {
+        return res.status(401).json({ message: "Account is deactivated" });
+      }
+
+      // Verify password
+      const isValidPassword = await bcrypt.compare(password, admin.passwordHash);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Update last login
+      await storage.updateAdminLastLogin(admin.id);
+
+      res.json({
+        message: "Login successful",
+        email: admin.email,
+        isAdmin: true,
+        id: admin.id
+      });
+    } catch (error: any) {
+      console.error("Login error:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  // Admin middleware for protected routes
+  const requireAdmin = (req: any, res: any, next: any) => {
+    const adminSession = req.headers['x-admin-session'];
+    if (!adminSession) {
+      return res.status(401).json({ message: "Admin authentication required" });
+    }
+
+    try {
+      const session = JSON.parse(adminSession);
+      if (!session.isAdmin) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      req.adminUser = session;
+      next();
+    } catch {
+      return res.status(401).json({ message: "Invalid admin session" });
+    }
+  };
+
+  // Admin-only route to get all app statistics
+  app.get("/api/admin/stats", requireAdmin, async (req, res) => {
+    try {
+      const movies = await storage.getMovies();
+      const players = await db.query.players.findMany();
+      const totalStories = await db.query.stories.findMany();
+      
+      res.json({
+        totalMovies: movies.length,
+        totalPlayers: players.length,
+        totalStories: totalStories.length,
+        adminEmail: req.adminUser.email
+      });
+    } catch (error: any) {
+      console.error("Admin stats error:", error);
+      res.status(500).json({ message: "Failed to fetch statistics" });
     }
   });
 

@@ -1,15 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
-import { Bell, Wand2, Crown, Star, Zap, Coins } from "lucide-react";
+import { Bell, Wand2, Crown, Star, Zap, Coins, LogIn, LogOut, Shield } from "lucide-react";
 import { useGameStore } from "@/lib/store";
 import { useSubscription } from "@/hooks/use-subscription";
+import { useAdmin } from "@/hooks/useAdmin";
 import { CreditsDisplay } from "@/components/credits-display";
 
 export function Header() {
   const [location] = useLocation();
   const { currentPlayer } = useGameStore();
   const { tier } = useSubscription();
+  const { adminSession, isAdmin, logout } = useAdmin();
 
   const navigation = [
     { name: "Library", href: "/library" },
@@ -61,6 +63,39 @@ export function Header() {
           {/* Credits Display */}
           {currentPlayer && (
             <CreditsDisplay playerId={currentPlayer.id} compact={true} />
+          )}
+          
+          {/* Admin Controls */}
+          {isAdmin ? (
+            <div className="flex items-center space-x-2">
+              <Link href="/admin">
+                <Badge variant="outline" className="bg-red-900/20 text-red-400 border-red-500/30 hover:bg-red-800/30 transition-all cursor-pointer">
+                  <Shield className="h-3 w-3 mr-1" />
+                  Admin Dashboard
+                </Badge>
+              </Link>
+              <span className="text-xs text-gray-400">{adminSession?.email}</span>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={logout}
+                className="text-gray-400 hover:text-red-400 hover:bg-red-900/20 transition-all duration-300"
+              >
+                <LogOut className="h-4 w-4 mr-1" />
+                Logout
+              </Button>
+            </div>
+          ) : (
+            <Link href="/login">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                className="text-gray-400 hover:text-cinema-gold hover:bg-white/10 transition-all duration-300"
+              >
+                <LogIn className="h-4 w-4 mr-1" />
+                Admin Login
+              </Button>
+            </Link>
           )}
           
           <Button 

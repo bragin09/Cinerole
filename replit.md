@@ -152,6 +152,27 @@ CineRole is a revolutionary AAA-caliber cinematic narrative operating system tha
 - **Enhanced Story Experience**: Immersive scenes with atmospheric details and archetype tracking
 - **Living Legend Progress**: Advanced stats including legendary acts and generational impact
 
+## Admin Authentication System
+
+### Login Credentials
+- **Email**: bragin09@gmail.com
+- **Password**: admin123
+
+### Admin Features
+- **Login System**: Modern dark-themed login/signup pages with form validation
+- **Admin Dashboard**: Comprehensive dashboard showing system statistics and management tools
+- **Header Integration**: Admin badge and dashboard link in header when authenticated
+- **Database Integration**: PostgreSQL-based admin user management with bcrypt password hashing
+- **Session Management**: 24-hour session duration with automatic logout
+- **Access Control**: Admin-only routes and API endpoints with middleware protection
+
+### Admin Privileges
+- Access to all premium movies without credit restrictions
+- Unlimited credits for testing purposes
+- Full system statistics and user data access
+- Admin dashboard with system management tools
+- Direct navigation to all app features
+
 ## Changelog
 
 ```
@@ -206,6 +227,7 @@ Changelog:
 - June 26, 2025. Completed Stripe integration with real payment processing - configured actual price IDs from user's Stripe dashboard (Director: price_1ReIlBASc3jVoAA3x4X6maKS, Auteur: price_1ReImKASc3jVoAA3pu5CMlsk), fixed infinite re-render loop in player initialization, and verified successful subscription creation with live Stripe API
 - June 26, 2025. Fixed missing client secret issue preventing Stripe payment form display - implemented automatic payment intent creation when Stripe doesn't auto-generate one, ensuring reliable payment processing flow with real client secrets (pi_3ReJPxASc3jVoAA33vfMEnW4_secret_C5HqkOjVzIyUNtiJ0s21uwlqv confirmed working)
 - June 27, 2025. Implemented comprehensive credits-based monetization system inspired by Replit - replaced subscription tiers with flexible credit packages ($4.99-$19.99), added credit transaction tracking, created credits display component with compact header integration, implemented credit-based movie access (25 credits per premium movie), enhanced free plan to 10 scenes per movie with 4 beloved classics, and completed database migration with credit management API endpoints
+- June 28, 2025. Implemented complete admin authentication system with dark-themed login/signup pages, PostgreSQL admin user table with bcrypt password hashing, session management with 24-hour expiration, admin dashboard with system statistics, header integration showing admin status and quick dashboard access, middleware-protected admin API endpoints, and full admin privileges including unlimited credits and access to all app functions
 ```
 
 ## User Preferences

@@ -1,8 +1,8 @@
 import { 
-  movies, stories, players, storyProgress, decisions, creditTransactions,
-  type Movie, type Story, type Player, type StoryProgress, type Decision, type CreditTransaction,
+  movies, stories, players, storyProgress, decisions, creditTransactions, adminUsers,
+  type Movie, type Story, type Player, type StoryProgress, type Decision, type CreditTransaction, type AdminUser,
   type InsertMovie, type InsertStory, type InsertPlayer, 
-  type InsertStoryProgress, type InsertDecision, type InsertCreditTransaction,
+  type InsertStoryProgress, type InsertDecision, type InsertCreditTransaction, type InsertAdminUser,
   type Scene, type Choice, type EmotionalState, type PlayerStats
 } from "@shared/schema";
 import { db } from "./db";
@@ -49,6 +49,11 @@ export interface IStorage {
   addCredits(playerId: number, amount: number, type: string, description: string): Promise<boolean>;
   getCreditTransactions(playerId: number): Promise<CreditTransaction[]>;
   createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
+
+  // Admin authentication operations
+  getAdminByEmail(email: string): Promise<AdminUser | undefined>;
+  createAdmin(admin: InsertAdminUser): Promise<AdminUser>;
+  updateAdminLastLogin(id: number): Promise<AdminUser>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -240,6 +245,29 @@ export class DatabaseStorage implements IStorage {
       .values(transaction)
       .returning();
     return newTransaction;
+  }
+
+  // Admin authentication operations
+  async getAdminByEmail(email: string): Promise<AdminUser | undefined> {
+    const [admin] = await db.select().from(adminUsers).where(eq(adminUsers.email, email));
+    return admin;
+  }
+
+  async createAdmin(admin: InsertAdminUser): Promise<AdminUser> {
+    const [newAdmin] = await db
+      .insert(adminUsers)
+      .values(admin)
+      .returning();
+    return newAdmin;
+  }
+
+  async updateAdminLastLogin(id: number): Promise<AdminUser> {
+    const [updatedAdmin] = await db
+      .update(adminUsers)
+      .set({ lastLogin: new Date(), updatedAt: new Date() })
+      .where(eq(adminUsers.id, id))
+      .returning();
+    return updatedAdmin;
   }
 }
 
