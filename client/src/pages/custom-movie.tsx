@@ -159,7 +159,7 @@ export default function CustomMovie() {
       });
       
       // Use apiRequest for proper routing
-      const response = await apiRequest("POST", "/api/create-custom-movie", {
+      const response = await apiRequest("POST", "/api/character-identity/movie", {
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
         storyFormat: selectedFormat

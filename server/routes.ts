@@ -627,6 +627,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Custom movie creation using the working character-identity path pattern
+  app.post("/api/character-identity/movie", async (req, res) => {
+    console.log("CUSTOM MOVIE ENDPOINT REACHED VIA CHARACTER-IDENTITY PATH!");
+    console.log("Request body:", req.body);
+    
+    try {
+      const { title, directorStyle, storyFormat } = req.body;
+      console.log(`Creating custom movie: ${title} with director ${directorStyle} and format ${storyFormat}`);
+
+      // Generate the custom movie using AI service
+      const customMovieData = await aiStoryService.generateCustomMovie(title, directorStyle, storyFormat);
+      console.log("Custom movie generated:", customMovieData);
+
+      // Create movie in database
+      const movie = await storage.createMovie({
+        title: customMovieData.title,
+        genre: customMovieData.genre,
+        description: customMovieData.description,
+        year: customMovieData.year,
+        imageUrl: customMovieData.image
+      });
+
+      // Create story in database
+      const story = await storage.createStory({
+        movieId: movie.id,
+        title: `${customMovieData.title} Interactive Story`,
+        description: customMovieData.description,
+        currentScene: 1,
+        scenes: customMovieData.scenes || [{}],
+        directorStyle: directorStyle || "nolan"
+      });
+
+      res.json({ movie, story });
+    } catch (error) {
+      console.error("Error in custom movie endpoint:", error);
+      res.status(500).json({ error: "Failed to create custom movie" });
+    }
+  });
+
   // Set character identity
   app.post("/api/stories/:id/set-identity", async (req, res) => {
     try {
