@@ -119,17 +119,8 @@ export default function StoryPage() {
       return response.json();
     },
     onSuccess: (newScene: Scene) => {
-      // Add the new scene to story data and refresh
-      const scenes: Scene[] = Array.isArray(currentStory?.scenes) 
-        ? currentStory.scenes 
-        : typeof currentStory?.scenes === 'string' 
-          ? JSON.parse(currentStory.scenes) 
-          : [];
-      const updatedScenes = [...scenes, newScene];
-      queryClient.setQueryData([`/api/stories/${currentStory?.id}`], {
-        ...currentStory,
-        scenes: updatedScenes
-      });
+      // Force refresh of story data to get updated scenes from server
+      queryClient.invalidateQueries({ queryKey: [`/api/stories/${currentStory?.id}`] });
       
       toast({
         title: "Scene Generated",
