@@ -89,20 +89,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Movie title is required" });
       }
 
+      console.log(`Creating custom movie: ${title} with director ${directorStyle} and format ${storyFormat}`);
+
       // Generate AI-powered custom movie with director style and format context
-      const aiMovieData = await aiStoryService.generateCustomMovie(
-        title.trim(), 
-        directorStyle || "nolan",
-        storyFormat || "original"
-      );
+      console.log("Calling aiStoryService.generateCustomMovie...");
+      let aiMovieData;
+      try {
+        aiMovieData = await Promise.race([
+          aiStoryService.generateCustomMovie(
+            title.trim(), 
+            directorStyle || "nolan",
+            storyFormat || "original"
+          ),
+          new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('AI timeout')), 30000)
+          )
+        ]);
+        console.log("Custom movie data generated:", aiMovieData?.title);
+      } catch (error) {
+        console.error("AI movie generation failed:", error);
+        // Fallback to basic movie data
+        aiMovieData = {
+          title: title.trim(),
+          genre: "Drama",
+          description: `An immersive interactive experience based on ${title.trim()}.`,
+          year: 2024
+        };
+        console.log("Using fallback movie data");
+      }
       
       // Generate AI-powered movie poster matching director style and story
+      console.log("Generating movie poster...");
       const posterUrl = await aiStoryService.generateMoviePoster(
         aiMovieData.title,
         aiMovieData.genre,
         directorStyle || "nolan",
         aiMovieData.description
       );
+      console.log("Movie poster generated successfully");
       
       const customMovie = {
         title: aiMovieData.title,
@@ -112,15 +136,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
         imageUrl: posterUrl
       };
 
+      console.log("Creating movie in database...");
       const movie = await storage.createMovie(customMovie);
+      console.log("Movie created with ID:", movie.id);
       
       // Generate AI-powered dynamic opening scene with director style and format
-      const aiOpeningScene = await aiStoryService.generateOpeningScene({
-        movieTitle: aiMovieData.title,
-        genre: aiMovieData.genre,
-        directorStyle: directorStyle || "nolan",
-        storyFormat: storyFormat || "original"
-      });
+      console.log("Generating opening scene...");
+      let aiOpeningScene;
+      try {
+        aiOpeningScene = await Promise.race([
+          aiStoryService.generateOpeningScene({
+            movieTitle: aiMovieData.title,
+            genre: aiMovieData.genre,
+            directorStyle: directorStyle || "nolan",
+            storyFormat: storyFormat || "original"
+          }),
+          new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Opening scene timeout')), 30000)
+          )
+        ]);
+        console.log("Opening scene generated successfully");
+      } catch (error) {
+        console.error("AI opening scene generation failed:", error);
+        // Fallback to basic opening scene
+        aiOpeningScene = {
+          id: 1,
+          title: "The Beginning",
+          content: `You find yourself at the start of an incredible journey in the world of "${aiMovieData.title}". The story unfolds before you with endless possibilities.`,
+          cinematicCut: "Your legend begins...",
+          choices: [
+            {
+              id: 1,
+              text: "Step forward boldly",
+              description: "Take decisive action to move the story forward.",
+              emotionalImpact: { confidence: 10, determination: 15 },
+              storyImpact: "Establishes your character as brave and proactive."
+            },
+            {
+              id: 2,
+              text: "Observe and assess",
+              description: "Carefully study your surroundings before acting.",
+              emotionalImpact: { suspicion: 5, trust: -5 },
+              storyImpact: "Shows your cautious and analytical nature."
+            },
+            {
+              id: 3,
+              text: "Seek allies",
+              description: "Look for others who might help you on this journey.",
+              emotionalImpact: { trust: 10, influence: 5 },
+              storyImpact: "Demonstrates your collaborative approach to challenges."
+            },
+            {
+              id: 4,
+              text: "Trust your instincts",
+              description: "Follow your gut feeling about what to do next.",
+              emotionalImpact: { honor: 5, determination: 10 },
+              storyImpact: "Reveals your intuitive and decisive character."
+            }
+          ]
+        };
+        console.log("Using fallback opening scene");
+      }
 
       // Create a multi-scene story structure with the opening scene as scene 1
       // Additional scenes will be generated dynamically as the player progresses
