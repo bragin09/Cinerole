@@ -45,12 +45,10 @@ export class AIStoryService {
       "Romance": "warm intimate lighting, soft romantic tones, elegant composition"
     };
 
-    const prompt = `Create a cinematic-style movie poster for "${title}". The poster should follow iconic movie poster design patterns such as dramatic lighting, strong central composition, professional color grading (e.g., teal and orange, desaturated tones, or monochrome themes), and text placement mimicking real-world posters (title at bottom, tagline at top, credits in fine print). The character should be portrayed in a powerful pose, with atmospheric background (e.g., urban skyline, battlefield, abstract energy field — depending on genre). Include lens flares, film grain, or lighting effects typical of blockbuster posters. Style inspiration can include posters from films like Inception, John Wick, Dune, or The Dark Knight. No real people. Only fictional designs.
+    const prompt = `Create a cinematic movie poster for "${title}", a ${genre} film. Design a dramatic movie poster with cinematic lighting, professional composition, and atmospheric effects. The poster should have a powerful visual style with dramatic colors and lighting. Create fictional characters in dynamic poses with atmospheric backgrounds. Use cinematic effects like lens flares or dramatic shadows. No text or real people.
 
 Visual Style: ${stylePrompts[directorStyle] || stylePrompts["nolan"]}
-Genre: ${genre}
-Director Style: ${directorStyle}
-Description: ${description.substring(0, 100)}...`;
+Genre Elements: ${genreVisuals[genre] || "dramatic cinematic composition"}`;
 
     try {
       const response = await openai.images.generate({

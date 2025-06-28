@@ -68,21 +68,9 @@ export default function StoryPage() {
 
   // Get specific story data
   const currentStoryId = storyId || (stories && stories.length > 0 ? stories[0].id.toString() : null);
-  const { data: story, isLoading: storyLoading, refetch: refetchStory } = useQuery<Story>({
+  const { data: story, isLoading: storyLoading, refetch: refetchStory } = useQuery({
     queryKey: [`/api/stories/${currentStoryId}`, autoRefreshTrigger, refreshParam],
     enabled: !!currentStoryId,
-    queryFn: async () => {
-      console.log('Fetching story data for ID:', currentStoryId);
-      
-      try {
-        const response = await apiRequest("GET", `/api/stories/${currentStoryId}`);
-        console.log('Fetched fresh story data:', response);
-        return response;
-      } catch (error) {
-        console.error('Error fetching story:', error);
-        throw error;
-      }
-    },
     staleTime: autoRefreshTrigger > 0 ? 0 : 30000,
     gcTime: 300000
   });
@@ -92,7 +80,10 @@ export default function StoryPage() {
     queryKey: [`/api/movies/${story?.movieId}`],
     enabled: !!story?.movieId,
     queryFn: async () => {
-      return await apiRequest("GET", `/api/movies/${story.movieId}`);
+      console.log('Fetching movie data for movieId:', story.movieId);
+      const response = await apiRequest("GET", `/api/movies/${story.movieId}`);
+      console.log('Movie data fetched:', response);
+      return response;
     }
   });
 
@@ -313,11 +304,16 @@ export default function StoryPage() {
   
   if (!isTestMode && progress && !characterIdentity && !(progress as any).identityChosen) {
     console.log('Showing character identity selection');
+    // Extract movie title from story title (remove " Interactive Story" suffix)
+    const extractedMovieTitle = story?.title?.replace(/ Interactive Story$/, '') || "Current Story";
+    console.log('Using movie title for character selection:', extractedMovieTitle);
+    console.log('Story object:', story);
+    
     return (
       <CharacterIdentitySelection
         storyId={parseInt(currentStoryId || '0')}
         playerId={currentPlayer?.id || 1}
-        movieTitle={movieData?.title || currentStory?.title || "Current Story"}
+        movieTitle={movieData?.title || extractedMovieTitle}
         onIdentitySelected={handleIdentitySelected}
       />
     );
