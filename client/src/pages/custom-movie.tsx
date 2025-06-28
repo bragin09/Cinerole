@@ -158,44 +158,12 @@ export default function CustomMovie() {
         storyFormat: selectedFormat
       });
       
-      // Use fetch directly with extended timeout for movie generation
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 second timeout
-      
-      const movieResponse = await fetch("/api/test-frontend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: movieTitle.trim(),
-          directorStyle: selectedDirector,
-          storyFormat: selectedFormat
-        }),
-        credentials: "include",
-        signal: controller.signal
+      // Use apiRequest for proper routing
+      const movieData = await apiRequest("POST", "/api/movies/custom", {
+        title: movieTitle.trim(),
+        directorStyle: selectedDirector,
+        storyFormat: selectedFormat
       });
-      
-      clearTimeout(timeoutId);
-      
-      console.log("Movie response status:", movieResponse.status);
-      console.log("Movie response headers:", Object.fromEntries(movieResponse.headers.entries()));
-      
-      if (!movieResponse.ok) {
-        const errorText = await movieResponse.text();
-        console.error("Movie response error:", errorText);
-        throw new Error(`HTTP ${movieResponse.status}: ${errorText}`);
-      }
-      
-      // Check content type before parsing as JSON
-      const contentType = movieResponse.headers.get("content-type");
-      console.log("Response content type:", contentType);
-      
-      if (!contentType || !contentType.includes("application/json")) {
-        const responseText = await movieResponse.text();
-        console.error("Non-JSON response received:", responseText.substring(0, 500));
-        throw new Error(`Expected JSON response but got ${contentType}. Response: ${responseText.substring(0, 200)}...`);
-      }
-      
-      const movieData = await movieResponse.json();
       console.log("Movie data received:", movieData);
       setCustomMovie(movieData.movie);
       setCustomStory(movieData.story);
