@@ -1,15 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
-import { Bell, Wand2, Crown, Star, Zap, Coins } from "lucide-react";
+import { Bell, Wand2, Crown, Star, Zap, Coins, LogOut } from "lucide-react";
 import { useGameStore } from "@/lib/store";
 import { useSubscription } from "@/hooks/use-subscription";
 import { CreditsDisplay } from "@/components/credits-display";
+import { useAuth } from "@/hooks/useAuth";
 
 export function Header() {
   const [location] = useLocation();
   const { currentPlayer } = useGameStore();
   const { tier } = useSubscription();
+  const { user, logout } = useAuth();
 
   const navigation = [
     { name: "Library", href: "/library" },
@@ -69,10 +71,22 @@ export function Header() {
           >
             <Bell className="h-5 w-5 hover:animate-pulse" />
           </Button>
+
+          {user && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={logout}
+              className="text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all duration-300 rounded-lg flex items-center gap-2"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Logout</span>
+            </Button>
+          )}
           
           <div className="group relative">
             <div className="w-10 h-10 bg-gradient-to-br from-cinema-gold to-yellow-500 rounded-full flex items-center justify-center text-cinema-black font-bold shadow-lg hover:shadow-cinema-gold/25 transition-all duration-300 hover:scale-110 cursor-pointer">
-              <span className="text-sm">{currentPlayer?.initials || "PL"}</span>
+              <span className="text-sm">{user?.username?.substring(0, 2).toUpperCase() || currentPlayer?.initials || "PL"}</span>
             </div>
             <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cinema-gold to-yellow-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300 animate-pulse"></div>
           </div>
