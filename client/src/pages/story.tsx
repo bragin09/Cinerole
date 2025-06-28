@@ -74,12 +74,6 @@ export default function StoryPage() {
     queryFn: async () => {
       console.log('Fetching story data for ID:', currentStoryId);
       
-      const cached = queryClient.getQueryData([`/api/stories/${currentStoryId}`]);
-      if (cached && autoRefreshTrigger === 0) {
-        console.log('Using cached story data');
-        return cached;
-      }
-      
       try {
         const response = await apiRequest("GET", `/api/stories/${currentStoryId}`);
         console.log('Fetched fresh story data:', response);
