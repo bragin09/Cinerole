@@ -359,7 +359,7 @@ export default function CustomMovie() {
                         {/* Custom Identity Option */}
                         <Card 
                           className={`cursor-pointer transition-all duration-200 ${
-                            showCustomIdentityInput || characterIdentity?.type === 'custom'
+                            showCustomIdentityInput || characterIdentity?.name === 'Custom Character'
                               ? 'border-cinema-gold bg-cinema-gold/10' 
                               : 'border-gray-600 hover:border-cinema-gold/50 bg-gray-800/30'
                           }`}

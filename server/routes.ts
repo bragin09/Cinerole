@@ -138,8 +138,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         directorStyle: directorStyle || "nolan"
       };
 
-      await storage.createStory(customStory);
-      res.status(201).json(movie);
+      const story = await storage.createStory(customStory);
+      res.status(201).json({ movie, story });
     } catch (error) {
       console.error("Error creating custom movie:", error);
       res.status(500).json({ error: "Failed to create custom movie" });
