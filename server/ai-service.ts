@@ -45,19 +45,12 @@ export class AIStoryService {
       "Romance": "warm intimate lighting, soft romantic tones, elegant composition"
     };
 
-    const prompt = `Create a cinematic movie poster for "${title}" - ${description.substring(0, 100)}...
+    const prompt = `Create a cinematic-style movie poster for "${title}". The poster should follow iconic movie poster design patterns such as dramatic lighting, strong central composition, professional color grading (e.g., teal and orange, desaturated tones, or monochrome themes), and text placement mimicking real-world posters (title at bottom, tagline at top, credits in fine print). The character should be portrayed in a powerful pose, with atmospheric background (e.g., urban skyline, battlefield, abstract energy field — depending on genre). Include lens flares, film grain, or lighting effects typical of blockbuster posters. Style inspiration can include posters from films like Inception, John Wick, Dune, or The Dark Knight. No real people. Only fictional designs.
 
 Visual Style: ${stylePrompts[directorStyle] || stylePrompts["nolan"]}
-Genre Elements: ${genreVisuals[genre] || "dramatic cinematic composition"}
-
-Requirements:
-- Professional movie poster quality
-- ${directorStyle.charAt(0).toUpperCase() + directorStyle.slice(1)} director signature visual style
-- Atmospheric and cinematic
-- High contrast and visual impact
-- No text or titles on the image
-- Suitable for a ${genre} film
-- Dramatic composition that captures the essence of the story`;
+Genre: ${genre}
+Director Style: ${directorStyle}
+Description: ${description.substring(0, 100)}...`;
 
     try {
       const response = await openai.images.generate({
@@ -139,8 +132,14 @@ Example format:
       const movieData = JSON.parse(cleanContent);
       console.log("Movie data parsed:", movieData);
       
-      // Add a cinematic poster image URL - bypassing the broken poster generation endpoint
-      movieData.image = `https://images.unsplash.com/photo-1489599005989-37c5709c5dd4?w=400&h=600&fit=crop&auto=format&q=80`;
+      // Generate AI-powered movie poster
+      const posterUrl = await this.generateMoviePoster(
+        movieData.title,
+        movieData.genre,
+        directorStyle,
+        movieData.description
+      );
+      movieData.image = posterUrl;
       console.log("Movie data with poster URL:", movieData);
       
       return movieData;
