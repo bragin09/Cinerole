@@ -43,6 +43,7 @@ export default function CustomMovie() {
   const [selectedDirector, setSelectedDirector] = useState("nolan");
   const [selectedFormat, setSelectedFormat] = useState("original");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isStartingStory, setIsStartingStory] = useState(false);
   const [customMovie, setCustomMovie] = useState<Movie | null>(null);
   const [customStory, setCustomStory] = useState<Story | null>(null);
 
@@ -120,6 +121,7 @@ export default function CustomMovie() {
       return;
     }
 
+    setIsStartingStory(true);
     console.log("Starting story for movie:", customMovie.title);
 
     try {
@@ -143,26 +145,39 @@ export default function CustomMovie() {
       const storiesResponse = await fetch(`/api/movies/${customMovie.id}/stories`);
       
       if (!storiesResponse.ok) {
-        throw new Error(`Failed to fetch stories: ${storiesResponse.status}`);
+        const errorText = await storiesResponse.text();
+        console.error("Stories fetch failed:", storiesResponse.status, errorText);
+        throw new Error(`Failed to fetch stories: ${storiesResponse.status} - ${errorText}`);
       }
       
       const stories = await storiesResponse.json();
+      console.log("All stories found:", stories);
       const story = stories[0];
       
-      console.log("Found story:", story?.title);
+      console.log("Selected story:", story);
 
       if (!story) {
-        console.error("No story found for movie");
+        console.error("No story found for movie - stories array:", stories);
+        toast({
+          title: "Story Not Found",
+          description: "No story was created for this movie. Please try generating the movie again.",
+          variant: "destructive",
+        });
         return;
       }
 
       if (!playerId) {
         console.error("No player ID available");
+        toast({
+          title: "Player Error",
+          description: "Failed to create or find player. Please try again.",
+          variant: "destructive",
+        });
         return;
       }
 
       // Create story progress for the player
-      console.log("Creating story progress...");
+      console.log("Creating story progress for player:", playerId, "story:", story.id);
       const progressResponse = await fetch(`/api/players/${playerId}/stories/${story.id}/progress`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -182,7 +197,9 @@ export default function CustomMovie() {
       });
 
       if (!progressResponse.ok) {
-        console.error("Failed to create story progress:", progressResponse.status);
+        const progressError = await progressResponse.text();
+        console.error("Failed to create story progress:", progressResponse.status, progressError);
+        // Continue anyway - progress might already exist
       } else {
         console.log("Story progress created successfully");
       }
@@ -205,6 +222,8 @@ export default function CustomMovie() {
         description: `Failed to begin your legend: ${error instanceof Error ? error.message : 'Unknown error'}`,
         variant: "destructive",
       });
+    } finally {
+      setIsStartingStory(false);
     }
   };
 
@@ -277,9 +296,17 @@ export default function CustomMovie() {
               <div className="mt-8 flex justify-center">
                 <Button 
                   onClick={handleStartStory}
-                  className="px-8 py-3 text-lg bg-gradient-to-r from-cinema-gold to-yellow-600 hover:from-yellow-600 hover:to-cinema-gold text-black font-bold"
+                  disabled={isStartingStory}
+                  className="px-8 py-3 text-lg bg-gradient-to-r from-cinema-gold to-yellow-600 hover:from-yellow-600 hover:to-cinema-gold text-black font-bold disabled:opacity-50"
                 >
-                  Begin Your Legend
+                  {isStartingStory ? (
+                    <div className="flex items-center">
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-black mr-2"></div>
+                      Starting Your Legend...
+                    </div>
+                  ) : (
+                    "Begin Your Legend"
+                  )}
                 </Button>
               </div>
             </CardContent>
