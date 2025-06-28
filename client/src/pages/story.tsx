@@ -27,7 +27,9 @@ export default function StoryPage() {
   const pathParts = location.split('/');
   const isTestMode = pathParts[2] === 'test';
   const storyIdFromPath = isTestMode ? pathParts[3] : pathParts[2];
-  const storyId = storyIdFromPath || urlParams.get('story');
+  // Clean up story ID to extract just the number (remove any query parameters)
+  const rawStoryId = storyIdFromPath || urlParams.get('story');
+  const storyId = rawStoryId ? rawStoryId.split('?')[0] : null;
   
   console.log('Story page debug:', {
     location,
@@ -146,7 +148,7 @@ export default function StoryPage() {
       
       // Navigate to story with fresh cache-busting parameter
       setTimeout(() => {
-        const refreshParam = `?refresh=${Date.now()}`;
+        const refreshParam = `&refresh=${Date.now()}`;
         window.location.href = `/story?story=${currentStoryId}${refreshParam}`;
       }, 1000);
     },
