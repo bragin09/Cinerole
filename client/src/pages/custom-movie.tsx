@@ -211,8 +211,17 @@ export default function CustomMovie() {
       console.log("Navigation URL:", storyUrl);
       console.log("About to call setLocation...");
       console.log("Current location before navigation:", location);
-      setLocation(storyUrl);
-      console.log("setLocation called successfully");
+      
+      try {
+        // Use window.location directly as a backup
+        console.log("Trying window.location.href assignment...");
+        window.location.href = storyUrl;
+        console.log("window.location.href set to:", storyUrl);
+      } catch (navError) {
+        console.error("Navigation error:", navError);
+        // Fallback to setLocation
+        setLocation(storyUrl);
+      }
       
       // Check if navigation actually happened
       setTimeout(() => {
@@ -220,8 +229,10 @@ export default function CustomMovie() {
         console.log("Expected:", storyUrl);
         if (window.location.pathname + window.location.search !== storyUrl) {
           console.error("Navigation failed - stayed on same page or redirected elsewhere");
+          console.error("Current URL:", window.location.href);
+          console.error("Browser history length:", window.history.length);
         }
-      }, 100);
+      }, 200);
       
       toast({
         title: "Legend Begins!",
