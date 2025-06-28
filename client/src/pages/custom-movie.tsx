@@ -177,12 +177,22 @@ export default function CustomMovie() {
       clearTimeout(timeoutId);
       
       console.log("Movie response status:", movieResponse.status);
-      console.log("Movie response headers:", movieResponse.headers);
+      console.log("Movie response headers:", Object.fromEntries(movieResponse.headers.entries()));
       
       if (!movieResponse.ok) {
         const errorText = await movieResponse.text();
         console.error("Movie response error:", errorText);
         throw new Error(`HTTP ${movieResponse.status}: ${errorText}`);
+      }
+      
+      // Check content type before parsing as JSON
+      const contentType = movieResponse.headers.get("content-type");
+      console.log("Response content type:", contentType);
+      
+      if (!contentType || !contentType.includes("application/json")) {
+        const responseText = await movieResponse.text();
+        console.error("Non-JSON response received:", responseText.substring(0, 500));
+        throw new Error(`Expected JSON response but got ${contentType}. Response: ${responseText.substring(0, 200)}...`);
       }
       
       const movieData = await movieResponse.json();
