@@ -234,6 +234,65 @@ export default function StoryPage() {
     );
   }
 
+  // Generate next scene if needed using AI
+  const generateNextSceneMutation = useMutation({
+    mutationFn: async () => {
+      if (!currentStory || !progress || !choiceHistory.length) {
+        throw new Error('Missing required data for scene generation');
+      }
+
+      const lastChoice = choiceHistory[choiceHistory.length - 1];
+      const lastScene = scenes.find(scene => scene.id === progress.currentScene - 1);
+      
+      if (!lastScene || !lastChoice) {
+        throw new Error('Cannot generate scene without previous context');
+      }
+
+      const response = await fetch(`/api/stories/${currentStory.id}/next-scene`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentScene: lastScene,
+          chosenAction: lastChoice,
+          emotionalState: progress.emotionalState,
+          playerStats: progress.stats,
+          storyContext: currentStory.description
+        }),
+      });
+
+      if (!response.ok) throw new Error('Failed to generate next scene');
+      return response.json();
+    },
+    onSuccess: (newScene: Scene) => {
+      // Add the new scene to story data and refresh
+      const updatedScenes = [...scenes, newScene];
+      queryClient.setQueryData([`/api/stories/${currentStory?.id}`], {
+        ...currentStory,
+        scenes: updatedScenes
+      });
+      
+      toast({
+        title: "Scene Generated",
+        description: "Your story continues...",
+      });
+    },
+    onError: (error) => {
+      console.error('Scene generation error:', error);
+      toast({
+        title: "Error", 
+        description: "Failed to generate next scene. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Auto-generate scene when needed
+  useEffect(() => {
+    if (needsNextScene && !generateNextSceneMutation.isPending && !generateNextSceneMutation.isSuccess) {
+      generateNextSceneMutation.mutate();
+    }
+  }, [needsNextScene, generateNextSceneMutation.isPending]);
+
   // Show loading when waiting for next scene
   if (needsNextScene) {
     return (
@@ -242,7 +301,7 @@ export default function StoryPage() {
           <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
             ⟳
           </div>
-          <p className="text-gray-300">Loading next scene...</p>
+          <p className="text-gray-300">Generating next scene...</p>
         </div>
       </div>
     );
