@@ -121,6 +121,46 @@ export default function StoryPage() {
     }
   });
 
+  const generateOpeningSceneMutation = useMutation({
+    mutationFn: async () => {
+      console.log('Generating opening scene for story:', currentStoryId);
+      return await apiRequest("POST", `/api/stories/${currentStoryId}/generate-opening`, {
+        playerId: currentPlayer?.id,
+        movieTitle: currentStory?.title || "Custom Movie",
+        genre: currentStory?.genre || "drama",
+        characterIdentity: characterIdentity
+      });
+    },
+    onSuccess: (data) => {
+      console.log('Opening scene generated:', data);
+      
+      if (data.openingScene) {
+        // Update story data with the new opening scene
+        queryClient.setQueryData([`/api/stories/${currentStoryId}`, autoRefreshTrigger], (oldData: any) => {
+          if (!oldData) return oldData;
+          
+          return {
+            ...oldData,
+            scenes: [data.openingScene]
+          };
+        });
+        
+        // Trigger a refresh to show the new scene
+        setTimeout(() => {
+          setAutoRefreshTrigger(prev => prev + 1);
+        }, 500);
+      }
+    },
+    onError: (error) => {
+      console.error('Error generating opening scene:', error);
+      toast({
+        title: "Error",
+        description: "Failed to generate opening scene",
+        variant: "destructive",
+      });
+    }
+  });
+
   const makeDecisionMutation = useMutation({
     mutationFn: async ({ choice, customChoice }: { choice?: Choice; customChoice?: string }) => {
       const progressId = progress?.id;
@@ -370,6 +410,26 @@ export default function StoryPage() {
   // Find the current scene to display
   if (!currentScene && scenes.length > 0) {
     currentScene = scenes[0]; // Default to first scene
+  }
+
+  // If no scenes exist and we have character identity, generate opening scene
+  if (!currentScene && scenes.length === 0 && characterIdentity && progress && !generateOpeningSceneMutation.isPending) {
+    console.log('No scenes found, generating opening scene with character identity:', characterIdentity);
+    generateOpeningSceneMutation.mutate();
+  }
+
+  // Show loading while generating opening scene
+  if (generateOpeningSceneMutation.isPending) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            ⟳
+          </div>
+          <p className="text-gray-300">Beginning your legend...</p>
+        </div>
+      </div>
+    );
   }
 
   if (!currentScene) {

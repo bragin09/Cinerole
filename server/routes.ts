@@ -183,6 +183,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate opening scene for a story
+  app.post("/api/stories/:storyId/generate-opening", async (req, res) => {
+    try {
+      const storyId = parseInt(req.params.storyId);
+      const { playerId, movieTitle, genre, characterIdentity } = req.body;
+      
+      console.log('Generating opening scene for:', { storyId, playerId, movieTitle, genre, characterIdentity });
+      
+      // Get the story to check current state
+      const story = await storage.getStory(storyId);
+      if (!story) {
+        return res.status(404).json({ message: "Story not found" });
+      }
+      
+      // Parse existing scenes
+      let existingScenes = [];
+      try {
+        existingScenes = typeof story.scenes === 'string' ? JSON.parse(story.scenes) : story.scenes || [];
+      } catch (e) {
+        existingScenes = [];
+      }
+      
+      // If scenes already exist, don't regenerate
+      if (existingScenes.length > 0) {
+        return res.json({ openingScene: existingScenes[0] });
+      }
+      
+      // Generate opening scene using AI service
+      const openingScene = await aiStoryService.generateOpeningScene({
+        movieTitle: movieTitle || story.title,
+        genre: genre || "drama",
+        playerChoices: [],
+        currentEmotionalState: {
+          suspicion: 0,
+          trust: 50,
+          determination: 40,
+          fear: 0,
+          confidence: 60,
+          honor: 70,
+          influence: 30,
+          reputation: 50
+        },
+        playerStats: {
+          decisions: 0,
+          alliances: 0,
+          betrayals: 0,
+          discoveries: 0,
+          legendaryActs: 0,
+          generationalImpact: 0
+        },
+        sceneContext: `Character Identity: ${characterIdentity?.name || 'Unknown'} from ${characterIdentity?.origin || 'unknown origin'}. Background: ${characterIdentity?.background || 'mysterious past'}. Motivation: ${characterIdentity?.motivation || 'unknown motivation'}.`,
+        directorStyle: (story as any).directorStyle || "nolan",
+        storyFormat: "original"
+      });
+      
+      // Update story with the opening scene
+      const updatedScenes = [openingScene];
+      await storage.updateStory(storyId, {
+        scenes: JSON.stringify(updatedScenes)
+      });
+      
+      console.log('Opening scene generated successfully:', openingScene.id);
+      res.json({ openingScene });
+      
+    } catch (error) {
+      console.error('Error generating opening scene:', error);
+      res.status(500).json({ message: "Failed to generate opening scene: " + error.message });
+    }
+  });
+
   // Players API
   app.get("/api/players", async (req, res) => {
     try {

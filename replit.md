@@ -218,6 +218,7 @@ Changelog:
 - June 28, 2025. Removed hamburger menu and implemented full navigation interface - transformed mobile-hidden navigation to always-visible full menu with responsive design, optimized header layout for all screen sizes with appropriate text scaling and spacing, ensured all navigation links (Library, Create Custom, Community Hub, My Stories, Credits, API Integration) remain accessible on all devices without hamburger menu interaction
 - June 28, 2025. Fixed button text visibility in character identity selection - resolved invisible text issue in "Create Your Own Identity" button by replacing outline style with solid gold background and black text, ensuring maximum contrast and readability in all lighting conditions
 - June 28, 2025. Fixed critical React hooks violation causing app crashes - completely reorganized story page component to ensure all hooks (useState, useEffect, useQuery, useMutation) are declared at the very top before any conditional logic or early returns, eliminating "Rendered more hooks than during the previous render" error and ensuring stable component rendering
+- June 28, 2025. Fixed "Scene not found" error after character identity selection - implemented automatic opening scene generation system by adding `/api/stories/:storyId/generate-opening` endpoint and frontend logic to detect empty stories and trigger AI-powered opening scene creation using character identity context, ensuring smooth transition from identity selection to interactive story experience
 ```
 
 ## User Preferences
