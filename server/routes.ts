@@ -77,6 +77,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true, message: "Frontend test successful", body: req.body });
   });
 
+  // Alternative custom movie endpoint with different path
+  app.post("/api/create-custom-movie", async (req, res) => {
+    try {
+      const { title, directorStyle, storyFormat } = req.body;
+      console.log(`Alternative endpoint: Creating custom movie: ${title} with director ${directorStyle} and format ${storyFormat}`);
+
+      // Return immediately for testing to isolate the routing issue
+      return res.json({
+        success: true,
+        message: "Alternative route working - testing phase",
+        movie: {
+          id: 999,
+          title: title.trim(),
+          genre: "Drama",
+          description: `Test movie: ${title.trim()}`,
+          year: 2024,
+          image: "https://via.placeholder.com/300x450"
+        },
+        story: {
+          id: 999,
+          movieId: 999,
+          title: `${title.trim()} Interactive Story`,
+          description: "Test story",
+          currentScene: 1,
+          scenes: [{}],
+          directorStyle: directorStyle || "nolan"
+        }
+      });
+    } catch (error) {
+      console.error("Error in alternative endpoint:", error);
+      res.status(500).json({ error: "Failed to create custom movie" });
+    }
+  });
+
   // Movies API
   app.get("/api/movies", async (req, res) => {
     try {
