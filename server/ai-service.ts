@@ -268,6 +268,15 @@ Examples of sophisticated choice types:
 - Character commitment: "Aye. But we don't just kill a kingdom — we outlive it"
 - Moral stance: "Not vengeance, Will. Not like this"
 
+🎬 CRITICAL: MOVIE VISUAL AUTHENTICITY OVER HISTORICAL ACCURACY
+When creating scenes for iconic movies, you MUST follow the movie's visual representation, NOT real history:
+- Braveheart's "Battle of Stirling Bridge": NO BRIDGE appears in the movie - show open battlefield as filmed
+- Use movie costumes, settings, and visual choices over historical facts  
+- Follow the movie's timeline and character arcs exactly as presented on screen
+- Reference specific movie scenes, dialogue, and iconic moments from the film
+- Never contradict what audiences actually saw in the theater
+- Always prioritize cinematic authenticity over historical authenticity
+
 🌟 OPENING SCENE OBJECTIVES:
 - Establish the player's role and potential in this world
 - Introduce key NPCs with emotional depth and agency
@@ -635,6 +644,15 @@ Return a JSON object with sophisticated layered storytelling:
 }
 
 Layer the three modes seamlessly. Write with literary authority, cinematic presence, and interactive depth. Show authentic consequences of the player's previous choice throughout the narrative.
+
+🎬 CRITICAL: MOVIE VISUAL AUTHENTICITY OVER HISTORICAL ACCURACY
+When creating scenes for iconic movies, you MUST follow the movie's visual representation, NOT real history:
+- Braveheart's "Battle of Stirling Bridge": NO BRIDGE appears in the movie - show open battlefield as filmed
+- Use movie costumes, settings, and visual choices over historical facts  
+- Follow the movie's timeline and character arcs exactly as presented on screen
+- Reference specific movie scenes, dialogue, and iconic moments from the film
+- Never contradict what audiences actually saw in the theater
+- Always prioritize cinematic authenticity over historical authenticity
 
 CRAFT THE NEXT SCENE:
 1. Layer all three modes seamlessly 
