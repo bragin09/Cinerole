@@ -703,62 +703,65 @@ Return only your analysis, no formatting or system references.`;
     }
   }
 
-  async generateCharacterIdentityChoices(movieTitle: string, previousChoices: any[] = [], playerStats: any = {}): Promise<any[]> {
+  async generateCharacterIdentityChoices(movieTitle: string, previousChoices: any[] = [], playerStats: any = {}, directorStyle?: string, storyFormat?: string): Promise<any[]> {
     const choiceHistory = previousChoices.slice(-5).map((c: any) => `${c.type}: "${c.text}"`).join(', ');
     const playerTendencies = this.analyzePlayerTendencies(previousChoices);
 
-    const prompt = `Player is starting a new story in "${movieTitle}". 
+    const directorInfo = directorStyle ? `\nDirector Style: ${directorStyle} - This influences the tone and approach` : '';
+    const formatInfo = storyFormat ? `\nStory Format: ${storyFormat} - This shapes the narrative context` : '';
+
+    const prompt = `Player is starting a new story in "${movieTitle}".${directorInfo}${formatInfo}
 
 Previous choice patterns: ${choiceHistory || 'No previous choices'}
 Player tendencies: ${playerTendencies}
 
-Generate 4 distinct character identity options that align with their play style. Each should offer a unique perspective on "Who are you?" in this story.
+Generate 4 distinct character identity options that align with their play style and the movie's world. Each should offer a unique perspective on "Who are you?" in this story.
 
 Return JSON array with exactly 4 identity choices:
 [
   {
-    "id": "identity_analytical",
     "name": "Suggested name based on identity",
     "origin": "Where you come from",
     "background": "Your history and skills",
     "motivation": "What drives you",
     "personalityTrait": "Key personality characteristic",
     "type": "analytical",
-    "description": "Brief description of this identity approach"
+    "description": "Brief description of this identity approach",
+    "traits": ["trait1", "trait2", "trait3"]
   },
   {
-    "id": "identity_diplomatic", 
     "name": "Suggested name",
     "origin": "Different origin",
     "background": "Different background",
     "motivation": "Different motivation",
     "personalityTrait": "Different trait",
     "type": "diplomatic",
-    "description": "Brief description"
+    "description": "Brief description",
+    "traits": ["trait1", "trait2", "trait3"]
   },
   {
-    "id": "identity_aggressive",
     "name": "Suggested name",
     "origin": "Different origin", 
     "background": "Different background",
     "motivation": "Different motivation",
     "personalityTrait": "Different trait",
     "type": "aggressive",
-    "description": "Brief description"
+    "description": "Brief description",
+    "traits": ["trait1", "trait2", "trait3"]
   },
   {
-    "id": "identity_sacrificial",
     "name": "Suggested name",
     "origin": "Different origin",
     "background": "Different background", 
     "motivation": "Different motivation",
     "personalityTrait": "Different trait",
     "type": "sacrificial",
-    "description": "Brief description"
+    "description": "Brief description",
+    "traits": ["trait1", "trait2", "trait3"]
   }
 ]
 
-Make identities feel authentic to the movie's world and the player's demonstrated preferences.`;
+Make identities feel authentic to the movie's world and the player's demonstrated preferences. Include 3 relevant traits for each identity.`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -785,44 +788,44 @@ Make identities feel authentic to the movie's world and the player's demonstrate
       // Return default identity choices
       return [
         {
-          id: "identity_analytical",
           name: "The Observer",
           origin: "Academic background",
           background: "Researcher and investigator",
           motivation: "Seeking truth and understanding",
           personalityTrait: "Methodical and curious",
           type: "analytical",
-          description: "Approach situations with logic and investigation"
+          description: "Approach situations with logic and investigation",
+          traits: ["Perceptive", "Logical", "Questioning"]
         },
         {
-          id: "identity_diplomatic",
           name: "The Mediator", 
           origin: "Community leader",
           background: "Skilled in human relations",
           motivation: "Building bridges and connections",
           personalityTrait: "Empathetic and persuasive",
           type: "diplomatic",
-          description: "Navigate through relationships and communication"
+          description: "Navigate through relationships and communication",
+          traits: ["Charismatic", "Understanding", "Peaceful"]
         },
         {
-          id: "identity_aggressive",
           name: "The Challenger",
           origin: "Competitive environment",
           background: "Fighter and survivor",
           motivation: "Proving strength and worth",
           personalityTrait: "Bold and determined",
           type: "aggressive", 
-          description: "Face challenges head-on with confidence"
+          description: "Face challenges head-on with confidence",
+          traits: ["Fearless", "Direct", "Determined"]
         },
         {
-          id: "identity_sacrificial",
           name: "The Protector",
           origin: "Service background",
           background: "Guardian and caretaker",
           motivation: "Protecting others",
           personalityTrait: "Selfless and noble",
           type: "sacrificial",
-          description: "Put others' needs before your own"
+          description: "Put others' needs before your own",
+          traits: ["Selfless", "Loyal", "Brave"]
         }
       ];
     }

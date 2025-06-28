@@ -76,7 +76,9 @@ export function CharacterIdentitySelection({
       background: identity.background,
       motivation: identity.motivation,
       personalityTrait: identity.personalityTrait,
-      type: identity.type
+      type: identity.type,
+      description: identity.description || "A unique character approach",
+      traits: identity.traits || ["Unique", "Adaptable", "Determined"]
     };
     setIdentityMutation.mutate(characterIdentity);
   };
@@ -97,7 +99,9 @@ export function CharacterIdentitySelection({
       background: customIdentity.background,
       motivation: customIdentity.motivation || "Unknown motivation",
       personalityTrait: customIdentity.personalityTrait || "Unique perspective",
-      type: "balanced"
+      type: "balanced",
+      description: "A custom character identity created by the player",
+      traits: ["Creative", "Independent", "Unique"]
     };
     setIdentityMutation.mutate(characterIdentity);
   };

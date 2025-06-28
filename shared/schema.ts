@@ -250,6 +250,8 @@ export interface CharacterIdentity {
   motivation: string;
   personalityTrait: string;
   type: "analytical" | "diplomatic" | "aggressive" | "sacrificial" | "balanced";
+  description: string;
+  traits: string[];
 }
 
 export interface DirectorStyle {

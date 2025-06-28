@@ -491,6 +491,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate character identity choices for custom movie creation
+  app.post("/api/character-identity/generate", async (req, res) => {
+    try {
+      const { movieTitle, directorStyle, storyFormat } = req.body;
+
+      if (!movieTitle) {
+        return res.status(400).json({ error: "Movie title is required" });
+      }
+
+      // Generate AI-powered identity choices for the custom movie
+      const identityChoices = await aiStoryService.generateCharacterIdentityChoices(
+        movieTitle,
+        [], // No previous choices for new movie
+        {}, // No player stats for new movie
+        directorStyle,
+        storyFormat
+      );
+
+      res.json({ identityChoices });
+    } catch (error) {
+      console.error("Character identity generation error:", error);
+      res.status(500).json({ error: "Failed to generate character identity choices" });
+    }
+  });
+
   // Set character identity
   app.post("/api/stories/:id/set-identity", async (req, res) => {
     try {

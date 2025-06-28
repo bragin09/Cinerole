@@ -7,14 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Film, Sparkles, Wand2, Clapperboard, Camera } from "lucide-react";
+import { Film, Sparkles, Wand2, Clapperboard, Camera, User } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { useToast } from "@/hooks/use-toast";
 import { SubscriptionGate, InlineUpgradePrompt } from "@/components/subscription-gate";
 import { useSubscription } from "@/hooks/use-subscription";
-import type { Movie, Story, Player, DirectorStyle } from "@shared/schema";
+import type { Movie, Story, Player, DirectorStyle, CharacterIdentity } from "@shared/schema";
 
 const directorStyles = [
   { id: "nolan", name: "Christopher Nolan", description: "Mind-bending narratives with non-linear storytelling and stunning cinematography" },
@@ -46,6 +46,9 @@ export default function CustomMovie() {
   const [isStartingStory, setIsStartingStory] = useState(false);
   const [customMovie, setCustomMovie] = useState<Movie | null>(null);
   const [customStory, setCustomStory] = useState<Story | null>(null);
+  const [characterIdentity, setCharacterIdentity] = useState<CharacterIdentity | null>(null);
+  const [identityChoices, setIdentityChoices] = useState<CharacterIdentity[]>([]);
+  const [isGeneratingIdentities, setIsGeneratingIdentities] = useState(false);
 
 
 
@@ -82,6 +85,31 @@ export default function CustomMovie() {
     }
   });
 
+  // Generate identity choices based on movie title
+  const generateIdentityChoices = async () => {
+    if (!movieTitle.trim()) return;
+    
+    setIsGeneratingIdentities(true);
+    try {
+      const response = await apiRequest("POST", "/api/character-identity/generate", {
+        movieTitle: movieTitle.trim(),
+        directorStyle: selectedDirector,
+        storyFormat: selectedFormat
+      });
+      const data = await response.json();
+      setIdentityChoices(data.identityChoices || []);
+    } catch (error) {
+      console.error("Failed to generate identity choices:", error);
+      toast({
+        title: "Generation Failed", 
+        description: "Failed to generate character identities. Using default options.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGeneratingIdentities(false);
+    }
+  };
+
   const handleGenerateMovie = async () => {
     if (!movieTitle.trim()) return;
     
@@ -92,6 +120,9 @@ export default function CustomMovie() {
         directorStyle: selectedDirector,
         storyFormat: selectedFormat
       });
+      
+      // Generate character identities after movie creation
+      await generateIdentityChoices();
       
       toast({
         title: "Interactive Experience Created!",
@@ -348,13 +379,59 @@ export default function CustomMovie() {
                 </div>
               </div>
 
+              {/* Character Identity Selection */}
+              <div className="mt-8">
+                <Separator className="mb-6 bg-cinema-gold/20" />
+                <h3 className="text-xl font-semibold text-cinema-gold mb-4 flex items-center">
+                  <User className="h-5 w-5 mr-2" />
+                  Who Are You in This Story?
+                </h3>
+                
+                {isGeneratingIdentities ? (
+                  <div className="flex items-center justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cinema-gold mr-3"></div>
+                    <span className="text-gray-300">Generating character identities...</span>
+                  </div>
+                ) : identityChoices.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {identityChoices.map((identity, index) => (
+                      <Card 
+                        key={index}
+                        className={`cursor-pointer transition-all duration-200 ${
+                          characterIdentity?.name === identity.name
+                            ? 'border-cinema-gold bg-cinema-gold/10' 
+                            : 'border-gray-600 hover:border-cinema-gold/50 bg-gray-800/30'
+                        }`}
+                        onClick={() => setCharacterIdentity(identity)}
+                      >
+                        <CardContent className="p-4">
+                          <h4 className="font-semibold text-white mb-2">{identity.name}</h4>
+                          <p className="text-gray-300 text-sm mb-3">{identity.description}</p>
+                          <div className="flex flex-wrap gap-1">
+                            {identity.traits.map((trait, i) => (
+                              <Badge key={i} variant="outline" className="text-xs border-gray-500 text-gray-400">
+                                {trait}
+                              </Badge>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6">
+                    <p className="text-gray-400 mb-4">Character identities will be generated with your movie</p>
+                  </div>
+                )}
+              </div>
+
               <div className="mt-8 flex justify-center">
                 <Button 
                   onClick={() => {
                     console.log("BUTTON CLICK REGISTERED");
                     handleStartStory();
                   }}
-                  disabled={isStartingStory}
+                  disabled={isStartingStory || !characterIdentity}
                   className="px-8 py-3 text-lg bg-gradient-to-r from-cinema-gold to-yellow-600 hover:from-yellow-600 hover:to-cinema-gold text-black font-bold disabled:opacity-50"
                 >
                   {isStartingStory ? (
@@ -363,7 +440,7 @@ export default function CustomMovie() {
                       Starting Your Legend...
                     </div>
                   ) : (
-                    "Begin Your Legend"
+                    characterIdentity ? "Begin Your Legend" : "Select Your Character First"
                   )}
                 </Button>
               </div>
