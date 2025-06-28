@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
 import { Crown, Zap, Star, Lock } from "lucide-react";
 import { useSubscription } from "@/hooks/use-subscription";
+import { useAdmin } from "@/hooks/useAdmin";
 
 interface SubscriptionGateProps {
   feature: keyof import("@/hooks/use-subscription").SubscriptionFeatures;
@@ -26,9 +27,11 @@ export function SubscriptionGate({
   showUpgradePrompt = true 
 }: SubscriptionGateProps) {
   const { canAccess, requiresUpgrade, tier } = useSubscription();
+  const { isAdmin } = useAdmin();
   const [, setLocation] = useLocation();
 
-  if (canAccess(feature)) {
+  // Admin users always have access
+  if (isAdmin || canAccess(feature)) {
     return <>{children}</>;
   }
 
@@ -94,9 +97,11 @@ export function InlineUpgradePrompt({
   children: ReactNode;
 }) {
   const { canAccess } = useSubscription();
+  const { isAdmin } = useAdmin();
   const [, setLocation] = useLocation();
 
-  if (canAccess(feature)) {
+  // Admin users always have access
+  if (isAdmin || canAccess(feature)) {
     return <>{children}</>;
   }
 
@@ -122,11 +127,12 @@ export function InlineUpgradePrompt({
 // Hook for easy access checking in components
 export function useFeatureGate(feature: keyof import("@/hooks/use-subscription").SubscriptionFeatures) {
   const { canAccess, tier, requiresUpgrade } = useSubscription();
+  const { isAdmin } = useAdmin();
   
   return {
-    canAccess: canAccess(feature),
-    currentTier: tier,
-    needsUpgrade: requiresUpgrade(feature),
+    canAccess: isAdmin || canAccess(feature),
+    currentTier: isAdmin ? "admin" : tier,
+    needsUpgrade: isAdmin ? false : requiresUpgrade(feature),
     Gate: ({ children, fallback }: { children: ReactNode; fallback?: ReactNode }) => (
       <SubscriptionGate feature={feature} fallback={fallback}>
         {children}
