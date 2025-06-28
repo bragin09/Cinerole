@@ -190,10 +190,25 @@ The description should feel cinematic but hint at the living, breathing world pl
 🧠 IMMERSION LEVEL: ${immersionLevel === "full" ? "All narrative systems enabled - butterfly effects, archetype tracking, echo ledger, living world" : immersionLevel === "focused" ? "Core storytelling with essential character dynamics" : "Advanced features like canon rewriting and timeline echoes"}
 ${characterFocus ? `🎭 CHARACTER FOCUS: ${characterFocus} - build special engagement opportunities with this character` : ''}
 ${playerRole ? `⚡ PLAYER ROLE: ${playerRole} - establish the player's position and potential in this world` : ''}
-${request.timelineOption === "specific" && request.specificTimeline ? `⏰ TIMELINE START: Begin the story at "${request.specificTimeline}" rather than the traditional beginning. Set the scene at this specific moment in the narrative.` : ''}
+${request.timelineOption === "specific" && request.specificTimeline ? `⏰ TIMELINE START: Begin the story at "${request.specificTimeline}" rather than the traditional beginning. Set the scene at this specific moment in the narrative.` : 
+  storyFormat === "original" && (!request.timelineOption || request.timelineOption === "beginning") ? `⏰ CANONICAL BEGINNING: Start with the true, canonical opening of the original story. For well-known stories, begin exactly where the source material begins - not in the middle or with mysterious setups.` : ''}
 
 🎮 CORE MISSION:
 Create an opening scene that establishes a playable, evolving cinematic legend. This is scene 1 of an 8-12 scene epic that will transform through player choices into a living myth.
+
+${storyFormat === "original" && (!request.timelineOption || request.timelineOption === "beginning") ? `
+🎬 CANONICAL BEGINNING REQUIREMENTS:
+For "Original Story" starting from "the beginning", you MUST begin with the actual, canonical opening of the source material.
+
+Examples:
+- Braveheart: Start with young William Wallace witnessing his father Malcolm's death, or with adult Wallace returning to his childhood village of Ellerslie, or with the English tyranny over Scotland under King Edward Longshanks
+- The Matrix: Start with Neo working late at his computer, receiving mysterious messages
+- Lord of the Rings: Start in the Shire with Bilbo's birthday party or Gandalf arriving
+- Star Wars: Start with Princess Leia's ship being captured or Luke on Tatooine
+
+For Braveheart specifically: Begin with William Wallace as either a child witnessing Scottish oppression, or as an adult returning home to find his village under English rule. Do NOT start with mysterious figures like "Wallas" or vague highland scenes.
+
+DO NOT create mysterious, vague, or "atmospheric" openings that don't match the source material's actual beginning.` : ''}
 
 🧠 ENABLED NARRATIVE SYSTEMS:
 - Emotional Feedback: NPCs shift loyalty, fear, admiration based on player presence

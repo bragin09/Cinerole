@@ -232,6 +232,7 @@ Changelog:
 - June 28, 2025. Implemented complete admin premium access system - admins get unlimited credits (∞ display), access to all premium movies without restrictions, full subscription feature access, and specialized admin credits display with Crown icons and red-themed styling
 - June 28, 2025. Fixed custom choice progress update error - resolved decimal progressPercentage database constraint by adding Math.round() to ensure integer values, eliminating "invalid input syntax for type integer" errors
 - June 28, 2025. Added timeline selection feature for Original Story format - users can now choose to start from the beginning or jump to a specific timeline moment (e.g., "during the final battle", "after the betrayal"), with AI integration that adapts story generation and opening scenes based on timeline selection
+- June 28, 2025. Fixed Original Story canonical beginning generation - enhanced AI prompts with specific guidance for well-known movies like Braveheart to ensure stories start with actual canonical openings (young William Wallace, his father's death, English oppression) rather than mysterious or vague atmospheric scenes
 ```
 
 ## User Preferences
