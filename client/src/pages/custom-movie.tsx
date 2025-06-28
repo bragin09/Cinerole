@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +35,7 @@ const storyFormats = [
 ];
 
 export default function CustomMovie() {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const { currentPlayer, setCurrentPlayer } = useGameStore();
   const { canAccess } = useSubscription();
   const { toast } = useToast();
@@ -46,6 +46,8 @@ export default function CustomMovie() {
   const [isStartingStory, setIsStartingStory] = useState(false);
   const [customMovie, setCustomMovie] = useState<Movie | null>(null);
   const [customStory, setCustomStory] = useState<Story | null>(null);
+
+
 
   const createCustomMovieMutation = useMutation({
     mutationFn: async (movieData: { title: string; directorStyle: string; storyFormat: string }) => {
@@ -251,6 +253,35 @@ export default function CustomMovie() {
     }
   };
 
+  // Handle URL parameters from enhanced narrative engine
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieParam = urlParams.get('movie');
+    const directorParam = urlParams.get('director');
+    const formatParam = urlParams.get('format');
+    
+    if (movieParam) {
+      setMovieTitle(movieParam);
+      console.log("Auto-filled movie title:", movieParam);
+    }
+    if (directorParam) {
+      setSelectedDirector(directorParam);
+      console.log("Auto-filled director:", directorParam);
+    }
+    if (formatParam) {
+      setSelectedFormat(formatParam);
+      console.log("Auto-filled format:", formatParam);
+    }
+    
+    // If we have parameters, automatically start generation
+    if (movieParam && directorParam && formatParam) {
+      console.log("Auto-starting movie generation...");
+      setTimeout(() => {
+        handleGenerateMovie();
+      }, 1000); // Small delay to let state update
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-cinema-black via-gray-900 to-cinema-black">
       <div className="container mx-auto px-4 py-12">
@@ -317,7 +348,7 @@ export default function CustomMovie() {
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-col items-center space-y-4">
+              <div className="mt-8 flex justify-center">
                 <Button 
                   onClick={() => {
                     console.log("BUTTON CLICK REGISTERED");
@@ -334,35 +365,6 @@ export default function CustomMovie() {
                   ) : (
                     "Begin Your Legend"
                   )}
-                </Button>
-                
-                {/* Debug Test Button */}
-                <Button 
-                  onClick={async () => {
-                    console.log("DIRECT NAVIGATION TEST...");
-                    try {
-                      // Get stories for this movie
-                      const storiesResponse = await fetch(`/api/movies/${customMovie?.id}/stories`);
-                      const stories = await storiesResponse.json();
-                      console.log("Stories found:", stories);
-                      
-                      if (stories.length > 0) {
-                        const story = stories[0];
-                        const testUrl = `/story?story=${story.id}`;
-                        console.log("Test URL:", testUrl);
-                        window.location.href = testUrl;
-                      } else {
-                        console.error("No stories found for movie");
-                      }
-                    } catch (error) {
-                      console.error("Debug navigation error:", error);
-                    }
-                  }}
-                  size="sm"
-                  variant="outline"
-                  className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
-                >
-                  DEBUG: Find & Navigate to Story
                 </Button>
               </div>
             </CardContent>
