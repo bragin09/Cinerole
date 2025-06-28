@@ -206,9 +206,12 @@ export default function CustomMovie() {
 
       // Navigate to story with the story ID
       console.log("Navigating to story:", story.id);
+      console.log("Full story object:", story);
       const storyUrl = `/story?story=${story.id}`;
       console.log("Navigation URL:", storyUrl);
+      console.log("About to call setLocation...");
       setLocation(storyUrl);
+      console.log("setLocation called successfully");
       
       toast({
         title: "Legend Begins!",
