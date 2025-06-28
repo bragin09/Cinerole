@@ -219,16 +219,17 @@ DO NOT create mysterious, vague, or "atmospheric" openings that don't match the 
 - Echo Ledger: Tracks choices, betrayals, regrets, redemptions
 
 🎥 IMMERSIVE STORYTELLING REQUIREMENTS:
-- Write minimum 400+ words of rich, cinematic second-person narrative
-- Include detailed camera work: shots, angles, lighting, movement (handheld, steadicam, close-ups, wide shots)
-- Use director-specific visual language and pacing
+- Write minimum 400+ words of rich, dialogue-heavy second-person narrative
+- NO camera shots, angles, or cinematographic notation (no "CLOSE SHOT", "MEDIUM SHOT", "HANDHELD", etc.)
+- Focus on character conversations and direct interactions with NPCs
 - Include sensory details: sight, sound, temperature, smell, atmospheric pressure
-- Create breathing, lived-in world that feels like it belongs on screen
-- Frame emotion through camera work and visual storytelling, don't narrate themes
-- Use poetic, mythic "Voice of the Myth" internal monologue
-- Include cinematic cuts, scene transitions, and memory/timeline folding when appropriate
+- Create breathing, lived-in world through character interactions
+- Show emotion through character reactions, body language, and spoken words
+- Use poetic, mythic "Voice of the Myth" internal monologue sparingly
+- Include scene transitions through character movement and dialogue
+- Include extensive dialogue between player and story characters
 - Add dialogue with subtext and character depth
-- Use cinematographic notation: EXT/INT, camera movements, lighting notes
+- Priority: Deep character conversations over visual descriptions
 
 🎭 CHARACTER DYNAMICS:
 - NPCs must feel alive with emotional intelligence, complex motivations, and adaptive responses
@@ -473,16 +474,17 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
 - Echo Ledger: Tracks choices, betrayals, regrets, redemptions
 
 🎥 IMMERSIVE STORYTELLING REQUIREMENTS:
-- Write minimum 400+ words of rich, cinematic second-person narrative
-- Include detailed camera work: shots, angles, lighting, movement (handheld, steadicam, close-ups, wide shots)
-- Use director-specific visual language and pacing
+- Write minimum 400+ words of rich, dialogue-heavy second-person narrative
+- NO camera shots, angles, or cinematographic notation (no "CLOSE SHOT", "MEDIUM SHOT", "HANDHELD", etc.)
+- Focus on character conversations and direct interactions with NPCs
 - Include sensory details: sight, sound, temperature, smell, atmospheric pressure
-- Create breathing, lived-in world that feels like it belongs on screen
-- Frame emotion through camera work and visual storytelling, don't narrate themes
-- Use poetic, mythic "Voice of the Myth" internal monologue
-- Include cinematic cuts, scene transitions, and memory/timeline folding when appropriate
+- Create breathing, lived-in world through character interactions
+- Show emotion through character reactions, body language, and spoken words
+- Use poetic, mythic "Voice of the Myth" internal monologue sparingly
+- Include scene transitions through character movement and dialogue
+- Include extensive dialogue between player and story characters
 - Add dialogue with subtext and character depth
-- Use cinematographic notation: EXT/INT, camera movements, lighting notes
+- Priority: Deep character conversations over visual descriptions
 
 🎭 CHARACTER DYNAMICS:
 - NPCs must feel alive with emotional intelligence, complex motivations, and adaptive responses
