@@ -15,12 +15,14 @@ export default function StoryPage() {
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
   const [autoRefreshTrigger, setAutoRefreshTrigger] = useState(0);
 
-  // Parse URL parameters
+  // Parse URL parameters early
   const urlParams = new URLSearchParams(window.location.search);
   const movieId = urlParams.get('movieId');
   const pathParts = location.split('/');
   const storyIdFromPath = pathParts[2];
   const storyId = storyIdFromPath || urlParams.get('story');
+
+
 
   // Always call all queries - use enabled to control execution
   const { data: story, isLoading: storyLoading, refetch: refetchStory } = useQuery<Story>({
