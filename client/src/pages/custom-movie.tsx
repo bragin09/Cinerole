@@ -13,6 +13,7 @@ import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { SubscriptionGate, InlineUpgradePrompt } from "@/components/subscription-gate";
 import { useSubscription } from "@/hooks/use-subscription";
+import { useAdmin } from "@/hooks/useAdmin";
 import type { Movie, Story, Player, DirectorStyle } from "@shared/schema";
 
 const directorStyles = [
@@ -43,6 +44,7 @@ export default function CustomMovie() {
   const [, setLocation] = useLocation();
   const { currentPlayer, setCurrentPlayer } = useGameStore();
   const { canAccess } = useSubscription();
+  const { isAdmin } = useAdmin();
   const [movieTitle, setMovieTitle] = useState("");
   const [selectedDirector, setSelectedDirector] = useState("nolan");
   const [selectedFormat, setSelectedFormat] = useState("original");
