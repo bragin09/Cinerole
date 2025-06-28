@@ -184,6 +184,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Players API
+  app.get("/api/players", async (req, res) => {
+    try {
+      const players = await storage.getPlayers();
+      res.json(players);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch players" });
+    }
+  });
+
   app.post("/api/players", async (req, res) => {
     try {
       const validated = insertPlayerSchema.parse(req.body);

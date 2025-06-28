@@ -24,6 +24,7 @@ export interface IStorage {
   updateStory(id: number, updates: Partial<InsertStory>): Promise<Story>;
 
   // Player operations
+  getPlayers(): Promise<Player[]>;
   getPlayer(id: number): Promise<Player | undefined>;
   getPlayerByEmail(email: string): Promise<Player | undefined>;
   createPlayer(player: InsertPlayer): Promise<Player>;
@@ -112,6 +113,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(stories.id, id))
       .returning();
     return updatedStory;
+  }
+
+  async getPlayers(): Promise<Player[]> {
+    return await db.select().from(players);
   }
 
   async getPlayer(id: number): Promise<Player | undefined> {
