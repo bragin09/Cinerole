@@ -8,9 +8,12 @@ import {
   insertPlayerSchema, 
   insertStoryProgressSchema, 
   insertDecisionSchema,
+  storyProgress,
   type EmotionalState,
   type Scene 
 } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -322,19 +325,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Decisions API
   app.post("/api/stories/:storyId/decisions", async (req, res) => {
     try {
-      const storyId = parseInt(req.params.storyId);
       console.log("Decision request body:", req.body);
       
-      // Find the player's story progress
-      const playerId = req.body.playerId || 1; // Default to player 1 for now
-      const progress = await storage.getStoryProgress(playerId, storyId);
+      // Create decision record - progress updates handled by frontend
       
-      if (!progress) {
-        return res.status(404).json({ message: "Story progress not found" });
-      }
-
       const decisionData = {
-        storyProgressId: progress.id,
+        storyProgressId: req.body.storyProgressId,
         sceneId: req.body.sceneId,
         choiceId: req.body.choiceId,
         choiceText: req.body.choiceText,
@@ -344,30 +340,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Decision data before validation:", decisionData);
       const validated = insertDecisionSchema.parse(decisionData);
       const decision = await storage.createDecision(validated);
-
-      // Update emotional state and progress
-      const currentEmotions = progress.emotionalState as EmotionalState;
-      const impact = req.body.emotionalImpact;
-      
-      const updatedEmotions = {
-        suspicion: Math.max(0, Math.min(100, currentEmotions.suspicion + (impact.suspicion || 0))),
-        trust: Math.max(0, Math.min(100, currentEmotions.trust + (impact.trust || 0))),
-        determination: Math.max(0, Math.min(100, currentEmotions.determination + (impact.determination || 0))),
-        fear: Math.max(0, Math.min(100, currentEmotions.fear + (impact.fear || 0))),
-        confidence: Math.max(0, Math.min(100, currentEmotions.confidence + (impact.confidence || 0)))
-      };
-
-      const updatedStats = progress.stats as any;
-      updatedStats.decisions += 1;
-
-      // Advance to next scene
-      const nextSceneId = progress.currentScene + 1;
-      
-      await storage.updateStoryProgress(progress.id, {
-        emotionalState: updatedEmotions,
-        stats: updatedStats,
-        currentScene: nextSceneId
-      });
 
       res.status(201).json(decision);
     } catch (error) {

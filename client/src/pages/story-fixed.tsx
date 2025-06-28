@@ -93,7 +93,7 @@ export default function StoryPage() {
       }
 
       // Record the decision
-      const decisionResponse = await fetch(`/api/stories/${progress.id}/decisions`, {
+      const decisionResponse = await fetch(`/api/stories/${currentStory.id}/decisions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
