@@ -156,9 +156,11 @@ export default function CustomMovie() {
       });
       const movieData = await response.json();
       console.log("Movie data received:", movieData);
+      console.log("Setting poster URL to:", movieData.movie.imageUrl);
       setCustomMovie(movieData.movie);
       setCustomStory(movieData.story);
       setMoviePosterUrl(movieData.movie.imageUrl);
+      console.log("Poster URL state set");
       setIsGeneratingPoster(false);
       
       toast({
@@ -471,15 +473,31 @@ export default function CustomMovie() {
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Movie Poster */}
-                {moviePosterUrl && (
-                  <div className="flex justify-center">
+                <div className="flex justify-center">
+                  {console.log("Current moviePosterUrl:", moviePosterUrl)}
+                  {moviePosterUrl ? (
                     <img 
                       src={moviePosterUrl} 
                       alt={`${customMovie.title} Poster`}
                       className="w-64 h-96 object-cover rounded-lg shadow-2xl border border-cinema-gold/20"
+                      onError={(e) => {
+                        console.error("Image failed to load:", moviePosterUrl);
+                        console.error("Image error event:", e);
+                      }}
+                      onLoad={() => {
+                        console.log("Image loaded successfully:", moviePosterUrl);
+                      }}
                     />
-                  </div>
-                )}
+                  ) : (
+                    <div className="w-64 h-96 bg-gray-700 rounded-lg flex items-center justify-center text-gray-400 border border-cinema-gold/20">
+                      {console.log("No poster URL available")}
+                      <div className="text-center">
+                        <div className="text-sm">Poster Loading...</div>
+                        <div className="text-xs mt-1">URL: {moviePosterUrl || "None"}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
                 
                 {/* Movie Description */}
                 <div className="text-gray-300 text-center max-w-2xl mx-auto">
