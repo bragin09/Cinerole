@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Film, Sparkles, Wand2, Clapperboard, Camera } from "lucide-react";
+import { Film, Sparkles, Wand2, Clapperboard, Camera, Clock } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
@@ -51,6 +51,8 @@ export default function CustomMovie() {
   const [selectedImmersion, setSelectedImmersion] = useState("full");
   const [characterFocus, setCharacterFocus] = useState("");
   const [playerRole, setPlayerRole] = useState("");
+  const [timelineOption, setTimelineOption] = useState("beginning"); // "beginning" or "specific"
+  const [specificTimeline, setSpecificTimeline] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [customMovie, setCustomMovie] = useState<Movie | null>(null);
   const [customStory, setCustomStory] = useState<Story | null>(null);
@@ -63,6 +65,8 @@ export default function CustomMovie() {
       immersionLevel: string;
       characterFocus: string;
       playerRole: string;
+      timelineOption?: string;
+      specificTimeline?: string;
     }) => {
       // Generate a custom movie and story based on the user's input
       const response = await fetch(`/api/movies/custom`, {
@@ -106,7 +110,9 @@ export default function CustomMovie() {
         storyFormat: selectedFormat,
         immersionLevel: selectedImmersion,
         characterFocus: characterFocus.trim(),
-        playerRole: playerRole.trim()
+        playerRole: playerRole.trim(),
+        timelineOption: selectedFormat === "original" ? timelineOption : undefined,
+        specificTimeline: selectedFormat === "original" && timelineOption === "specific" ? specificTimeline.trim() : undefined
       });
     } finally {
       setIsGenerating(false);
@@ -287,6 +293,69 @@ export default function CustomMovie() {
                   </Select>
                 </div>
               </div>
+
+              {/* Timeline Selection for Original Story */}
+              {selectedFormat === "original" && (
+                <div className="space-y-4 border border-cinema-gold/30 rounded-lg p-4 bg-cinema-gold/5">
+                  <h4 className="text-lg font-medium text-cinema-gold mb-3 flex items-center">
+                    <Clock className="h-5 w-5 mr-2" />
+                    Timeline Options
+                  </h4>
+                  
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="beginning"
+                        name="timeline"
+                        value="beginning"
+                        checked={timelineOption === "beginning"}
+                        onChange={(e) => setTimelineOption(e.target.value)}
+                        className="text-cinema-gold focus:ring-cinema-gold"
+                      />
+                      <label htmlFor="beginning" className="text-white font-medium">
+                        Start from the Beginning
+                      </label>
+                    </div>
+                    <p className="text-sm text-gray-400 ml-6">
+                      Experience the complete story from the very first scene
+                    </p>
+
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="specific"
+                        name="timeline"
+                        value="specific"
+                        checked={timelineOption === "specific"}
+                        onChange={(e) => setTimelineOption(e.target.value)}
+                        className="text-cinema-gold focus:ring-cinema-gold"
+                      />
+                      <label htmlFor="specific" className="text-white font-medium">
+                        Jump to Specific Timeline
+                      </label>
+                    </div>
+                    <p className="text-sm text-gray-400 ml-6">
+                      Start from a particular moment or scene in the story
+                    </p>
+
+                    {timelineOption === "specific" && (
+                      <div className="ml-6 space-y-2">
+                        <Input
+                          type="text"
+                          placeholder="e.g., during the final battle, after the betrayal, at the coronation..."
+                          value={specificTimeline}
+                          onChange={(e) => setSpecificTimeline(e.target.value)}
+                          className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
+                        />
+                        <p className="text-xs text-gray-500">
+                          Describe the specific moment or scene where you want to begin
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Enhanced Narrative Setup */}
               <div className="space-y-4 border-t border-gray-700 pt-4">

@@ -17,6 +17,8 @@ export interface StoryGenerationRequest {
   immersionLevel?: string;
   characterFocus?: string;
   playerRole?: string;
+  timelineOption?: string;
+  specificTimeline?: string;
 }
 
 export interface NextSceneRequest {
@@ -83,7 +85,7 @@ Requirements:
     }
   }
 
-  async generateCustomMovie(title: string, directorStyle: string = "nolan", storyFormat: string = "original", immersionLevel: string = "full", characterFocus: string = "", playerRole: string = "") {
+  async generateCustomMovie(title: string, directorStyle: string = "nolan", storyFormat: string = "original", immersionLevel: string = "full", characterFocus: string = "", playerRole: string = "", timelineOption: string = "beginning", specificTimeline: string = "") {
     const directorContexts: Record<string, string> = {
       nolan: "mind-bending narratives with non-linear storytelling and stunning cinematography",
       tarantino: "sharp dialogue, non-linear plots, and stylized violence with pop culture references",
@@ -115,6 +117,7 @@ Requirements:
 🧠 IMMERSION LEVEL: ${immersionDescriptions[immersionLevel] || immersionDescriptions["full"]}
 ${characterFocus ? `🎭 CHARACTER FOCUS: ${characterFocus}` : ''}
 ${playerRole ? `⚡ PLAYER ROLE: ${playerRole}` : ''}
+${storyFormat === "original" && timelineOption === "specific" && specificTimeline ? `⏰ TIMELINE START: Starting at "${specificTimeline}" rather than the beginning` : ''}
 
 Create a movie entry that will serve as the foundation for an interactive cinematic legend. This should be realistic but designed for deep player engagement and choice-driven narrative.
 
@@ -187,6 +190,7 @@ The description should feel cinematic but hint at the living, breathing world pl
 🧠 IMMERSION LEVEL: ${immersionLevel === "full" ? "All narrative systems enabled - butterfly effects, archetype tracking, echo ledger, living world" : immersionLevel === "focused" ? "Core storytelling with essential character dynamics" : "Advanced features like canon rewriting and timeline echoes"}
 ${characterFocus ? `🎭 CHARACTER FOCUS: ${characterFocus} - build special engagement opportunities with this character` : ''}
 ${playerRole ? `⚡ PLAYER ROLE: ${playerRole} - establish the player's position and potential in this world` : ''}
+${request.timelineOption === "specific" && request.specificTimeline ? `⏰ TIMELINE START: Begin the story at "${request.specificTimeline}" rather than the traditional beginning. Set the scene at this specific moment in the narrative.` : ''}
 
 🎮 CORE MISSION:
 Create an opening scene that establishes a playable, evolving cinematic legend. This is scene 1 of an 8-12 scene epic that will transform through player choices into a living myth.

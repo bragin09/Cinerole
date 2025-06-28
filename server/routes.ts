@@ -89,7 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/movies/custom", async (req, res) => {
     try {
-      const { title, directorStyle, storyFormat, immersionLevel, characterFocus, playerRole } = req.body;
+      const { title, directorStyle, storyFormat, immersionLevel, characterFocus, playerRole, timelineOption, specificTimeline } = req.body;
       if (!title) {
         return res.status(400).json({ error: "Movie title is required" });
       }
@@ -101,7 +101,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storyFormat || "original",
         immersionLevel || "full",
         characterFocus || "",
-        playerRole || ""
+        playerRole || "",
+        timelineOption || "beginning",
+        specificTimeline || ""
       );
       
       // Generate AI-powered movie poster matching director style and story
@@ -130,7 +132,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storyFormat: storyFormat || "original",
         immersionLevel: immersionLevel || "full",
         characterFocus: characterFocus || "",
-        playerRole: playerRole || ""
+        playerRole: playerRole || "",
+        timelineOption: timelineOption || "beginning",
+        specificTimeline: specificTimeline || ""
       });
 
       // Create a multi-scene story structure with the opening scene as scene 1
