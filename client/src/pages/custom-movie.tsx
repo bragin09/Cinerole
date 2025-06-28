@@ -151,18 +151,30 @@ export default function CustomMovie() {
       setMoviePosterUrl(posterData.posterUrl);
       setIsGeneratingPoster(false);
 
-      // Create the custom movie
+      // Create the custom movie with extended timeout
       console.log("Making custom movie request...", {
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
         storyFormat: selectedFormat
       });
       
-      const movieResponse = await apiRequest("POST", "/api/movies/custom", {
-        title: movieTitle.trim(),
-        directorStyle: selectedDirector,
-        storyFormat: selectedFormat
+      // Use fetch directly with extended timeout for movie generation
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 second timeout
+      
+      const movieResponse = await fetch("/api/movies/custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: movieTitle.trim(),
+          directorStyle: selectedDirector,
+          storyFormat: selectedFormat
+        }),
+        credentials: "include",
+        signal: controller.signal
       });
+      
+      clearTimeout(timeoutId);
       
       console.log("Movie response status:", movieResponse.status);
       console.log("Movie response headers:", movieResponse.headers);
@@ -184,9 +196,13 @@ export default function CustomMovie() {
       });
     } catch (error) {
       console.error("Failed to generate movie:", error);
+      console.error("Error type:", typeof error);
+      console.error("Error message:", error?.message);
+      console.error("Error stack:", error?.stack);
+      console.error("Error properties:", Object.keys(error || {}));
       toast({
         title: "Generation Failed",
-        description: "Failed to create your movie. Please try again.",
+        description: `Failed to create your movie: ${error?.message || "Unknown error"}`,
         variant: "destructive"
       });
     } finally {
