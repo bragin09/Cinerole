@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useGameStore } from "@/lib/store";
+import { useAuth } from "@/hooks/useAuth";
 
 export interface SubscriptionFeatures {
   canCreateCustomMovies: boolean;
@@ -12,6 +13,7 @@ export interface SubscriptionFeatures {
 
 export function useSubscription() {
   const { currentPlayer } = useGameStore();
+  const { user } = useAuth();
   
   const { data: player } = useQuery({
     queryKey: ["/api/players", currentPlayer?.id],
@@ -21,13 +23,16 @@ export function useSubscription() {
   const tier = (player as any)?.subscriptionTier || "free";
   const status = (player as any)?.subscriptionStatus || "inactive";
 
+  // Check if user is admin and has full access
+  const isAdmin = user?.role === "admin" && user?.fullAccess;
+
   const features: SubscriptionFeatures = {
-    canCreateCustomMovies: tier === "director" || tier === "auteur",
-    canAccessFullLibrary: tier === "director" || tier === "auteur",
-    canUseAllDirectorStyles: tier === "director" || tier === "auteur",
-    canUseAdvancedFeatures: tier === "auteur",
-    canUseVoiceActing: tier === "auteur",
-    canAccessPriorityAI: tier === "auteur",
+    canCreateCustomMovies: isAdmin || tier === "director" || tier === "auteur",
+    canAccessFullLibrary: isAdmin || tier === "director" || tier === "auteur",
+    canUseAllDirectorStyles: isAdmin || tier === "director" || tier === "auteur",
+    canUseAdvancedFeatures: isAdmin || tier === "auteur",
+    canUseVoiceActing: isAdmin || tier === "auteur",
+    canAccessPriorityAI: isAdmin || tier === "auteur",
   };
 
   const canAccess = (feature: keyof SubscriptionFeatures): boolean => {
@@ -39,8 +44,8 @@ export function useSubscription() {
   };
 
   return {
-    tier,
-    status,
+    tier: isAdmin ? "auteur" : tier, // Show admin as auteur tier
+    status: isAdmin ? "active" : status,
     features,
     canAccess,
     requiresUpgrade,
