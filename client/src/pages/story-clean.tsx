@@ -166,7 +166,7 @@ export default function StoryPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           currentScene: nextSceneNumber,
-          progressPercentage: Math.min(100, (nextSceneNumber / 8) * 100)
+          progressPercentage: Math.round(Math.min(100, (nextSceneNumber / 8) * 100))
         }),
       });
 
