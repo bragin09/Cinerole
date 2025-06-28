@@ -29,6 +29,12 @@ export function useAuth() {
     setIsLoading(false);
   }, []);
 
+  const login = (userData: User) => {
+    localStorage.setItem("isLoggedIn", "true");
+    localStorage.setItem("currentUser", JSON.stringify(userData));
+    setUser(userData);
+  };
+
   const logout = () => {
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("currentUser");
@@ -39,6 +45,7 @@ export function useAuth() {
     user,
     isLoading,
     isAuthenticated: !!user,
+    login,
     logout
   };
 }

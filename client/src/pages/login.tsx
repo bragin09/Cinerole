@@ -6,10 +6,12 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Film, Lock, User } from "lucide-react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { login } = useAuth();
   const [credentials, setCredentials] = useState({
     username: "",
     password: ""
@@ -26,21 +28,24 @@ export default function Login() {
 
     try {
       if (credentials.username === testUser && credentials.password === testPassword) {
-        // Store login state in localStorage
-        localStorage.setItem("isLoggedIn", "true");
-        localStorage.setItem("currentUser", JSON.stringify({
+        // Use auth hook to set login state
+        const userData = {
           username: testUser,
           role: "admin",
           fullAccess: true
-        }));
+        };
+        
+        login(userData);
 
         toast({
           title: "Login Successful",
           description: "Welcome to CineRole! You now have full access.",
         });
 
-        // Redirect to home page
-        setLocation("/");
+        // Small delay to ensure state update, then redirect
+        setTimeout(() => {
+          setLocation("/");
+        }, 100);
       } else {
         toast({
           title: "Login Failed",
