@@ -152,12 +152,29 @@ export default function CustomMovie() {
       setIsGeneratingPoster(false);
 
       // Create the custom movie
+      console.log("Making custom movie request...", {
+        title: movieTitle.trim(),
+        directorStyle: selectedDirector,
+        storyFormat: selectedFormat
+      });
+      
       const movieResponse = await apiRequest("POST", "/api/movies/custom", {
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
         storyFormat: selectedFormat
       });
+      
+      console.log("Movie response status:", movieResponse.status);
+      console.log("Movie response headers:", movieResponse.headers);
+      
+      if (!movieResponse.ok) {
+        const errorText = await movieResponse.text();
+        console.error("Movie response error:", errorText);
+        throw new Error(`HTTP ${movieResponse.status}: ${errorText}`);
+      }
+      
       const movieData = await movieResponse.json();
+      console.log("Movie data received:", movieData);
       setCustomMovie(movieData.movie);
       setCustomStory(movieData.story);
       
