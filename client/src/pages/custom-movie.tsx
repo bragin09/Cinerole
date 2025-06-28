@@ -28,10 +28,10 @@ const directorStyles = [
 const storyFormats = [
   { id: "original", name: "Original Story", description: "Experience the movie's core narrative with enhanced interactivity" },
   { id: "sequel", name: "Sequel", description: "Continue the story with new adventures and consequences" },
-  { id: "prequel", name: "Prequel", description: "Explore the backstory and origins of key characters" },
-  { id: "remake", name: "Remake", description: "Reimagine the story with modern twists and fresh perspectives" },
-  { id: "alternate", name: "Alternate Universe", description: "What if key events happened differently? Explore parallel timelines" },
-  { id: "spinoff", name: "Spin-off", description: "Focus on side characters with their own compelling narratives" }
+  { id: "prequel", name: "Prequel", description: "Explore the events leading up to the original story" },
+  { id: "remake", name: "Remake", description: "A fresh take on the classic story with modern twists" },
+  { id: "alternate", name: "Alternate Universe", description: "Same characters, completely different world and circumstances" },
+  { id: "spinoff", name: "Spin-off", description: "Focus on side characters with their own compelling journey" }
 ];
 
 export default function CustomMovie() {
@@ -88,6 +88,17 @@ export default function CustomMovie() {
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
         storyFormat: selectedFormat
+      });
+      
+      toast({
+        title: "Interactive Experience Created!",
+        description: `${movieTitle} has been transformed into an immersive narrative experience.`,
+      });
+    } catch (error) {
+      toast({
+        title: "Creation Failed",
+        description: "Failed to create your custom movie. Please try again.",
+        variant: "destructive",
       });
     } finally {
       setIsGenerating(false);
@@ -200,150 +211,16 @@ export default function CustomMovie() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-cinema-black via-gray-900 to-cinema-black">
       <div className="container mx-auto px-4 py-12">
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-6">
-            <Wand2 className="h-12 w-12 text-cinema-gold mr-4" />
-            <Film className="h-16 w-16 text-cinema-gold" />
-            <Sparkles className="h-12 w-12 text-cinema-gold ml-4" />
-          </div>
-          <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-cinema-gold to-yellow-300 bg-clip-text text-transparent">
-            Create Your Own Cinematic Legend
-          </h1>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            Enter any movie title and watch as our bleeding-edge narrative engine transforms it into an immersive, 
-            interactive experience with rich choices, atmospheric details, and emotional consequences.
-          </p>
-        </div>
-
-        {/* Movie Input Section with Subscription Gate */}
-        <SubscriptionGate feature="canCreateCustomMovies">
-          <Card className="max-w-2xl mx-auto mb-8 bg-gray-800/50 border-cinema-gold/20">
-            <CardHeader>
-              <CardTitle className="text-2xl text-cinema-gold flex items-center">
-                <Film className="h-6 w-6 mr-2" />
-                What movie would you like to experience?
-              </CardTitle>
-              <CardDescription className="text-gray-400">
-                Type any movie title - from classics to modern films to movies that don't exist yet
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Input
-                  type="text"
-                  placeholder="e.g., Blade Runner, Inception, The Princess Bride..."
-                  value={movieTitle}
-                  onChange={(e) => setMovieTitle(e.target.value)}
-                  className="text-lg py-3 bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
-                  onKeyDown={(e) => e.key === "Enter" && handleGenerateMovie()}
-                />
-                <p className="text-sm text-gray-500">
-                  Enter any movie title - existing or imaginary
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300 flex items-center">
-                    <Camera className="h-4 w-4 mr-2" />
-                    Director Style
-                  </label>
-                  <Select value={selectedDirector} onValueChange={setSelectedDirector}>
-                    <SelectTrigger className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white">
-                      <SelectValue placeholder="Choose director style" className="text-white" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-gray-600">
-                      {directorStyles.map((director) => (
-                        <SelectItem key={director.id} value={director.id} className="text-white focus:bg-cinema-gold/20 focus:text-white">
-                          <div>
-                            <div className="font-medium text-white">{director.name}</div>
-                            <div className="text-xs text-gray-300">{director.description}</div>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-300 flex items-center">
-                    <Clapperboard className="h-4 w-4 mr-2" />
-                    Story Format
-                  </label>
-                  <Select value={selectedFormat} onValueChange={setSelectedFormat}>
-                    <SelectTrigger className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white">
-                      <SelectValue placeholder="Choose story format" className="text-white" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-gray-600">
-                      {storyFormats.map((format) => (
-                        <SelectItem key={format.id} value={format.id} className="text-white focus:bg-cinema-gold/20 focus:text-white">
-                          <div>
-                            <div className="font-medium text-white">{format.name}</div>
-                            <div className="text-xs text-gray-300">{format.description}</div>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="bg-gray-900/30 p-4 rounded-lg">
-                <h4 className="font-medium text-cinema-gold mb-2">Your Selection</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <div className="text-sm font-medium text-gray-200 mb-1">
-                      {directorStyles.find(d => d.id === selectedDirector)?.name}
-                    </div>
-                    <p className="text-xs text-gray-400">
-                      {directorStyles.find(d => d.id === selectedDirector)?.description}
-                    </p>
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium text-gray-200 mb-1">
-                      {storyFormats.find(f => f.id === selectedFormat)?.name}
-                    </div>
-                    <p className="text-xs text-gray-400">
-                      {storyFormats.find(f => f.id === selectedFormat)?.description}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <Button 
-              onClick={handleGenerateMovie}
-              disabled={!movieTitle.trim() || isGenerating}
-              className="w-full py-3 text-lg bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
-            >
-              {isGenerating ? (
-                <div className="flex items-center">
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-black mr-2"></div>
-                  Forging Your Legend...
-                </div>
-              ) : (
-                <div className="flex items-center">
-                  <Sparkles className="h-5 w-5 mr-2" />
-                  Generate Interactive Experience
-                </div>
-              )}
-            </Button>
-          </CardContent>
-        </Card>
-        </SubscriptionGate>
-
-        {/* Generated Movie Display */}
+        {/* Generated Movie Experience - Show at top when available */}
         {customMovie && (
-          <Card className="max-w-4xl mx-auto bg-gray-800/50 border-cinema-gold/20">
+          <Card className="max-w-4xl mx-auto mb-8 bg-gray-800/50 border-cinema-gold/20">
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-3xl text-cinema-gold mb-2">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <CardTitle className="text-3xl text-cinema-gold mb-3 font-playfair">
                     {customMovie.title}
                   </CardTitle>
-                  <div className="flex items-center space-x-4 mb-4">
+                  <div className="flex flex-wrap gap-2 mb-4">
                     <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
                       {customMovie.genre}
                     </Badge>
@@ -399,11 +276,7 @@ export default function CustomMovie() {
 
               <div className="mt-8 flex justify-center">
                 <Button 
-                  onClick={() => {
-                    console.log("BUTTON CLICKED - About to call handleStartStory");
-                    alert("Button clicked! Check console for details.");
-                    handleStartStory();
-                  }}
+                  onClick={handleStartStory}
                   className="px-8 py-3 text-lg bg-gradient-to-r from-cinema-gold to-yellow-600 hover:from-yellow-600 hover:to-cinema-gold text-black font-bold"
                 >
                   Begin Your Legend
@@ -411,6 +284,136 @@ export default function CustomMovie() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {/* Hero Section - Only show when no custom movie */}
+        {!customMovie && (
+          <div className="text-center mb-12">
+            <div className="flex items-center justify-center mb-6">
+              <Wand2 className="h-12 w-12 text-cinema-gold mr-4" />
+              <Film className="h-16 w-16 text-cinema-gold" />
+              <Sparkles className="h-12 w-12 text-cinema-gold ml-4" />
+            </div>
+            <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-cinema-gold to-yellow-300 bg-clip-text text-transparent">
+              Create Your Own Cinematic Legend
+            </h1>
+            <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+              Enter any movie title and watch as our bleeding-edge narrative engine transforms it into an immersive, 
+              interactive experience with rich choices, atmospheric details, and emotional consequences.
+            </p>
+          </div>
+        )}
+
+        {/* Movie Input Section with Subscription Gate - Only show when no custom movie */}
+        {!customMovie && (
+          <SubscriptionGate feature="canCreateCustomMovies">
+            <Card className="max-w-2xl mx-auto mb-8 bg-gray-800/50 border-cinema-gold/20">
+              <CardHeader>
+                <CardTitle className="text-2xl text-cinema-gold flex items-center">
+                  <Film className="h-6 w-6 mr-2" />
+                  What movie would you like to experience?
+                </CardTitle>
+                <CardDescription className="text-gray-400">
+                  Type any movie title - from classics to modern films to movies that don't exist yet
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Input
+                      type="text"
+                      placeholder="e.g., Blade Runner, Inception, The Princess Bride..."
+                      value={movieTitle}
+                      onChange={(e) => setMovieTitle(e.target.value)}
+                      className="text-lg py-3 bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
+                      onKeyDown={(e) => e.key === "Enter" && handleGenerateMovie()}
+                    />
+                    <p className="text-sm text-gray-500">
+                      Enter any movie title - existing or imaginary
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-300 flex items-center">
+                        <Camera className="h-4 w-4 mr-2" />
+                        Director Style
+                      </label>
+                      <Select value={selectedDirector} onValueChange={setSelectedDirector}>
+                        <SelectTrigger className="bg-gray-900/80 border-gray-600 text-white">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {directorStyles.map((style) => (
+                            <SelectItem key={style.id} value={style.id}>
+                              {style.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-300 flex items-center">
+                        <Clapperboard className="h-4 w-4 mr-2" />
+                        Story Format
+                      </label>
+                      <Select value={selectedFormat} onValueChange={setSelectedFormat}>
+                        <SelectTrigger className="bg-gray-900/80 border-gray-600 text-white">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {storyFormats.map((format) => (
+                            <SelectItem key={format.id} value={format.id}>
+                              {format.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-gray-900/30 rounded-lg">
+                    <div>
+                      <h4 className="font-semibold text-gray-200 mb-2">Your Selection</h4>
+                      <div className="space-y-1">
+                        <p className="text-sm text-gray-300">
+                          <span className="font-medium">{directorStyles.find(d => d.id === selectedDirector)?.name}</span>
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          {directorStyles.find(d => d.id === selectedDirector)?.description}
+                        </p>
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-200 mb-2">{storyFormats.find(f => f.id === selectedFormat)?.name}</h4>
+                      <p className="text-xs text-gray-400">
+                        {storyFormats.find(f => f.id === selectedFormat)?.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handleGenerateMovie}
+                  disabled={!movieTitle.trim() || isGenerating}
+                  className="w-full py-3 text-lg bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
+                >
+                  {isGenerating ? (
+                    <div className="flex items-center">
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-black mr-2"></div>
+                      Forging Your Legend...
+                    </div>
+                  ) : (
+                    <div className="flex items-center">
+                      <Sparkles className="h-5 w-5 mr-2" />
+                      Generate Interactive Experience
+                    </div>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+          </SubscriptionGate>
         )}
 
         {/* Examples Section */}
