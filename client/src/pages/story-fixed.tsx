@@ -92,51 +92,44 @@ export default function StoryPage() {
         throw new Error('Missing required data');
       }
 
-      const decisionResponse = await fetch(`/api/stories/${currentStory.id}/decisions`, {
+      // Record the decision
+      const decisionResponse = await fetch(`/api/stories/${progress.id}/decisions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          playerId: currentPlayer.id,
+          storyProgressId: progress.id,
+          sceneId: progress.currentScene,
           choiceId: choice.id,
           choiceText: choice.text,
           emotionalImpact: choice.emotionalImpact,
         }),
       });
 
-      const nextSceneResponse = await fetch(`/api/ai/next-scene`, {
-        method: 'POST',
+      if (!decisionResponse.ok) throw new Error('Failed to record decision');
+
+      // Update progress to next scene
+      const nextSceneNumber = progress.currentScene + 1;
+      const progressUpdateResponse = await fetch(`/api/progress/${progress.id}`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          currentScene: { 
-            id: progress.currentScene, 
-            title: "Current Scene", 
-            location: "Current Location", 
-            narrative: "Current narrative",
-            choices: [choice],
-          },
-          chosenAction: choice,
-          emotionalState: progress.emotionalState || {
-            suspicion: 0, trust: 50, determination: 40, fear: 0,
-            confidence: 60, honor: 70, influence: 30, reputation: 50
-          },
-          playerStats: progress.stats || {
-            decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
-            legendaryActs: 0, generationalImpact: 0
-          },
-          storyContext: currentStory.description || "Story context"
+          currentScene: nextSceneNumber,
+          progressPercentage: Math.min(100, (nextSceneNumber / 8) * 100)
         }),
       });
 
-      if (!nextSceneResponse.ok) throw new Error('Failed to generate next scene');
-      const nextSceneData = await nextSceneResponse.json();
-      return { decision: await decisionResponse.json(), nextScene: nextSceneData };
+      if (!progressUpdateResponse.ok) throw new Error('Failed to update progress');
+      
+      return { 
+        decision: await decisionResponse.json(), 
+        updatedProgress: await progressUpdateResponse.json() 
+      };
     },
     onSuccess: (data, variables) => {
       setChoiceHistory(prev => [...prev, variables.choice]);
       
-      setTimeout(() => {
-        setAutoRefreshTrigger(prev => prev + 1);
-      }, 1500);
+      // Force refresh the progress data
+      refetchProgress();
       
       toast({
         title: "Choice Made",
