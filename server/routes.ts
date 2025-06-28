@@ -308,6 +308,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/players/:playerId/stories/:storyId/progress", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.playerId);
+      const storyId = parseInt(req.params.storyId);
+      
+      // Find existing progress
+      const existingProgress = await storage.getStoryProgress(playerId, storyId);
+      if (!existingProgress) {
+        return res.status(404).json({ message: "Story progress not found" });
+      }
+      
+      console.log("Updating story progress with data:", req.body);
+      const progress = await storage.updateStoryProgress(existingProgress.id, req.body);
+      res.json(progress);
+    } catch (error) {
+      console.error("Story progress update error:", error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      res.status(400).json({ message: "Failed to update progress", error: errorMessage });
+    }
+  });
+
   app.put("/api/progress/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);

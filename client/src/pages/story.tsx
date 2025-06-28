@@ -175,6 +175,7 @@ export default function StoryPage() {
         
         // Update progress to point to the new scene
         const newSceneId = data.nextScene.id;
+        
         queryClient.setQueryData([`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`], (oldProgress: any) => {
           if (!oldProgress) return oldProgress;
           
@@ -235,13 +236,14 @@ export default function StoryPage() {
         const lastAvailableScene = scenes[scenes.length - 1].id;
         console.log('Resetting to last available scene:', lastAvailableScene);
         
-        // Update progress to show the last available scene
-        queryClient.setQueryData([`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`], (oldProgress: any) => {
-          if (!oldProgress) return oldProgress;
-          return {
-            ...oldProgress,
-            currentScene: lastAvailableScene
-          };
+        // Update progress in the database
+        fetch(`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentScene: lastAvailableScene })
+        }).then(() => {
+          // Refresh progress data
+          refetchProgress();
         });
       }
     }
