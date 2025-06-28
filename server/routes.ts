@@ -323,9 +323,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
+      console.log("Progress update - ID:", id, "Updates:", updates);
       const progress = await storage.updateStoryProgress(id, updates);
       res.json(progress);
     } catch (error) {
+      console.error("Progress update error:", error);
       res.status(400).json({ message: "Failed to update progress" });
     }
   });
