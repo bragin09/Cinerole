@@ -165,12 +165,12 @@ The description should feel cinematic but hint at the living, breathing world pl
     const playerRole = request.playerRole || "";
     
     const styleNotes: Record<string, string> = {
-      nolan: "Use complex, layered storytelling with time distortions and reality-bending elements",
-      tarantino: "Include sharp, pop-culture-laden dialogue and stylized dramatic tension",
-      malick: "Focus on poetic, philosophical narration with nature and existential themes",
-      kubrick: "Create precise, methodical pacing with psychological undertones",
-      scorsese: "Emphasize character-driven intensity with dynamic urban energy",
-      wright: "Add rapid-fire visual storytelling with genre-blending elements"
+      nolan: "Nonlinear scale, cerebral gravitas, layered time and consequence. Use memory folding, timeline interlocks, complex narrative architecture. Include atmospheric cuts (lightning, sound), multiple scene layers, performance subtext. Camera: handheld intimacy, steadicam flow, close-ups for emotion. 'Sound bends. Memory folds. History fractures.' Embrace temporal complexity.",
+      tarantino: "Include sharp, pop-culture-laden dialogue and stylized dramatic tension with sudden tonal shifts",
+      malick: "Focus on poetic, philosophical narration with nature imagery, whispered voice-overs, and existential themes",
+      kubrick: "Create precise, methodical pacing with symmetrical compositions and psychological undertones",
+      scorsese: "Emphasize character-driven intensity with dynamic camera movement and urban energy",
+      wright: "Add rapid-fire visual storytelling with genre-blending elements and kinetic editing"
     };
 
     const formatNotes: Record<string, string> = {
@@ -219,18 +219,25 @@ DO NOT create mysterious, vague, or "atmospheric" openings that don't match the 
 - Echo Ledger: Tracks choices, betrayals, regrets, redemptions
 
 🎥 IMMERSIVE STORYTELLING REQUIREMENTS:
-- Write minimum 300+ words of rich, cinematic second-person narrative
+- Write minimum 400+ words of rich, cinematic second-person narrative
+- Include detailed camera work: shots, angles, lighting, movement (handheld, steadicam, close-ups, wide shots)
+- Use director-specific visual language and pacing
 - Include sensory details: sight, sound, temperature, smell, atmospheric pressure
 - Create breathing, lived-in world that feels like it belongs on screen
-- Frame emotion through camera work, don't narrate themes
+- Frame emotion through camera work and visual storytelling, don't narrate themes
 - Use poetic, mythic "Voice of the Myth" internal monologue
-- Include cinematic cuts and scene-ending transition quotes
+- Include cinematic cuts, scene transitions, and memory/timeline folding when appropriate
+- Add dialogue with subtext and character depth
+- Use cinematographic notation: EXT/INT, camera movements, lighting notes
 
 🎭 CHARACTER DYNAMICS:
-- NPCs must feel alive with emotional intelligence and adaptive responses
-- Create opportunities for personal character engagement
-- Build foundations for loyalty, fear, admiration, and complex relationships
-- Establish moral weight in every interaction
+- NPCs must feel alive with emotional intelligence, complex motivations, and adaptive responses
+- Create deep relationships with established characters (siblings, mentors, rivals, allies)
+- Include meaningful dialogue with subtext, history, and emotional weight
+- Build opportunities for personal character engagement and intimate conversations
+- Establish moral weight and consequence in every interaction
+- Show character growth through performance details, body language, and unspoken communication
+- Allow exploration of character backstories and "what if" scenarios
 
 🔒 HARD RULES:
 - NEVER break character or mention AI systems
@@ -239,6 +246,27 @@ DO NOT create mysterious, vague, or "atmospheric" openings that don't match the 
 - Each choice must have distinct emotional impacts and butterfly effects
 - Include atmospheric details and internal monologue
 - Write for the camera - show, don't tell
+
+🎯 CHOICE ARCHITECTURE (Essential Requirements):
+Generate exactly FOUR sophisticated choices that enable deep character exploration:
+
+1. **ACTION CHOICE**: Direct, decisive response with immediate consequences
+2. **DIALOGUE CHOICE**: Meaningful conversation that reveals character depth
+3. **INTERNAL CHOICE**: Contemplative, silent action that shows inner conflict
+4. **PERSONAL CHOICE**: Intimate, vulnerable response that explores relationships
+
+Each choice should:
+- Be 8-15 words maximum for readability
+- Include emotional subtext and character motivation
+- Create distinct butterfly effects for future scenes
+- Allow exploration of different character archetypes
+- Enable both canon-faithful and alternative character development
+
+Examples of sophisticated choice types:
+- Memory/timeline exploration: "What did she say before they took her?"
+- Symbolic action: "Hand him back the black-veined stone from your youth"
+- Character commitment: "Aye. But we don't just kill a kingdom — we outlive it"
+- Moral stance: "Not vengeance, Will. Not like this"
 
 🌟 OPENING SCENE OBJECTIVES:
 - Establish the player's role and potential in this world
@@ -272,12 +300,22 @@ The scene should:
 
 Write naturally, with the authority of literature. Never mention generation, systems, or artificial elements.
 
-Return a JSON object with layered storytelling:
+🎬 ADVANCED NARRATIVE TECHNIQUES:
+When appropriate for the director style and story moment, include:
+- **Memory Folding**: "⏳ Memory folds — jump cut to:" transitions between time periods
+- **Timeline Interlocks**: "Timeline interlock initialized" for nonlinear narratives
+- **Multiple Scene Layers**: Present both past and present moments in one scene
+- **Camera Work Notation**: "EXT. LOCATION — TIME — CAMERA MOVEMENT" 
+- **Performance Direction**: Specific acting notes through character actions
+- **Atmospheric Cuts**: Lightning, sound, weather as narrative punctuation
+- **Mythic Elements**: "Voice of the Myth" internal monologue when appropriate
+
+Return a JSON object with sophisticated layered storytelling:
 {
   "id": 1,
-  "title": "Evocative Scene Title",
-  "location": "Specific, atmospheric location", 
-  "narrative": "Second-person past tense prose (250-350 words) blending novel intimacy, cinematic atmosphere, and interactive depth",
+  "title": "Evocative Scene Title in Quotes",
+  "location": "Specific, atmospheric location with time notation", 
+  "narrative": "Rich second-person past tense prose (400+ words) with cinematographic notation, multiple scene layers, dialogue, and atmospheric details",
   "cinematography": {
     "lighting": "Quality and emotional tone of light",
     "framing": "Spatial relationships and visual composition",

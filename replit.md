@@ -233,6 +233,7 @@ Changelog:
 - June 28, 2025. Fixed custom choice progress update error - resolved decimal progressPercentage database constraint by adding Math.round() to ensure integer values, eliminating "invalid input syntax for type integer" errors
 - June 28, 2025. Added timeline selection feature for Original Story format - users can now choose to start from the beginning or jump to a specific timeline moment (e.g., "during the final battle", "after the betrayal"), with AI integration that adapts story generation and opening scenes based on timeline selection
 - June 28, 2025. Fixed Original Story canonical beginning generation - enhanced AI prompts with specific guidance for well-known movies like Braveheart to ensure stories start with actual canonical openings (young William Wallace, his father's death, English oppression) rather than mysterious or vague atmospheric scenes
+- June 28, 2025. Implemented sophisticated cinematic storytelling mechanics - enhanced AI narrative engine with advanced techniques including memory folding, timeline interlocks, cinematographic notation (EXT/INT, camera movements), director-specific visual language, complex character dialogue with subtext, atmospheric cuts, and multi-layered choice architecture enabling deep character exploration with 400+ word rich narratives
 ```
 
 ## User Preferences
