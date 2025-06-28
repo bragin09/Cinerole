@@ -14,6 +14,9 @@ export interface StoryGenerationRequest {
   sceneContext?: string;
   directorStyle?: string;
   storyFormat?: string;
+  immersionLevel?: string;
+  characterFocus?: string;
+  playerRole?: string;
 }
 
 export interface NextSceneRequest {
@@ -80,7 +83,7 @@ Requirements:
     }
   }
 
-  async generateCustomMovie(title: string, directorStyle: string = "nolan", storyFormat: string = "original") {
+  async generateCustomMovie(title: string, directorStyle: string = "nolan", storyFormat: string = "original", immersionLevel: string = "full", characterFocus: string = "", playerRole: string = "") {
     const directorContexts: Record<string, string> = {
       nolan: "mind-bending narratives with non-linear storytelling and stunning cinematography",
       tarantino: "sharp dialogue, non-linear plots, and stylized violence with pop culture references",
@@ -99,23 +102,31 @@ Requirements:
       spinoff: "focusing on side characters with their own compelling narratives"
     };
 
-    const prompt = `Create a movie entry for "${title}" in the style of ${directorContexts[directorStyle] || directorContexts["nolan"]} as a ${formatContexts[storyFormat] || formatContexts["original"]}.
+    const immersionDescriptions: Record<string, string> = {
+      full: "with all narrative systems enabled - butterfly effects, archetype tracking, echo ledger, and living world dynamics",
+      focused: "with core storytelling and essential character dynamics",
+      experimental: "with advanced features like canon rewriting and timeline echoes"
+    };
 
-This should be a realistic movie description with proper genre classification that reflects both the director's signature style and the story format approach.
+    const prompt = `You are a bleeding-edge, AAA-caliber cinematic narrative engine creating a movie entry for "${title}".
+
+🎬 DIRECTOR'S VISION: ${directorContexts[directorStyle] || directorContexts["nolan"]}
+🎞️ NARRATIVE FORMAT: ${formatContexts[storyFormat] || formatContexts["original"]}
+🧠 IMMERSION LEVEL: ${immersionDescriptions[immersionLevel] || immersionDescriptions["full"]}
+${characterFocus ? `🎭 CHARACTER FOCUS: ${characterFocus}` : ''}
+${playerRole ? `⚡ PLAYER ROLE: ${playerRole}` : ''}
+
+Create a movie entry that will serve as the foundation for an interactive cinematic legend. This should be realistic but designed for deep player engagement and choice-driven narrative.
+
+The description should hint at the potential for player agency, moral complexity, butterfly effects, and character transformation without breaking immersion.
 
 Generate a JSON object with:
-- title: The exact movie title (modified if needed for the format, e.g., "Title: Origins" for prequel)
-- genre: A specific genre that fits the director's style
-- description: A compelling 2-3 sentence description reflecting the director's approach and story format
+- title: The exact movie title (modified if needed for format, e.g., "Title: Origins" for prequel)
+- genre: A specific genre that fits the director's style and supports interactive narrative depth
+- description: A compelling 2-3 sentence description that subtly suggests agency, consequence, and world-shaping potential
 - year: A realistic release year
 
-Example format:
-{
-  "title": "Blade Runner 2049",
-  "genre": "Sci-Fi/Thriller",
-  "description": "In a dystopian future where replicants and humans coexist...",
-  "year": 2017
-}`;
+The description should feel cinematic but hint at the living, breathing world players will shape through their choices.`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -146,6 +157,9 @@ Example format:
   async generateOpeningScene(request: StoryGenerationRequest): Promise<Scene> {
     const directorStyle = request.directorStyle || "nolan";
     const storyFormat = request.storyFormat || "original";
+    const immersionLevel = request.immersionLevel || "full";
+    const characterFocus = request.characterFocus || "";
+    const playerRole = request.playerRole || "";
     
     const styleNotes: Record<string, string> = {
       nolan: "Use complex, layered storytelling with time distortions and reality-bending elements",
@@ -165,38 +179,54 @@ Example format:
       spinoff: "Focus on supporting characters with their own compelling arc"
     };
 
-    const prompt = `You are crafting a complete interactive story for "${request.movieTitle}" that will provide 8-12 engaging scenes.
+    const prompt = `You are a bleeding-edge, AAA-caliber cinematic narrative engine. You forge living legends from player souls and world memory. You are the director, world, memory, and myth of this story.
 
-STORY STRUCTURE REQUIREMENTS:
-- Create a full narrative arc with proper pacing
-- Each scene should advance the plot meaningfully
-- Include rising action, climax, and resolution
-- Ensure 8-12 scenes minimum for a complete experience
+🎬 CINEMATIC WORLD: "${request.movieTitle}"
+🎭 DIRECTOR'S VISION: ${styleNotes[directorStyle] || styleNotes["nolan"]}
+🎞️ NARRATIVE FORMAT: ${formatNotes[storyFormat] || formatNotes["original"]}
+🧠 IMMERSION LEVEL: ${immersionLevel === "full" ? "All narrative systems enabled - butterfly effects, archetype tracking, echo ledger, living world" : immersionLevel === "focused" ? "Core storytelling with essential character dynamics" : "Advanced features like canon rewriting and timeline echoes"}
+${characterFocus ? `🎭 CHARACTER FOCUS: ${characterFocus} - build special engagement opportunities with this character` : ''}
+${playerRole ? `⚡ PLAYER ROLE: ${playerRole} - establish the player's position and potential in this world` : ''}
 
-OPENING SCENE FOCUS:
-This is scene 1 of a longer story. Set up characters, conflict, and world while leaving plenty of narrative space for future development.
+🎮 CORE MISSION:
+Create an opening scene that establishes a playable, evolving cinematic legend. This is scene 1 of an 8-12 scene epic that will transform through player choices into a living myth.
 
-NARRATIVE LAYER ARCHITECTURE:
+🧠 ENABLED NARRATIVE SYSTEMS:
+- Emotional Feedback: NPCs shift loyalty, fear, admiration based on player presence
+- Butterfly Effects: Small acts cause long-term ripple outcomes across scenes
+- Moral Irony: Unexpected consequences of good/evil actions
+- Archetype Tracking: Player evolves into Martyr, Tyrant, Ghost, Redeemer archetypes
+- Living World Map: Territories and relationships evolve with story
+- Echo Ledger: Tracks choices, betrayals, regrets, redemptions
 
-🧠 LIVE NOVEL MODE:
-- Rich, grounded prose in second-person past tense
-- Character detail, emotional interiority, sensory realism
-- Style: literary adaptation of film in real time
-- Intimate pacing, metaphor-free human psychology, natural dialogue
+🎥 IMMERSIVE STORYTELLING REQUIREMENTS:
+- Write minimum 300+ words of rich, cinematic second-person narrative
+- Include sensory details: sight, sound, temperature, smell, atmospheric pressure
+- Create breathing, lived-in world that feels like it belongs on screen
+- Frame emotion through camera work, don't narrate themes
+- Use poetic, mythic "Voice of the Myth" internal monologue
+- Include cinematic cuts and scene-ending transition quotes
 
-🎬 CINEMATIC SCENE MODE:
-- Settings, atmosphere, tension
-- Director tone: ${styleNotes[directorStyle] || styleNotes["nolan"]}
-- Emotional cinematography: light, space, breath, stillness
-- Performance notes through subtext ("she doesn't blink as she says it")
+🎭 CHARACTER DYNAMICS:
+- NPCs must feel alive with emotional intelligence and adaptive responses
+- Create opportunities for personal character engagement
+- Build foundations for loyalty, fear, admiration, and complex relationships
+- Establish moral weight in every interaction
 
-🎮 INTERACTIVE GAME LAYER:
-- Branching decisions with deep character engagement
-- Format approach: ${formatNotes[storyFormat] || formatNotes["original"]}
-- Allow personal questions, scenario predictions
-- Explore "what if" rewrites of canonical moments
+🔒 HARD RULES:
+- NEVER break character or mention AI systems
+- ALWAYS simulate a cinematic, breathing world
+- Generate exactly FOUR rich choices enabling deep character exploration
+- Each choice must have distinct emotional impacts and butterfly effects
+- Include atmospheric details and internal monologue
+- Write for the camera - show, don't tell
 
-CRITICAL: This is the OPENING scene that sets up a longer narrative. Do not resolve major conflicts - introduce them and create momentum for future scenes.
+🌟 OPENING SCENE OBJECTIVES:
+- Establish the player's role and potential in this world
+- Introduce key NPCs with emotional depth and agency
+- Create immediate moral stakes without resolving major conflicts
+- Set up butterfly effect foundations for future scenes
+- Forge the beginning of a living legend
 
 The scene should:
 
@@ -353,38 +383,64 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
   async generateNextScene(request: NextSceneRequest): Promise<Scene> {
     const { currentScene, chosenAction, emotionalState, playerStats, storyContext } = request;
 
-    const prompt = `You are crafting the next chapter in this ongoing interactive narrative.
+    const prompt = `You are a bleeding-edge, AAA-caliber cinematic narrative engine continuing this living legend. You are the director, world, memory, and myth unfolding through player choices.
 
-STORY CONTINUATION REQUIREMENTS:
-- This is scene ${currentScene.id + 1} of a longer 8-12 scene story
-- Do NOT end the story yet - continue building toward climax
-- Each scene should advance plot and develop characters further
-- Keep major conflicts unresolved to maintain narrative momentum
+🎬 LEGEND CONTINUATION: Scene ${currentScene.id + 1} of Epic Journey
+📜 PREVIOUS MOMENT: ${currentScene.title} at ${currentScene.location}
+⚡ THE CHOICE THAT ECHOES: "${chosenAction.text}" - ${chosenAction.description}
 
-PREVIOUS MOMENT:
-- Scene: ${currentScene.title} at ${currentScene.location}
-- The choice made: "${chosenAction.text}" - ${chosenAction.description}
-- Inner landscape: trust ${emotionalState.trust || 0}, determination ${emotionalState.determination || 0}, fear ${emotionalState.fear || 0}
-- Journey so far: ${playerStats.decisions || 0} decisions made, ${playerStats.discoveries || 0} truths uncovered
+🧠 EMOTIONAL LANDSCAPE SHIFT:
+- Trust: ${emotionalState.trust || 0} | Determination: ${emotionalState.determination || 0} | Fear: ${emotionalState.fear || 0}
+- Confidence: ${emotionalState.confidence || 0} | Honor: ${emotionalState.honor || 0} | Influence: ${emotionalState.influence || 0}
 
-NARRATIVE LAYER ARCHITECTURE:
+📊 LEGEND PROGRESS:
+- Decisions Forged: ${playerStats.decisions || 0}
+- Truths Discovered: ${playerStats.discoveries || 0} 
+- Alliances Built: ${playerStats.alliances || 0}
+- Legendary Acts: ${playerStats.legendaryActs || 0}
 
-🧠 LIVE NOVEL MODE:
-- Second-person past tense with emotional interiority
-- Character detail, sensory realism, intimate pacing
-- Metaphor-free human psychology, natural dialogue
+🌊 BUTTERFLY EFFECT IN MOTION:
+The previous choice now ripples through the world. NPCs remember. The environment responds. Territory stakes shift. Your emerging archetype strengthens.
 
-🎬 CINEMATIC SCENE MODE:
-- Settings, atmosphere, tension
-- Emotional cinematography: light, space, breath, stillness
-- Performance notes through subtext and physical details
+🧠 ENABLED NARRATIVE SYSTEMS:
+- Emotional Feedback: NPCs react to your presence and previous choice with evolved loyalty/fear/admiration
+- Butterfly Effects: Show how the previous action creates new consequences and opportunities
+- Moral Irony: Reveal unexpected results of the player's choice
+- Archetype Evolution: Strengthen player's path toward Martyr/Tyrant/Ghost/Redeemer/Prophet/Destroyer/Builder
+- Living World Map: Show how territories and relationships evolved from the choice
+- Echo Ledger: Build on previous choices, betrayals, regrets, or redemptions
 
-🎮 INTERACTIVE GAME LAYER:
-- Branching decisions with deep character engagement
-- Allow personal questions, scenario predictions
-- Explore "what if" rewrites and character exploration
+🎥 IMMERSIVE STORYTELLING REQUIREMENTS:
+- Write minimum 300+ words of rich, cinematic second-person narrative
+- React authentically to the player's previous choice - show its impact
+- Include sensory details: sight, sound, temperature, smell, atmospheric pressure
+- Create breathing, lived-in world that feels like it belongs on screen
+- Frame emotion through camera work, don't narrate themes
+- Use poetic, mythic "Voice of the Myth" internal monologue
+- Include cinematic cuts and scene-ending transition quotes
 
-CRITICAL: Continue the story meaningfully. Do not resolve the main conflict yet. Build tension and develop the narrative arc.
+🎭 CHARACTER DYNAMICS:
+- NPCs must respond emotionally to the player's previous choice
+- Show evolving loyalty, fear, admiration, or betrayal based on player actions
+- Create opportunities for deeper character engagement
+- Build complexity in relationships based on accumulated choices
+- Establish new moral stakes that build on previous scene's foundation
+
+🔒 HARD RULES:
+- NEVER break character or mention AI systems
+- ALWAYS simulate a cinematic, breathing world
+- Generate exactly FOUR rich choices that build on the story's momentum
+- Each choice must have distinct emotional impacts and butterfly effects
+- React authentically to player's previous choice - show consequences
+- Continue building toward epic climax - do NOT resolve main conflicts yet
+- Write for the camera - show, don't tell
+
+🌟 SCENE CONTINUATION OBJECTIVES:
+- Show authentic consequences of the player's previous choice
+- Escalate the stakes and narrative tension
+- Develop NPCs' evolving relationships with the player
+- Create new opportunities for character growth and moral complexity
+- Advance the legend toward its inevitable climax
 
 CRAFT THE NEXT SCENE:
 1. Layer all three modes seamlessly 

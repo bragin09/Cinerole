@@ -25,12 +25,18 @@ const directorStyles = [
 ];
 
 const storyFormats = [
-  { id: "original", name: "Original Story", description: "Experience the movie's core narrative with enhanced interactivity" },
-  { id: "sequel", name: "Sequel", description: "Continue the story with new adventures and consequences" },
-  { id: "prequel", name: "Prequel", description: "Explore the backstory and origins of key characters" },
-  { id: "remake", name: "Remake", description: "Reimagine the story with modern twists and fresh perspectives" },
-  { id: "alternate", name: "Alternate Universe", description: "What if key events happened differently? Explore parallel timelines" },
-  { id: "spinoff", name: "Spin-off", description: "Focus on side characters with their own compelling narratives" }
+  { id: "original", name: "Original Story", description: "Honor the source material while creating interactive legend-forging moments" },
+  { id: "sequel", name: "Sequel", description: "Continue the established world with evolved characters facing new mythic challenges" },
+  { id: "prequel", name: "Prequel", description: "Explore the origins and forge the legends that shaped the main story" },
+  { id: "remake", name: "Remake", description: "Reinterpret classic elements through modern cinematic language and interactive depth" },
+  { id: "alternate", name: "Alternate Universe", description: "Rewrite canonical moments - explore how different choices reshape destiny" },
+  { id: "spinoff", name: "Spin-off", description: "Focus on supporting characters with their own legendary arcs and world-changing potential" }
+];
+
+const immersionLevels = [
+  { id: "full", name: "Full Immersion", description: "All narrative systems enabled - butterfly effects, archetype tracking, echo ledger, living world" },
+  { id: "focused", name: "Focused Experience", description: "Core storytelling with essential character dynamics and choice consequences" },
+  { id: "experimental", name: "Experimental Mode", description: "Advanced features like canon rewriting and timeline echoes" }
 ];
 
 export default function CustomMovie() {
@@ -40,12 +46,22 @@ export default function CustomMovie() {
   const [movieTitle, setMovieTitle] = useState("");
   const [selectedDirector, setSelectedDirector] = useState("nolan");
   const [selectedFormat, setSelectedFormat] = useState("original");
+  const [selectedImmersion, setSelectedImmersion] = useState("full");
+  const [characterFocus, setCharacterFocus] = useState("");
+  const [playerRole, setPlayerRole] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [customMovie, setCustomMovie] = useState<Movie | null>(null);
   const [customStory, setCustomStory] = useState<Story | null>(null);
 
   const createCustomMovieMutation = useMutation({
-    mutationFn: async (movieData: { title: string; directorStyle: string; storyFormat: string }) => {
+    mutationFn: async (movieData: { 
+      title: string; 
+      directorStyle: string; 
+      storyFormat: string;
+      immersionLevel: string;
+      characterFocus: string;
+      playerRole: string;
+    }) => {
       // Generate a custom movie and story based on the user's input
       const response = await fetch(`/api/movies/custom`, {
         method: "POST",
@@ -85,7 +101,10 @@ export default function CustomMovie() {
       await createCustomMovieMutation.mutateAsync({
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
-        storyFormat: selectedFormat
+        storyFormat: selectedFormat,
+        immersionLevel: selectedImmersion,
+        characterFocus: characterFocus.trim(),
+        playerRole: playerRole.trim()
       });
     } finally {
       setIsGenerating(false);
@@ -264,6 +283,66 @@ export default function CustomMovie() {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+              </div>
+
+              {/* Enhanced Narrative Setup */}
+              <div className="space-y-4 border-t border-gray-700 pt-4">
+                <h4 className="text-lg font-medium text-cinema-gold mb-3">🎬 Enhanced Narrative Setup</h4>
+                
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-300">
+                    Immersion Level
+                  </label>
+                  <Select value={selectedImmersion} onValueChange={setSelectedImmersion}>
+                    <SelectTrigger className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white">
+                      <SelectValue placeholder="Choose immersion level" className="text-white" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-600">
+                      {immersionLevels.map((level) => (
+                        <SelectItem key={level.id} value={level.id} className="text-white focus:bg-cinema-gold/20 focus:text-white">
+                          <div>
+                            <div className="font-medium text-white">{level.name}</div>
+                            <div className="text-xs text-gray-300">{level.description}</div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-300">
+                      Character Focus (Optional)
+                    </label>
+                    <Input
+                      type="text"
+                      placeholder="e.g., Neo, Rick Blaine, Luke Skywalker..."
+                      value={characterFocus}
+                      onChange={(e) => setCharacterFocus(e.target.value)}
+                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
+                    />
+                    <p className="text-xs text-gray-500">
+                      Which character would you like to engage with personally?
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-300">
+                      Your Role (Optional)
+                    </label>
+                    <Input
+                      type="text"
+                      placeholder="e.g., rebel fighter, detective, chosen one..."
+                      value={playerRole}
+                      onChange={(e) => setPlayerRole(e.target.value)}
+                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
+                    />
+                    <p className="text-xs text-gray-500">
+                      What role do you want to play in this world?
+                    </p>
+                  </div>
                 </div>
               </div>
 

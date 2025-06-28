@@ -87,16 +87,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/movies/custom", async (req, res) => {
     try {
-      const { title, directorStyle, storyFormat } = req.body;
+      const { title, directorStyle, storyFormat, immersionLevel, characterFocus, playerRole } = req.body;
       if (!title) {
         return res.status(400).json({ error: "Movie title is required" });
       }
 
-      // Generate AI-powered custom movie with director style and format context
+      // Generate AI-powered custom movie with enhanced narrative parameters
       const aiMovieData = await aiStoryService.generateCustomMovie(
         title.trim(), 
         directorStyle || "nolan",
-        storyFormat || "original"
+        storyFormat || "original",
+        immersionLevel || "full",
+        characterFocus || "",
+        playerRole || ""
       );
       
       // Generate AI-powered movie poster matching director style and story
@@ -117,12 +120,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const movie = await storage.createMovie(customMovie);
       
-      // Generate AI-powered dynamic opening scene with director style and format
+      // Generate AI-powered dynamic opening scene with enhanced narrative parameters
       const aiOpeningScene = await aiStoryService.generateOpeningScene({
         movieTitle: aiMovieData.title,
         genre: aiMovieData.genre,
         directorStyle: directorStyle || "nolan",
-        storyFormat: storyFormat || "original"
+        storyFormat: storyFormat || "original",
+        immersionLevel: immersionLevel || "full",
+        characterFocus: characterFocus || "",
+        playerRole: playerRole || ""
       });
 
       // Create a multi-scene story structure with the opening scene as scene 1
