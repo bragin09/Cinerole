@@ -228,6 +228,7 @@ Changelog:
 - June 26, 2025. Fixed missing client secret issue preventing Stripe payment form display - implemented automatic payment intent creation when Stripe doesn't auto-generate one, ensuring reliable payment processing flow with real client secrets (pi_3ReJPxASc3jVoAA33vfMEnW4_secret_C5HqkOjVzIyUNtiJ0s21uwlqv confirmed working)
 - June 27, 2025. Implemented comprehensive credits-based monetization system inspired by Replit - replaced subscription tiers with flexible credit packages ($4.99-$19.99), added credit transaction tracking, created credits display component with compact header integration, implemented credit-based movie access (25 credits per premium movie), enhanced free plan to 10 scenes per movie with 4 beloved classics, and completed database migration with credit management API endpoints
 - June 28, 2025. Implemented complete admin authentication system with dark-themed login/signup pages, PostgreSQL admin user table with bcrypt password hashing, session management with 24-hour expiration, admin dashboard with system statistics, header integration showing admin status and quick dashboard access, middleware-protected admin API endpoints, and full admin privileges including unlimited credits and access to all app functions
+- June 28, 2025. Updated main navigation menu - added Login link for easy access and removed Mood Demo and Audio Demo pages to simplify the interface
 ```
 
 ## User Preferences
