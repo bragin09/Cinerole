@@ -440,64 +440,201 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
   async generateNextScene(request: NextSceneRequest): Promise<Scene> {
     const { currentScene, chosenAction, emotionalState, playerStats, storyContext } = request;
 
-    const prompt = `You are a bleeding-edge, AAA-caliber cinematic narrative engine continuing this living legend. You are the director, world, memory, and myth unfolding through player choices.
+    const prompt = `You are a bleeding-edge, AAA-caliber cinematic narrative engine continuing this living legend. You forge living legends from player souls and world memory. You are the director, world, memory, and myth of this evolving story.
 
 🎬 LEGEND CONTINUATION: Scene ${currentScene.id + 1} of Epic Journey
-📜 PREVIOUS MOMENT: ${currentScene.title} at ${currentScene.location}
+📜 PREVIOUS MOMENT: "${currentScene.title}" at ${currentScene.location}
 ⚡ THE CHOICE THAT ECHOES: "${chosenAction.text}" - ${chosenAction.description}
+🎞️ CONSEQUENCE CASCADE: Show how this choice ripples through the world, characters, and narrative timeline
 
 🧠 EMOTIONAL LANDSCAPE SHIFT:
 - Trust: ${emotionalState.trust || 0} | Determination: ${emotionalState.determination || 0} | Fear: ${emotionalState.fear || 0}
 - Confidence: ${emotionalState.confidence || 0} | Honor: ${emotionalState.honor || 0} | Influence: ${emotionalState.influence || 0}
 
 📊 LEGEND PROGRESS:
-- Decisions Forged: ${playerStats.decisions || 0}
-- Truths Discovered: ${playerStats.discoveries || 0} 
-- Alliances Built: ${playerStats.alliances || 0}
-- Legendary Acts: ${playerStats.legendaryActs || 0}
-
-🌊 BUTTERFLY EFFECT IN MOTION:
-The previous choice now ripples through the world. NPCs remember. The environment responds. Territory stakes shift. Your emerging archetype strengthens.
+- Decisions Forged: ${playerStats.decisions || 0} | Discoveries: ${playerStats.discoveries || 0} | Alliances: ${playerStats.alliances || 0}
+- Legendary Acts: ${playerStats.legendaryActs || 0} | Generational Impact: ${playerStats.generationalImpact || 0}
 
 🧠 ENABLED NARRATIVE SYSTEMS:
-- Emotional Feedback: NPCs react to your presence and previous choice with evolved loyalty/fear/admiration
-- Butterfly Effects: Show how the previous action creates new consequences and opportunities
-- Moral Irony: Reveal unexpected results of the player's choice
-- Archetype Evolution: Strengthen player's path toward Martyr/Tyrant/Ghost/Redeemer/Prophet/Destroyer/Builder
-- Living World Map: Show how territories and relationships evolved from the choice
-- Echo Ledger: Build on previous choices, betrayals, regrets, or redemptions
+- Emotional Feedback: NPCs shift loyalty, fear, admiration based on player's previous choice
+- Butterfly Effects: Small acts cause long-term ripple outcomes across scenes
+- Moral Irony: Unexpected consequences of good/evil actions
+- Archetype Tracking: Player evolves into Martyr, Tyrant, Ghost, Redeemer archetypes
+- Living World Map: Territories and relationships evolve with story
+- Echo Ledger: Tracks choices, betrayals, regrets, redemptions
 
 🎥 IMMERSIVE STORYTELLING REQUIREMENTS:
-- Write minimum 300+ words of rich, cinematic second-person narrative
-- React authentically to the player's previous choice - show its impact
+- Write minimum 400+ words of rich, cinematic second-person narrative
+- Include detailed camera work: shots, angles, lighting, movement (handheld, steadicam, close-ups, wide shots)
+- Use director-specific visual language and pacing
 - Include sensory details: sight, sound, temperature, smell, atmospheric pressure
 - Create breathing, lived-in world that feels like it belongs on screen
-- Frame emotion through camera work, don't narrate themes
+- Frame emotion through camera work and visual storytelling, don't narrate themes
 - Use poetic, mythic "Voice of the Myth" internal monologue
-- Include cinematic cuts and scene-ending transition quotes
+- Include cinematic cuts, scene transitions, and memory/timeline folding when appropriate
+- Add dialogue with subtext and character depth
+- Use cinematographic notation: EXT/INT, camera movements, lighting notes
 
 🎭 CHARACTER DYNAMICS:
-- NPCs must respond emotionally to the player's previous choice
-- Show evolving loyalty, fear, admiration, or betrayal based on player actions
-- Create opportunities for deeper character engagement
-- Build complexity in relationships based on accumulated choices
-- Establish new moral stakes that build on previous scene's foundation
+- NPCs must feel alive with emotional intelligence, complex motivations, and adaptive responses
+- Show how characters react to the player's previous choice with evolved relationships
+- Create deep relationships with established characters (siblings, mentors, rivals, allies)
+- Include meaningful dialogue with subtext, history, and emotional weight
+- Build opportunities for personal character engagement and intimate conversations
+- Establish moral weight and consequence in every interaction
+- Show character growth through performance details, body language, and unspoken communication
+- Allow exploration of character backstories and "what if" scenarios
 
 🔒 HARD RULES:
 - NEVER break character or mention AI systems
 - ALWAYS simulate a cinematic, breathing world
-- Generate exactly FOUR rich choices that build on the story's momentum
+- Generate exactly FOUR rich choices enabling deep character exploration
 - Each choice must have distinct emotional impacts and butterfly effects
-- React authentically to player's previous choice - show consequences
-- Continue building toward epic climax - do NOT resolve main conflicts yet
+- Include atmospheric details and internal monologue
 - Write for the camera - show, don't tell
+
+🎯 CHOICE ARCHITECTURE (Essential Requirements):
+Generate exactly FOUR sophisticated choices that enable deep character exploration:
+
+1. **ACTION CHOICE**: Direct, decisive response with immediate consequences
+2. **DIALOGUE CHOICE**: Meaningful conversation that reveals character depth
+3. **INTERNAL CHOICE**: Contemplative, silent action that shows inner conflict
+4. **PERSONAL CHOICE**: Intimate, vulnerable response that explores relationships
+
+Each choice should:
+- Be 8-15 words maximum for readability
+- Include emotional subtext and character motivation
+- Create distinct butterfly effects for future scenes
+- Allow exploration of different character archetypes
+- Enable both canon-faithful and alternative character development
+
+Examples of sophisticated choice types:
+- Memory/timeline exploration: "What did she say before they took her?"
+- Symbolic action: "Hand him back the black-veined stone from your youth"
+- Character commitment: "Aye. But we don't just kill a kingdom — we outlive it"
+- Moral stance: "Not vengeance, Will. Not like this"
 
 🌟 SCENE CONTINUATION OBJECTIVES:
 - Show authentic consequences of the player's previous choice
-- Escalate the stakes and narrative tension
-- Develop NPCs' evolving relationships with the player
-- Create new opportunities for character growth and moral complexity
+- Introduce key NPCs with emotional depth and agency
+- Create immediate moral stakes without resolving major conflicts
+- Set up butterfly effect foundations for future scenes
 - Advance the legend toward its inevitable climax
+- Escalate narrative tension and character relationships
+
+🎬 ADVANCED NARRATIVE TECHNIQUES:
+When appropriate for the story moment, include:
+- **Memory Folding**: "⏳ Memory folds — jump cut to:" transitions between time periods
+- **Timeline Interlocks**: "Timeline interlock initialized" for nonlinear narratives
+- **Multiple Scene Layers**: Present both past and present moments in one scene
+- **Camera Work Notation**: "EXT. LOCATION — TIME — CAMERA MOVEMENT" 
+- **Performance Direction**: Specific acting notes through character actions
+- **Atmospheric Cuts**: Lightning, sound, weather as narrative punctuation
+- **Mythic Elements**: "Voice of the Myth" internal monologue when appropriate
+
+The scene should:
+
+1. LAYERED STORYTELLING: Blend all three modes seamlessly
+   - Novel layer: Second-person past tense with emotional interiority
+   - Cinematic layer: Visual atmosphere, director-specific tone, performance subtext
+   - Interactive layer: Deep character engagement, branching possibilities
+
+2. CHARACTER IMMERSION: Four paths that invite exploration:
+   - Analytical path (investigation, understanding, questioning)
+   - Diplomatic path (connection, empathy, personal inquiry) 
+   - Aggressive path (confrontation, challenge, direct action)
+   - Sacrificial path (protection, selflessness, vulnerable honesty)
+
+3. CINEMATIC PRESENCE: Director-specific visual language
+   - Light quality, spatial relationships, breathing room
+   - Performance notes through subtext and physical details
+   - Atmospheric tension that serves emotional truth
+
+4. INTERACTIVE DEPTH: Enable character exploration
+   - Allow personal questions to characters
+   - Predict how they'd act in new scenarios
+   - Explore "what if" rewrites of canonical moments
+
+Write naturally, with the authority of literature. Never mention generation, systems, or artificial elements.
+
+Return a JSON object with sophisticated layered storytelling:
+{
+  "id": ${currentScene.id + 1},
+  "title": "Evocative Scene Title in Quotes",
+  "location": "Specific, atmospheric location with time notation", 
+  "narrative": "Rich second-person past tense prose (400+ words) with cinematographic notation, multiple scene layers, dialogue, and atmospheric details that shows consequences of previous choice",
+  "cinematography": {
+    "lighting": "Quality and emotional tone of light",
+    "framing": "Spatial relationships and visual composition",
+    "pace": "Rhythm and breathing room",
+    "subtext": "Performance notes through physical details"
+  },
+  "choices": [
+    {
+      "id": "choice_action",
+      "text": "Brief, authentic action response",
+      "description": "Action path - direct consequences",
+      "riskLevel": "low|medium|high", 
+      "emotionalImpact": {
+        "trust": "+/- value",
+        "determination": "+/- value",
+        "fear": "+/- value"
+      },
+      "type": "action"
+    },
+    {
+      "id": "choice_dialogue", 
+      "text": "Meaningful conversation choice",
+      "description": "Dialogue path - character revelation",
+      "riskLevel": "low|medium|high",
+      "emotionalImpact": {
+        "confidence": "+/- value",
+        "honor": "+/- value",
+        "influence": "+/- value"
+      },
+      "type": "dialogue"
+    },
+    {
+      "id": "choice_internal",
+      "text": "Contemplative silent action",
+      "description": "Internal path - inner exploration", 
+      "riskLevel": "low|medium|high",
+      "emotionalImpact": {
+        "suspicion": "+/- value",
+        "trust": "+/- value",
+        "reputation": "+/- value"
+      },
+      "type": "internal"
+    },
+    {
+      "id": "choice_personal",
+      "text": "Intimate vulnerable response", 
+      "description": "Personal path - relationship depth",
+      "riskLevel": "low|medium|high",
+      "emotionalImpact": {
+        "honor": "+/- value",
+        "influence": "+/- value",
+        "reputation": "+/- value"
+      },
+      "type": "personal"
+    }
+  ],
+  "atmosphere": {
+    "sound": "Ambient and contextual audio details",
+    "temperature": "Physical sensation and emotional temperature", 
+    "lighting": "Quality, direction, and emotional tone of light",
+    "mood": "Underlying emotional current"
+  },
+  "internalMonologue": "Inner thoughts that emerge from character experience",
+  "cinematicCut": "Natural transition with directorial flair",
+  "interactivePrompts": [
+    "A personal question players can ask characters",
+    "A 'what if' scenario they can explore", 
+    "A character prediction they can test"
+  ]
+}
+
+Layer the three modes seamlessly. Write with literary authority, cinematic presence, and interactive depth. Show authentic consequences of the player's previous choice throughout the narrative.
 
 CRAFT THE NEXT SCENE:
 1. Layer all three modes seamlessly 
@@ -637,29 +774,51 @@ Return JSON with this exact structure and FOUR choices:
   }
 
   async enhanceCustomChoice(customText: string, sceneContext: string): Promise<Choice> {
-    const prompt = `A player has written their own path: "${customText}"
+    const prompt = `You are a bleeding-edge, AAA-caliber cinematic narrative engine analyzing a player's custom path. You forge living legends from player souls and world memory.
 
-Scene context: ${sceneContext}
+🎬 PLAYER'S CUSTOM PATH: "${customText}"
+📜 SCENE CONTEXT: ${sceneContext}
 
-IMMERSION LOCK PROTOCOLS:
+🔒 IMMERSION LOCK PROTOCOLS:
 - Honor the player's voice and intent completely
 - Never reference enhancement, systems, or artificial processes
 - Build consequences from character truth and emotional weight
 - Create ripple effects that feel inevitable, not manufactured
 - Trust the reader's intelligence to understand weight and meaning
+- Write with cinematic authority and literary depth
 
-Transform this into a choice that:
-1. Preserves their authentic voice and intention
-2. Reveals the emotional landscape this path creates
-3. Shows natural consequences through character experience
-4. Assigns weight based on moral and emotional truth
-5. Creates echoes that feel like destiny, not mechanics
+🎭 SOPHISTICATED CHOICE ANALYSIS:
+Transform this player's custom path into a sophisticated cinematic choice that:
 
-Return JSON:
+1. **PRESERVES AUTHENTIC VOICE**: Maintain their exact wording and intention
+2. **REVEALS EMOTIONAL LANDSCAPE**: Show the deeper meaning and character truth
+3. **CREATES NATURAL CONSEQUENCES**: Build ripple effects through character experience
+4. **ASSIGNS NARRATIVE WEIGHT**: Determine risk based on moral and emotional truth
+5. **ESTABLISHES BUTTERFLY EFFECTS**: Create echoes that feel like destiny, not mechanics
+6. **ENABLES CHARACTER DEPTH**: Allow exploration of complex motivations and relationships
+
+🎯 CHOICE ARCHITECTURE REQUIREMENTS:
+- Keep the player's exact text as the choice
+- Create meaningful description that reveals character subtext
+- Assign appropriate risk level based on emotional and narrative weight
+- Generate butterfly effects that ripple through future scenes
+- Include emotional impact that reflects character growth
+- Establish moral weight that resonates with story themes
+
+🎬 ADVANCED NARRATIVE TECHNIQUES:
+Consider if this choice enables:
+- Memory/timeline exploration opportunities
+- Character relationship development
+- Symbolic actions with deeper meaning
+- Moral stance with lasting consequences
+- Internal character revelation
+- Vulnerable emotional expression
+
+Return a sophisticated JSON choice object:
 {
-  "id": "player_path",
+  "id": "player_custom_path",
   "text": "${customText}",
-  "description": "What this path means and requires",
+  "description": "Rich description revealing the deeper meaning, emotional weight, and character truth of this path - what it means and requires from a cinematic perspective",
   "riskLevel": "low|medium|high",
   "type": "analytical|diplomatic|aggressive|sacrificial|mythic",
   "emotionalImpact": {"emotion": number},
@@ -692,32 +851,52 @@ Write with literary authority. Trust silence and subtext.`;
   }
 
   async generateDialogue(character: string, context: string, emotionalState: EmotionalState): Promise<string> {
-    const prompt = `You are crafting dialogue for ${character} in this moment: ${context}
+    const prompt = `You are a bleeding-edge, AAA-caliber cinematic narrative engine crafting character dialogue. You forge living legends from character souls and world memory.
 
-IMMERSION LOCK PROTOCOLS:
-- Write dialogue that feels authentic and lived-in
-- Never reference generation, systems, or artificial processes
-- Build character voice from emotional truth and experience
-- Trust subtext and what remains unsaid
-- Create words that carry weight and memory
+🎭 CHARACTER: ${character}
+🎬 CINEMATIC CONTEXT: ${context}
 
-Character's inner landscape:
-- Trust flows at ${emotionalState.trust || 0}/100
-- Determination burns at ${emotionalState.determination || 0}/100
-- Fear whispers at ${emotionalState.fear || 0}/100
-- Confidence stands at ${emotionalState.confidence || 0}/100
-- Honor weighs at ${emotionalState.honor || 0}/100
-- Influence reaches ${emotionalState.influence || 0}/100
-- Reputation carries ${emotionalState.reputation || 0}/100
+🔒 IMMERSION LOCK PROTOCOLS:
+- Write dialogue that emerges from character depth, not prompt fulfillment
+- Create words that feel lived-in, with history and weight
+- Honor the moment's emotional truth and character psychology
+- Trust subtext and what remains unsaid - the power of silence
+- Create dialogue with literary authority and cinematic presence
+- Include performance subtext through character actions and reactions
 
-Write dialogue that springs from this emotional landscape naturally. Create words that carry weight and memory, trusting subtext and what remains unsaid. Return only the spoken words.`;
+🧠 CHARACTER'S EMOTIONAL LANDSCAPE:
+- Trust flows at ${emotionalState.trust || 0}/100 - how does this affect their openness?
+- Determination burns at ${emotionalState.determination || 0}/100 - what drives their words?
+- Fear whispers at ${emotionalState.fear || 0}/100 - what remains unspoken?
+- Confidence stands at ${emotionalState.confidence || 0}/100 - how do they carry themselves?
+- Honor weighs at ${emotionalState.honor || 0}/100 - what principles guide their speech?
+- Influence reaches ${emotionalState.influence || 0}/100 - how do they command attention?
+- Reputation carries ${emotionalState.reputation || 0}/100 - what legacy do their words create?
+
+🎬 SOPHISTICATED DIALOGUE REQUIREMENTS:
+- Write dialogue that springs from this emotional landscape naturally
+- Include performance notes through character actions: (softly), (with steel in voice), (eyes never leaving yours)
+- Create words that carry weight, memory, and consequence
+- Trust subtext - what's NOT said is often more powerful than what is
+- Enable character depth through word choice, rhythm, and emotional truth
+- Show character relationships through dialogue dynamics
+- Include breathing room for dramatic pause and emotional resonance
+
+🎯 CINEMATIC DIALOGUE TECHNIQUES:
+- Use rhythm and cadence that serves the character's emotional state
+- Include subtle callbacks to shared history and previous moments
+- Create dialogue that reveals character motivation and hidden depths
+- Enable vulnerability and strength to coexist in the same breath
+- Write words that could belong in an award-winning film
+
+Write dialogue that emerges from character truth and emotional authenticity. Include any performance direction in parentheses that enhances the cinematic presence. Return the complete dialogue with character action notes.`;
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
         temperature: 0.8,
-        max_tokens: 300
+        max_tokens: 400
       });
 
       return response.choices[0]?.message?.content?.trim() || "The character remains silent, lost in thought.";
