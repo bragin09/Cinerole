@@ -605,10 +605,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Generate character identity choices for custom movie creation
   app.post("/api/character-identity/generate", async (req, res) => {
     try {
-      const { movieTitle, directorStyle, storyFormat } = req.body;
+      const { movieTitle, directorStyle, storyFormat, generateMovie } = req.body;
 
       if (!movieTitle) {
         return res.status(400).json({ error: "Movie title is required" });
+      }
+
+      // If generateMovie flag is set, create the full custom movie
+      if (generateMovie) {
+        console.log("CUSTOM MOVIE GENERATION TRIGGERED VIA WORKING ENDPOINT!");
+        console.log(`Creating custom movie: ${movieTitle} with director ${directorStyle} and format ${storyFormat}`);
+
+        // Generate the custom movie using AI service
+        const customMovieData = await aiStoryService.generateCustomMovie(movieTitle, directorStyle, storyFormat);
+        console.log("Custom movie generated:", customMovieData);
+
+        // Create movie in database
+        const movie = await storage.createMovie({
+          title: customMovieData.title,
+          genre: customMovieData.genre,
+          description: customMovieData.description,
+          year: customMovieData.year,
+          imageUrl: customMovieData.image
+        });
+
+        // Create story in database
+        const story = await storage.createStory({
+          movieId: movie.id,
+          title: `${customMovieData.title} Interactive Story`,
+          description: customMovieData.description,
+          currentScene: 1,
+          scenes: customMovieData.scenes || [{}],
+          directorStyle: directorStyle || "nolan"
+        });
+
+        return res.json({ movie, story });
       }
 
       // Generate AI-powered identity choices for the custom movie

@@ -158,11 +158,12 @@ export default function CustomMovie() {
         storyFormat: selectedFormat
       });
       
-      // Use apiRequest for proper routing
-      const response = await apiRequest("POST", "/api/character-identity/movie", {
-        title: movieTitle.trim(),
+      // Use the working character-identity endpoint with generateMovie flag
+      const response = await apiRequest("POST", "/api/character-identity/generate", {
+        movieTitle: movieTitle.trim(),
         directorStyle: selectedDirector,
-        storyFormat: selectedFormat
+        storyFormat: selectedFormat,
+        generateMovie: true
       });
       const movieData = await response.json();
       console.log("Movie data received:", movieData);
