@@ -270,10 +270,10 @@ export default function StoryPage() {
       <EnhancedStoryScene
         scene={currentScene}
         emotionalState={progress.emotionalState}
-        playerStats={progress.stats}
-        choiceHistory={choiceHistory}
-        storyId={currentStory.id}
-        onMakeChoice={(choice) => makeDecisionMutation.mutate({ choice })}
+        stats={progress.stats}
+        progress={progress.progressPercentage}
+        onChoiceSelect={(choice) => makeDecisionMutation.mutate({ choice })}
+        isLoading={makeDecisionMutation.isPending}
       />
     </div>
   );
