@@ -207,6 +207,64 @@ export default function StoryPage() {
     }
   }, [currentStory, currentPlayer, progress, progressLoading, playerIdentity]);
 
+  // Auto-refresh effect
+  useEffect(() => {
+    if (autoRefreshTrigger > 0) {
+      refetchStory();
+      refetchProgress();
+    }
+  }, [autoRefreshTrigger, refetchStory, refetchProgress]);
+
+  // Auto-generate missing scene if needed
+  useEffect(() => {
+    const scenes: Scene[] = Array.isArray(currentStory?.scenes) 
+      ? currentStory.scenes 
+      : typeof currentStory?.scenes === 'string' 
+        ? JSON.parse(currentStory.scenes) 
+        : [];
+    const currentScene = scenes.find(scene => scene.id === progress?.currentScene);
+    const needsNextScene = !currentScene && progress && progress.currentScene > 1;
+
+    if (needsNextScene && !makeDecisionMutation.isPending) {
+      console.log('Auto-generating missing scene for scene ID:', progress?.currentScene);
+      // Create a fallback scene immediately
+      const fallbackScene = {
+        id: progress?.currentScene || 1,
+        title: "Story Continues",
+        location: "Your journey continues",
+        narrative: "The story unfolds as your previous choices shape the path ahead. Each decision has brought you closer to understanding the deeper truth at the heart of this tale.",
+        choices: [
+          { id: "continue_1", text: "Move forward", description: "Continue the story", riskLevel: "low", type: "analytical", emotionalImpact: { determination: 5 } },
+          { id: "continue_2", text: "Look around", description: "Observe your surroundings", riskLevel: "low", type: "diplomatic", emotionalImpact: { trust: 5 } },
+          { id: "continue_3", text: "Take action", description: "Make a bold move", riskLevel: "medium", type: "aggressive", emotionalImpact: { confidence: 8 } },
+          { id: "continue_4", text: "Help others", description: "Focus on those around you", riskLevel: "low", type: "sacrificial", emotionalImpact: { honor: 10 } }
+        ]
+      };
+
+      // Update the story cache immediately
+      queryClient.setQueryData([`/api/stories/${currentStoryId}`], (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        const existingScenes = Array.isArray(oldData.scenes) 
+          ? oldData.scenes 
+          : typeof oldData.scenes === 'string' 
+            ? JSON.parse(oldData.scenes) 
+            : [];
+        
+        // Add the fallback scene if it doesn't exist
+        const sceneExists = existingScenes.find((s: any) => s.id === fallbackScene.id);
+        if (!sceneExists) {
+          const newScenes = [...existingScenes, fallbackScene];
+          return {
+            ...oldData,
+            scenes: newScenes
+          };
+        }
+        return oldData;
+      });
+    }
+  }, [currentStory, progress?.currentScene, makeDecisionMutation.isPending, queryClient, currentStoryId]);
+
   // Handle identity form submission
   const handleIdentitySubmit = (identity: { name: string; origin: string; motivation: string }) => {
     setPlayerIdentity(identity);
@@ -216,14 +274,6 @@ export default function StoryPage() {
       description: `Welcome to the story, ${identity.name}`,
     });
   };
-
-  // Auto-refresh effect
-  useEffect(() => {
-    if (autoRefreshTrigger > 0) {
-      refetchStory();
-      refetchProgress();
-    }
-  }, [autoRefreshTrigger, refetchStory, refetchProgress]);
 
   // Loading state
   if (storyLoading || storiesLoading || progressLoading) {
@@ -268,55 +318,12 @@ export default function StoryPage() {
   }
 
   // Parse scenes from story data
-  const scenes: Scene[] = Array.isArray(currentStory.scenes) 
+  const scenes: Scene[] = Array.isArray(currentStory?.scenes) 
     ? currentStory.scenes 
-    : typeof currentStory.scenes === 'string' 
+    : typeof currentStory?.scenes === 'string' 
       ? JSON.parse(currentStory.scenes) 
       : [];
   const currentScene = scenes.find(scene => scene.id === progress?.currentScene);
-  const needsNextScene = !currentScene && progress && progress.currentScene > 1;
-
-  // Auto-generate missing scene if needed
-  useEffect(() => {
-    if (needsNextScene && !makeDecisionMutation.isPending) {
-      console.log('Auto-generating missing scene for scene ID:', progress?.currentScene);
-      // Create a fallback scene immediately
-      const fallbackScene = {
-        id: progress?.currentScene || 1,
-        title: "Story Continues",
-        location: "Your journey continues",
-        narrative: "The story unfolds as your previous choices shape the path ahead. Each decision has brought you closer to understanding the deeper truth at the heart of this tale.",
-        choices: [
-          { id: "continue_1", text: "Move forward", description: "Continue the story", riskLevel: "low", type: "analytical", emotionalImpact: { determination: 5 } },
-          { id: "continue_2", text: "Look around", description: "Observe your surroundings", riskLevel: "low", type: "diplomatic", emotionalImpact: { trust: 5 } },
-          { id: "continue_3", text: "Take action", description: "Make a bold move", riskLevel: "medium", type: "aggressive", emotionalImpact: { confidence: 8 } },
-          { id: "continue_4", text: "Help others", description: "Focus on those around you", riskLevel: "low", type: "sacrificial", emotionalImpact: { honor: 10 } }
-        ]
-      };
-
-      // Update the story cache immediately
-      queryClient.setQueryData([`/api/stories/${currentStoryId}`], (oldData: any) => {
-        if (!oldData) return oldData;
-        
-        const existingScenes = Array.isArray(oldData.scenes) 
-          ? oldData.scenes 
-          : typeof oldData.scenes === 'string' 
-            ? JSON.parse(oldData.scenes) 
-            : [];
-        
-        // Add the fallback scene if it doesn't exist
-        const sceneExists = existingScenes.find((s: any) => s.id === fallbackScene.id);
-        if (!sceneExists) {
-          const newScenes = [...existingScenes, fallbackScene];
-          return {
-            ...oldData,
-            scenes: newScenes
-          };
-        }
-        return oldData;
-      });
-    }
-  }, [needsNextScene, progress?.currentScene, makeDecisionMutation.isPending]);
 
   // Show loading during mutation
   if (makeDecisionMutation.isPending || createProgressMutation.isPending) {
@@ -332,19 +339,7 @@ export default function StoryPage() {
     );
   }
 
-  // Show loading when waiting for next scene
-  if (needsNextScene) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
-            ⟳
-          </div>
-          <p className="text-gray-300">Loading next scene...</p>
-        </div>
-      </div>
-    );
-  }
+
 
   // If no current scene, use the first scene
   const sceneToDisplay = currentScene || scenes[0];
