@@ -41,11 +41,73 @@
   --mood-shadow: hsl(0, 0%, 6%);
   --mood-border: hsl(0, 0%, 20%);
   --mood-glow: hsla(45, 100%, 51%, 0.3);
+
+  /* Director-specific color palette variables */
+  --director-primary: 45, 100%, 51%;
+  --director-secondary: 0, 0%, 10%;
+  --director-accent: 45, 100%, 51%;
+  --director-background: 0, 0%, 4%;
+  --director-surface: 0, 0%, 10%;
+  --director-text: 0, 0%, 91%;
+  --director-border: 0, 0%, 20%;
 }
 
 /* Force button text visibility */
 button span {
   color: inherit !important;
+}
+
+/* Director palette utility classes */
+.director-themed {
+  background-color: hsl(var(--director-background));
+  color: hsl(var(--director-text));
+}
+
+.director-surface {
+  background-color: hsl(var(--director-surface));
+  border-color: hsl(var(--director-border));
+}
+
+.director-primary {
+  background-color: hsl(var(--director-primary));
+  color: hsl(var(--director-text));
+}
+
+.director-accent {
+  color: hsl(var(--director-accent));
+}
+
+.director-border {
+  border-color: hsl(var(--director-border));
+}
+
+/* Story interface themed elements */
+.story-scene.director-themed {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--director-background)) 0%,
+    hsl(var(--director-surface)) 100%
+  );
+  border: 1px solid hsl(var(--director-border));
+}
+
+.choice-button.director-themed {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--director-surface)) 0%,
+    hsl(var(--director-primary) / 0.1) 100%
+  );
+  border: 1px solid hsl(var(--director-border));
+  color: hsl(var(--director-text));
+}
+
+.choice-button.director-themed:hover {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--director-primary) / 0.2) 0%,
+    hsl(var(--director-accent) / 0.1) 100%
+  );
+  border-color: hsl(var(--director-accent) / 0.5);
 }
 
 button[class*="outline"] span {

@@ -18,6 +18,7 @@ export const stories = pgTable("stories", {
   description: text("description").notNull(),
   currentScene: integer("current_scene").notNull().default(1),
   scenes: jsonb("scenes").notNull(), // Array of scene objects
+  directorStyle: text("director_style").default("nolan"), // Director visual style for theming
 });
 
 export const players = pgTable("players", {

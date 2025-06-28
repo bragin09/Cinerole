@@ -7,6 +7,7 @@ import { CharacterIdentitySelection } from "@/components/character-identity-sele
 import { MoodPalette } from "@/components/mood-palette";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { applyDirectorPalette } from "@/lib/director-palettes";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, CharacterIdentity } from "@shared/schema";
 
 export default function StoryPage() {
@@ -402,6 +403,13 @@ export default function StoryPage() {
       );
     }
   }
+
+  // Apply director palette based on story's director style
+  useEffect(() => {
+    const directorStyle = (currentStory as any)?.directorStyle || 'nolan';
+    console.log('Applying director palette for:', directorStyle);
+    applyDirectorPalette(directorStyle);
+  }, [currentStory]);
 
   // Parse scenes from story data - handle test mode differently
   let scenes: Scene[] = [];

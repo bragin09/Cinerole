@@ -74,10 +74,10 @@ export function EnhancedStoryScene({
       </div>
 
       {/* Main Story Scene */}
-      <Card className="bg-cinema-black border-gray-800 overflow-hidden">
+      <Card className="director-themed story-scene overflow-hidden">
         <CardContent className="p-0">
           {/* Cinematic Narrative */}
-          <div className="p-8 border-b border-gray-800">
+          <div className="p-8 border-b director-border">
             <div className="prose prose-invert max-w-none mb-6">
               <p className="text-lg leading-relaxed text-gray-200 font-credits">
                 {scene.narrative}

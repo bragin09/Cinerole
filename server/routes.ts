@@ -134,7 +134,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         movieId: movie.id,
         description: `Step into the world of "${aiMovieData.title}" and make choices that will define your legend. Every decision ripples through time, shaping not just your story but the very fabric of this cinematic universe.`,
         currentScene: 1,
-        scenes: JSON.stringify(storyScenes)
+        scenes: JSON.stringify(storyScenes),
+        directorStyle: directorStyle || "nolan"
       };
 
       await storage.createStory(customStory);

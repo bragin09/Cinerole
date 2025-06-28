@@ -152,7 +152,7 @@ export function EnhancedChoiceSystem({
         {choices.map((choice, index) => (
           <Card 
             key={choice.id} 
-            className={`bg-gray-800/80 border-gray-600 hover:border-cinema-gold/70 transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-lg hover:shadow-cinema-gold/20 ${
+            className={`choice-button director-themed transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-lg ${
               isLoading ? 'opacity-50 pointer-events-none' : ''
             }`}
             onClick={() => !isLoading && onChoiceSelect(choice)}
