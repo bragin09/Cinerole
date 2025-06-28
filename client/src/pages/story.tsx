@@ -225,43 +225,25 @@ export default function StoryPage() {
     const currentScene = scenes.find(scene => scene.id === progress?.currentScene);
     const needsNextScene = !currentScene && progress && progress.currentScene > 1;
 
-    if (needsNextScene && !makeDecisionMutation.isPending) {
-      console.log('Auto-generating missing scene for scene ID:', progress?.currentScene);
-      // Create a fallback scene immediately
-      const fallbackScene = {
-        id: progress?.currentScene || 1,
-        title: "Story Continues",
-        location: "Your journey continues",
-        narrative: "The story unfolds as your previous choices shape the path ahead. Each decision has brought you closer to understanding the deeper truth at the heart of this tale.",
-        choices: [
-          { id: "continue_1", text: "Move forward", description: "Continue the story", riskLevel: "low", type: "analytical", emotionalImpact: { determination: 5 } },
-          { id: "continue_2", text: "Look around", description: "Observe your surroundings", riskLevel: "low", type: "diplomatic", emotionalImpact: { trust: 5 } },
-          { id: "continue_3", text: "Take action", description: "Make a bold move", riskLevel: "medium", type: "aggressive", emotionalImpact: { confidence: 8 } },
-          { id: "continue_4", text: "Help others", description: "Focus on those around you", riskLevel: "low", type: "sacrificial", emotionalImpact: { honor: 10 } }
-        ]
-      };
-
-      // Update the story cache immediately
-      queryClient.setQueryData([`/api/stories/${currentStoryId}`], (oldData: any) => {
-        if (!oldData) return oldData;
+    if (needsNextScene && !makeDecisionMutation.isPending && currentStory) {
+      console.log('Missing scene detected for scene ID:', progress?.currentScene);
+      console.log('Available scenes:', scenes.map(s => s.id));
+      console.log('Total scenes available:', scenes.length);
+      
+      // If we're beyond available scenes, reset to the last available scene
+      if (progress && progress.currentScene > scenes.length && scenes.length > 0) {
+        const lastAvailableScene = scenes[scenes.length - 1].id;
+        console.log('Resetting to last available scene:', lastAvailableScene);
         
-        const existingScenes = Array.isArray(oldData.scenes) 
-          ? oldData.scenes 
-          : typeof oldData.scenes === 'string' 
-            ? JSON.parse(oldData.scenes) 
-            : [];
-        
-        // Add the fallback scene if it doesn't exist
-        const sceneExists = existingScenes.find((s: any) => s.id === fallbackScene.id);
-        if (!sceneExists) {
-          const newScenes = [...existingScenes, fallbackScene];
+        // Update progress to show the last available scene
+        queryClient.setQueryData([`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`], (oldProgress: any) => {
+          if (!oldProgress) return oldProgress;
           return {
-            ...oldData,
-            scenes: newScenes
+            ...oldProgress,
+            currentScene: lastAvailableScene
           };
-        }
-        return oldData;
-      });
+        });
+      }
     }
   }, [currentStory, progress?.currentScene, makeDecisionMutation.isPending, queryClient, currentStoryId]);
 
