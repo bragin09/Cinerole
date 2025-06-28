@@ -399,7 +399,11 @@ export default function CustomMovie() {
 
               <div className="mt-8 flex justify-center">
                 <Button 
-                  onClick={handleStartStory}
+                  onClick={() => {
+                    console.log("BUTTON CLICKED - About to call handleStartStory");
+                    alert("Button clicked! Check console for details.");
+                    handleStartStory();
+                  }}
                   className="px-8 py-3 text-lg bg-gradient-to-r from-cinema-gold to-yellow-600 hover:from-yellow-600 hover:to-cinema-gold text-black font-bold"
                 >
                   Begin Your Legend
