@@ -72,6 +72,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     res.json({received: true});
   });
+  // Test endpoint for debugging frontend issues
+  app.post("/api/test-frontend", async (req, res) => {
+    res.json({ success: true, message: "Frontend test successful", body: req.body });
+  });
+
   // Movies API
   app.get("/api/movies", async (req, res) => {
     try {
