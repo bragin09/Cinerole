@@ -416,69 +416,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (error) {
         console.log("AI generation failed, using fallback scene:", error.message);
         
-        // Create simple continuation of the story without AI
-        const story = await storage.getStory(storyId);
-        const sceneNumber = (currentScene?.id || 0) + 1;
-        
-        // Get previous scene for context
-        const allScenes = Array.isArray(story?.scenes) 
-          ? story.scenes 
-          : typeof story?.scenes === 'string' 
-            ? JSON.parse(story.scenes) 
-            : [];
-        
-        // Create contextual continuation based on the chosen action
-        const actionContext = {
-          analytical: {
-            title: "New Discoveries",
-            narrative: `Your careful analysis has revealed important details that others missed. As you piece together the information, new connections become clear, though they also raise deeper questions about what's really happening.`,
-            choices: [
-              { id: "analyze_1", text: "Investigate the new lead", description: "Follow the evidence", riskLevel: "medium", type: "analytical", emotionalImpact: { determination: 10, suspicion: 5 } },
-              { id: "analyze_2", text: "Share your findings", description: "Bring others into your confidence", riskLevel: "low", type: "diplomatic", emotionalImpact: { trust: 8, influence: 5 } },
-              { id: "analyze_3", text: "Act on your theory", description: "Take immediate action", riskLevel: "high", type: "aggressive", emotionalImpact: { confidence: 12, determination: 8 } },
-              { id: "analyze_4", text: "Protect others from the truth", description: "Keep dangerous knowledge to yourself", riskLevel: "medium", type: "sacrificial", emotionalImpact: { honor: 12, fear: 5 } }
-            ]
-          },
-          diplomatic: {
-            title: "Building Connections",
-            narrative: `Your diplomatic approach has opened doors that seemed closed before. People are beginning to trust you, and with that trust comes access to information and opportunities that could change everything.`,
-            choices: [
-              { id: "diplo_1", text: "Deepen the relationships", description: "Strengthen your connections", riskLevel: "low", type: "diplomatic", emotionalImpact: { trust: 15, influence: 10 } },
-              { id: "diplo_2", text: "Gather intelligence", description: "Use your position to learn more", riskLevel: "medium", type: "analytical", emotionalImpact: { determination: 8, suspicion: -3 } },
-              { id: "diplo_3", text: "Press your advantage", description: "Use your influence boldly", riskLevel: "high", type: "aggressive", emotionalImpact: { confidence: 10, influence: 12 } },
-              { id: "diplo_4", text: "Use your position to help", description: "Leverage connections for others", riskLevel: "medium", type: "sacrificial", emotionalImpact: { honor: 15, reputation: 8 } }
-            ]
-          },
-          aggressive: {
-            title: "Rising Stakes",
-            narrative: `Your bold action has forced the situation into the open. While some may resist your directness, it has also accelerated events and brought hidden tensions to the surface. The stakes have risen significantly.`,
-            choices: [
-              { id: "aggro_1", text: "Press the advantage", description: "Maintain the pressure", riskLevel: "high", type: "aggressive", emotionalImpact: { confidence: 15, reputation: 10 } },
-              { id: "aggro_2", text: "Step back and assess", description: "Analyze the new situation", riskLevel: "medium", type: "analytical", emotionalImpact: { determination: 10, suspicion: 8 } },
-              { id: "aggro_3", text: "Smooth things over", description: "Try to repair relationships", riskLevel: "medium", type: "diplomatic", emotionalImpact: { trust: 8, honor: 5 } },
-              { id: "aggro_4", text: "Take the blame", description: "Protect others from consequences", riskLevel: "high", type: "sacrificial", emotionalImpact: { honor: 20, reputation: -5 } }
-            ]
-          },
-          sacrificial: {
-            title: "Earned Respect",
-            narrative: `Your willingness to put others first has not gone unnoticed. Though it may have cost you personally, your actions have inspired respect and opened unexpected paths forward. People see you differently now.`,
-            choices: [
-              { id: "sacri_1", text: "Continue the sacrifice", description: "Double down on selflessness", riskLevel: "high", type: "sacrificial", emotionalImpact: { honor: 25, trust: 15 } },
-              { id: "sacri_2", text: "Understand the impact", description: "Analyze what your actions have changed", riskLevel: "low", type: "analytical", emotionalImpact: { determination: 8, trust: 5 } },
-              { id: "sacri_3", text: "Build on the goodwill", description: "Use the respect you've earned", riskLevel: "medium", type: "diplomatic", emotionalImpact: { trust: 12, influence: 10 } },
-              { id: "sacri_4", text: "Demand recognition", description: "Assert your worth", riskLevel: "medium", type: "aggressive", emotionalImpact: { confidence: 15, reputation: 10 } }
-            ]
-          }
+        // Create simple continuation based on choice type
+        const narratives = {
+          analytical: "Your analytical approach has revealed new insights. The situation becomes clearer, though new questions emerge.",
+          diplomatic: "Your diplomatic efforts are paying off. Relationships are strengthening and new opportunities appear.",
+          aggressive: "Your bold action has accelerated events. The stakes have risen and tensions are coming to a surface.",
+          sacrificial: "Your selfless choice has earned respect. Though it cost you, others now see you differently."
         };
 
-        const actionType = chosenAction.type || "analytical";
-        const sceneTemplate = actionContext[actionType] || actionContext.analytical;
+        const choiceType = chosenAction.type || "analytical";
+        const baseNarrative = narratives[choiceType as keyof typeof narratives] || narratives.analytical;
         
+        // Create simple scene with basic choices
         const fallbackScene = {
-          title: sceneTemplate.title,
+          id: (currentScene?.id || 0) + 1,
+          title: `${currentScene?.title || "Story"} Continues`,
           location: currentScene?.location || "The scene continues",
-          narrative: sceneTemplate.narrative,
-          choices: sceneTemplate.choices
+          narrative: baseNarrative,
+          choices: [
+            { 
+              id: "continue_1", 
+              text: "Move forward cautiously", 
+              description: "Proceed with careful consideration", 
+              riskLevel: "low" as const, 
+              type: "analytical" as const, 
+              emotionalImpact: { determination: 5 } 
+            },
+            { 
+              id: "continue_2", 
+              text: "Seek allies", 
+              description: "Look for support from others", 
+              riskLevel: "low" as const, 
+              type: "diplomatic" as const, 
+              emotionalImpact: { trust: 5 } 
+            },
+            { 
+              id: "continue_3", 
+              text: "Take decisive action", 
+              description: "Act with bold confidence", 
+              riskLevel: "medium" as const, 
+              type: "aggressive" as const, 
+              emotionalImpact: { confidence: 8 } 
+            },
+            { 
+              id: "continue_4", 
+              text: "Put others first", 
+              description: "Consider others' needs", 
+              riskLevel: "low" as const, 
+              type: "sacrificial" as const, 
+              emotionalImpact: { honor: 8 } 
+            }
+          ]
         };
         
         nextScene = fallbackScene;

@@ -524,57 +524,59 @@ Return JSON with this exact structure and FOUR choices:
   }
 
   async enhanceCustomChoice(customText: string, sceneContext: string): Promise<Choice> {
-    const prompt = `A player has written their own path: "${customText}"
+    const prompt = `Player choice: "${customText}"
 
-Scene context: ${sceneContext}
-
-IMMERSION LOCK PROTOCOLS:
-- Honor the player's voice and intent completely
-- Never reference enhancement, systems, or artificial processes
-- Build consequences from character truth and emotional weight
-- Create ripple effects that feel inevitable, not manufactured
-- Trust the reader's intelligence to understand weight and meaning
-
-Transform this into a choice that:
-1. Preserves their authentic voice and intention
-2. Reveals the emotional landscape this path creates
-3. Shows natural consequences through character experience
-4. Assigns weight based on moral and emotional truth
-5. Creates echoes that feel like destiny, not mechanics
-
-Return JSON:
+Create a JSON response:
 {
   "id": "player_path",
   "text": "${customText}",
-  "description": "What this path means and requires",
+  "description": "What this choice means",
   "riskLevel": "low|medium|high",
   "type": "analytical|diplomatic|aggressive|sacrificial|mythic",
-  "emotionalImpact": {"emotion": number},
-  "butterflyEffect": {
-    "shortTerm": "What happens next",
-    "longTerm": "How this choice lives forward",
-    "generationalEcho": "The legend this creates"
-  },
-  "moralWeight": "light|heavy|legendary"
-}
-
-Write with literary authority. Trust silence and subtext.`;
+  "emotionalImpact": {"determination": 8, "confidence": 5}
+}`;
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
         temperature: 0.8,
-        max_tokens: 800
+        max_tokens: 500
       });
 
       const content = response.choices[0]?.message?.content?.trim();
       if (!content) throw new Error('No response from AI');
 
-      return JSON.parse(content);
+      // Try to extract JSON from the response
+      let jsonContent = content;
+      if (content.includes('```json')) {
+        const match = content.match(/```json\s*([\s\S]*?)\s*```/);
+        if (match) {
+          jsonContent = match[1];
+        }
+      }
+
+      const parsed = JSON.parse(jsonContent);
+      
+      // Ensure the original text is preserved
+      parsed.text = customText;
+      
+      return parsed;
     } catch (error) {
       console.error('AI Choice Enhancement Error:', error);
-      throw new Error('Failed to enhance custom choice with AI');
+      
+      // Return simple fallback that preserves the user's text
+      return {
+        id: "player_path",
+        text: customText,
+        description: "A custom path forged by your own will",
+        riskLevel: "medium" as const,
+        type: "mythic" as const,
+        emotionalImpact: {
+          determination: 10,
+          confidence: 8
+        }
+      };
     }
   }
 
