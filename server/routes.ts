@@ -377,7 +377,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI-powered dynamic scene generation
+  // AI-powered dynamic scene generation with timeout fallback
   app.post("/api/stories/:id/next-scene", async (req, res) => {
     try {
       const storyId = parseInt(req.params.id);
@@ -387,14 +387,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Current scene and chosen action are required" });
       }
 
-      // Generate next scene using AI
-      const nextScene = await aiStoryService.generateNextScene({
-        currentScene: currentScene as Scene,
-        chosenAction,
-        emotionalState: emotionalState || {},
-        playerStats: playerStats || {},
-        storyContext: storyContext || ""
-      });
+      let nextScene;
+      
+      try {
+        // Try AI generation with timeout
+        const aiPromise = aiStoryService.generateNextScene({
+          currentScene: currentScene as Scene,
+          chosenAction,
+          emotionalState: emotionalState || {},
+          playerStats: playerStats || {},
+          storyContext: storyContext || ""
+        });
+        
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('AI timeout')), 10000)
+        );
+        
+        nextScene = await Promise.race([aiPromise, timeoutPromise]);
+      } catch (error) {
+        console.log("AI generation failed, using fallback scene:", error.message);
+        
+        // Fallback scene based on choice type
+        const fallbackScenes = {
+          analytical: {
+            title: "Deeper Investigation",
+            location: "A quiet corner where secrets reveal themselves",
+            narrative: "Your analytical approach has uncovered new layers to this mystery. As you piece together the evidence, a clearer picture begins to emerge, though it raises more questions than it answers.",
+            choices: [
+              { id: "continue_1", text: "Follow the new lead", description: "Pursue this revelation", riskLevel: "medium", type: "analytical", emotionalImpact: { determination: 10, suspicion: 5 } },
+              { id: "continue_2", text: "Seek more information", description: "Gather additional evidence", riskLevel: "low", type: "diplomatic", emotionalImpact: { trust: 8, confidence: 5 } },
+              { id: "continue_3", text: "Confront the truth", description: "Take decisive action", riskLevel: "high", type: "aggressive", emotionalImpact: { confidence: 15, fear: -5 } },
+              { id: "continue_4", text: "Protect others first", description: "Consider the consequences", riskLevel: "medium", type: "sacrificial", emotionalImpact: { honor: 12, reputation: 8 } }
+            ]
+          },
+          diplomatic: {
+            title: "Building Trust",
+            location: "A space where honest conversation can flourish",
+            narrative: "Your diplomatic approach has opened new doors. Trust is building, and with it comes access to information that was previously hidden. People are beginning to see you as someone they can confide in.",
+            choices: [
+              { id: "continue_1", text: "Deepen the relationship", description: "Build stronger connections", riskLevel: "low", type: "diplomatic", emotionalImpact: { trust: 15, influence: 8 } },
+              { id: "continue_2", text: "Investigate carefully", description: "Use trust to uncover truth", riskLevel: "medium", type: "analytical", emotionalImpact: { determination: 10, suspicion: -5 } },
+              { id: "continue_3", text: "Take protective action", description: "Use position to help others", riskLevel: "medium", type: "sacrificial", emotionalImpact: { honor: 12, reputation: 10 } },
+              { id: "continue_4", text: "Assert your influence", description: "Leverage your position", riskLevel: "high", type: "aggressive", emotionalImpact: { confidence: 12, influence: 15 } }
+            ]
+          },
+          aggressive: {
+            title: "Direct Confrontation",
+            location: "A place where tensions run high and truth emerges",
+            narrative: "Your bold approach has forced the situation into the open. While some may resist your directness, others respect your willingness to face difficult truths head-on. The stakes have been raised.",
+            choices: [
+              { id: "continue_1", text: "Press your advantage", description: "Maintain the pressure", riskLevel: "high", type: "aggressive", emotionalImpact: { confidence: 15, reputation: 10 } },
+              { id: "continue_2", text: "Seek understanding", description: "Try to comprehend the situation", riskLevel: "medium", type: "analytical", emotionalImpact: { determination: 12, suspicion: -8 } },
+              { id: "continue_3", text: "Extend a peace offering", description: "Attempt reconciliation", riskLevel: "medium", type: "diplomatic", emotionalImpact: { trust: 10, honor: 8 } },
+              { id: "continue_4", text: "Protect the vulnerable", description: "Shield others from consequences", riskLevel: "high", type: "sacrificial", emotionalImpact: { honor: 20, reputation: -5 } }
+            ]
+          },
+          sacrificial: {
+            title: "Noble Sacrifice",
+            location: "A moment where personal cost meets greater good",
+            narrative: "Your willingness to put others first has not gone unnoticed. Though it may have cost you personally, your actions have inspired respect and opened unexpected paths forward.",
+            choices: [
+              { id: "continue_1", text: "Continue the sacrifice", description: "Double down on selflessness", riskLevel: "high", type: "sacrificial", emotionalImpact: { honor: 25, trust: 15 } },
+              { id: "continue_2", text: "Seek balance", description: "Find a middle ground", riskLevel: "medium", type: "diplomatic", emotionalImpact: { trust: 12, confidence: 8 } },
+              { id: "continue_3", text: "Investigate the impact", description: "Understand the consequences", riskLevel: "low", type: "analytical", emotionalImpact: { determination: 10, trust: 5 } },
+              { id: "continue_4", text: "Demand recognition", description: "Assert your worth", riskLevel: "medium", type: "aggressive", emotionalImpact: { confidence: 15, reputation: 10 } }
+            ]
+          }
+        };
+        
+        const choiceType = chosenAction.type || "analytical";
+        nextScene = fallbackScenes[choiceType] || fallbackScenes.analytical;
+      }
 
       // Update story with new scene
       const story = await storage.getStory(storyId);
