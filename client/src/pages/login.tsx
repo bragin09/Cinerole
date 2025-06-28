@@ -23,18 +23,22 @@ export default function Login() {
       return await apiRequest("POST", "/api/auth/login", credentials);
     },
     onSuccess: (response: any) => {
+      console.log("Login response:", response);
       toast({
         title: "Login Successful",
         description: "Welcome back! You now have admin access.",
       });
       // Store admin session
-      localStorage.setItem("adminSession", JSON.stringify({
+      const adminSession = {
         email: response.email,
         isAdmin: response.isAdmin,
         id: response.id,
         loginTime: new Date().toISOString()
-      }));
-      setLocation("/");
+      };
+      console.log("Storing admin session:", adminSession);
+      localStorage.setItem("adminSession", JSON.stringify(adminSession));
+      // Force page reload to refresh admin state
+      window.location.href = "/";
     },
     onError: (error: any) => {
       toast({
