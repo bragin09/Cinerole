@@ -308,27 +308,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/players/:playerId/stories/:storyId/progress", async (req, res) => {
-    try {
-      const playerId = parseInt(req.params.playerId);
-      const storyId = parseInt(req.params.storyId);
-      
-      // Find existing progress
-      const existingProgress = await storage.getStoryProgress(playerId, storyId);
-      if (!existingProgress) {
-        return res.status(404).json({ message: "Story progress not found" });
-      }
-      
-      console.log("Updating story progress with data:", req.body);
-      const progress = await storage.updateStoryProgress(existingProgress.id, req.body);
-      res.json(progress);
-    } catch (error) {
-      console.error("Story progress update error:", error);
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      res.status(400).json({ message: "Failed to update progress", error: errorMessage });
-    }
-  });
-
   app.put("/api/progress/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
@@ -398,7 +377,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI-powered dynamic scene generation with timeout fallback
+  // AI-powered dynamic scene generation
   app.post("/api/stories/:id/next-scene", async (req, res) => {
     try {
       const storyId = parseInt(req.params.id);
@@ -408,69 +387,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Current scene and chosen action are required" });
       }
 
-      let nextScene;
-      
-      try {
-        // For now, skip AI and use direct continuation
-        throw new Error('Using fallback for reliability');
-      } catch (error) {
-        console.log("AI generation failed, using fallback scene:", error.message);
-        
-        // Create simple continuation based on choice type
-        const narratives = {
-          analytical: "Your analytical approach has revealed new insights. The situation becomes clearer, though new questions emerge.",
-          diplomatic: "Your diplomatic efforts are paying off. Relationships are strengthening and new opportunities appear.",
-          aggressive: "Your bold action has accelerated events. The stakes have risen and tensions are coming to a surface.",
-          sacrificial: "Your selfless choice has earned respect. Though it cost you, others now see you differently."
-        };
-
-        const choiceType = chosenAction.type || "analytical";
-        const baseNarrative = narratives[choiceType as keyof typeof narratives] || narratives.analytical;
-        
-        // Create simple scene with basic choices
-        const fallbackScene = {
-          id: (currentScene?.id || 0) + 1,
-          title: `${currentScene?.title || "Story"} Continues`,
-          location: currentScene?.location || "The scene continues",
-          narrative: baseNarrative,
-          choices: [
-            { 
-              id: "continue_1", 
-              text: "Move forward cautiously", 
-              description: "Proceed with careful consideration", 
-              riskLevel: "low" as const, 
-              type: "analytical" as const, 
-              emotionalImpact: { determination: 5 } 
-            },
-            { 
-              id: "continue_2", 
-              text: "Seek allies", 
-              description: "Look for support from others", 
-              riskLevel: "low" as const, 
-              type: "diplomatic" as const, 
-              emotionalImpact: { trust: 5 } 
-            },
-            { 
-              id: "continue_3", 
-              text: "Take decisive action", 
-              description: "Act with bold confidence", 
-              riskLevel: "medium" as const, 
-              type: "aggressive" as const, 
-              emotionalImpact: { confidence: 8 } 
-            },
-            { 
-              id: "continue_4", 
-              text: "Put others first", 
-              description: "Consider others' needs", 
-              riskLevel: "low" as const, 
-              type: "sacrificial" as const, 
-              emotionalImpact: { honor: 8 } 
-            }
-          ]
-        };
-        
-        nextScene = fallbackScene;
-      }
+      // Generate next scene using AI
+      const nextScene = await aiStoryService.generateNextScene({
+        currentScene: currentScene as Scene,
+        chosenAction,
+        emotionalState: emotionalState || {},
+        playerStats: playerStats || {},
+        storyContext: storyContext || ""
+      });
 
       // Update story with new scene
       const story = await storage.getStory(storyId);
