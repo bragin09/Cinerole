@@ -11,7 +11,7 @@ import { applyDirectorPalette } from "@/lib/director-palettes";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, CharacterIdentity } from "@shared/schema";
 
 export default function StoryPage() {
-  // All hooks at the top level - never conditional
+  // ALL HOOKS MUST BE DECLARED AT THE TOP - NEVER CONDITIONAL
   const [location] = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -19,6 +19,7 @@ export default function StoryPage() {
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
   const [autoRefreshTrigger, setAutoRefreshTrigger] = useState(0);
   const [characterIdentity, setCharacterIdentity] = useState<CharacterIdentity | null>(null);
+  
   // Parse URL parameters
   const urlParams = new URLSearchParams(window.location.search);
   const movieId = urlParams.get('movieId');
@@ -30,9 +31,8 @@ export default function StoryPage() {
   console.log('Story page debug:', {
     location,
     pathParts,
-    storyIdFromPath,
     movieId,
-    storyId,
+    storyId: storyIdFromPath,
     isTestMode
   });
 
@@ -42,7 +42,6 @@ export default function StoryPage() {
     enabled: isTestMode && !!storyId,
     queryFn: async () => {
       console.log('Looking for test data for story:', storyId);
-      // Get test data from localStorage or session storage (set by test endpoint)
       const stored = sessionStorage.getItem(`test-story-${storyId}`);
       console.log('Found stored test data:', stored ? 'YES' : 'NO');
       if (stored) {
@@ -50,287 +49,189 @@ export default function StoryPage() {
         console.log('Parsed test data:', parsed);
         return parsed;
       }
-      throw new Error('Test data not found');
-    },
+      return null;
+    }
   });
 
-  // First, try to get stories by movie ID (when coming from library)
+  // Get stories for the current movie
   const { data: stories, isLoading: storiesLoading } = useQuery<Story[]>({
-    queryKey: [`/api/movies/${storyIdFromPath}/stories`],
-    enabled: !!storyIdFromPath && !isTestMode,
+    queryKey: [`/api/movies/${movieId}/stories`],
+    enabled: !!movieId && !isTestMode,
     queryFn: async () => {
-      console.log(`Fetching stories for movie ID: ${storyIdFromPath}`);
-      const response = await fetch(`/api/movies/${storyIdFromPath}/stories?t=${Date.now()}`);
-      if (!response.ok) throw new Error('Failed to fetch stories for movie');
-      return response.json();
-    },
+      console.log('Fetching stories for movieId:', movieId);
+      return await apiRequest("GET", `/api/movies/${movieId}/stories`);
+    }
   });
 
-  // If we have a specific story ID in query params, fetch that story directly
+  // Get specific story data
+  const currentStoryId = storyId || (stories && stories.length > 0 ? stories[0].id.toString() : null);
   const { data: story, isLoading: storyLoading, refetch: refetchStory } = useQuery<Story>({
-    queryKey: [`/api/stories/${storyId || 'none'}`],
-    enabled: !!storyId && !storyIdFromPath && !isTestMode,
+    queryKey: [`/api/stories/${currentStoryId}`, autoRefreshTrigger],
+    enabled: !!currentStoryId,
     queryFn: async () => {
-      const response = await fetch(`/api/stories/${storyId}?t=${Date.now()}`);
-      if (!response.ok) throw new Error('Failed to fetch story');
-      return response.json();
+      console.log('Fetching story data for ID:', currentStoryId);
+      
+      const cached = queryClient.getQueryData([`/api/stories/${currentStoryId}`]);
+      if (cached && autoRefreshTrigger === 0) {
+        console.log('Using cached story data');
+        return cached;
+      }
+      
+      try {
+        const response = await apiRequest("GET", `/api/stories/${currentStoryId}`);
+        console.log('Fetched fresh story data:', response);
+        return response;
+      } catch (error) {
+        console.error('Error fetching story:', error);
+        throw error;
+      }
     },
+    staleTime: autoRefreshTrigger > 0 ? 0 : 30000,
+    gcTime: 300000
   });
 
-  // Handle currentStory for test mode
-  let currentStory;
-  let currentStoryId;
-  
-  if (isTestMode && testData) {
-    // In test mode, create a mock story object from test data
-    currentStory = {
-      id: testData.storyId,
-      title: testData.title,
-      description: testData.description,
-      scenes: [testData.previewScene], // Use the preview scene
-      movieId: 0, // Not applicable in test mode
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    currentStoryId = testData.storyId.toString();
-  } else {
-    currentStory = story || stories?.[0];
-    currentStoryId = currentStory?.id?.toString() || storyId || '1';
-  }
-
+  // Get or create player progress
   const { data: progress, isLoading: progressLoading, refetch: refetchProgress } = useQuery<StoryProgress>({
-    queryKey: [`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress`],
-    enabled: !!currentPlayer && !!currentStoryId && !isTestMode,
+    queryKey: [`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`, autoRefreshTrigger],
+    enabled: !!currentPlayer?.id && !!currentStoryId && !isTestMode,
     queryFn: async () => {
-      const response = await fetch(`/api/players/${currentPlayer?.id || 1}/stories/${currentStoryId}/progress?t=${Date.now()}`);
-      if (!response.ok) throw new Error('Failed to fetch progress');
-      return response.json();
-    },
+      return await apiRequest("GET", `/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`);
+    }
   });
 
-  // Create progress mutation - at top level
   const createProgressMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch(`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          playerId: currentPlayer?.id,
-          storyId: parseInt(currentStoryId),
-          currentScene: 1,
-          decisions: [], // Required array field for decision history
-          emotionalState: {
-            suspicion: 0, trust: 50, determination: 40, fear: 0,
-            confidence: 60, honor: 70, influence: 30, reputation: 50
-          },
-          progressPercentage: 0,
-          stats: {
-            decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
-            legendaryActs: 0, generationalImpact: 0
-          }
-        })
-      });
-      if (!response.ok) throw new Error('Failed to create progress');
-      return response.json();
+    mutationFn: async (progressData: any) => {
+      console.log('Creating story progress with data:', progressData);
+      return await apiRequest("POST", `/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`, progressData);
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Progress created successfully:', data);
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`] 
+      });
       refetchProgress();
+    },
+    onError: (error) => {
+      console.error('Error creating progress:', error);
       toast({
-        title: "Story Started",
-        description: "Your adventure begins...",
+        title: "Error",
+        description: "Failed to initialize story progress",
+        variant: "destructive",
       });
     }
   });
 
   const makeDecisionMutation = useMutation({
-    mutationFn: async ({ choice }: { choice: Choice }) => {
-      console.log('=== MUTATION STARTED ===');
-      console.log('Choice selected:', choice.text);
-      console.log('Current player:', currentPlayer?.id);
-      console.log('Current story ID:', currentStoryId);
-      console.log('Progress ID:', progress?.id);
-      
-      try {
-        const decisionResponse = await fetch(`/api/stories/${currentStoryId}/decisions`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            playerId: currentPlayer?.id,
-            storyProgressId: progress?.id,
-            sceneId: progress?.currentScene || 1,
-            choiceId: choice.id,
-            choiceText: choice.text,
-            emotionalImpact: choice.emotionalImpact || {}
-          }),
+    mutationFn: async ({ choice, customChoice }: { choice?: Choice; customChoice?: string }) => {
+      const progressId = progress?.id;
+      if (!progressId) throw new Error('No progress found');
+
+      if (customChoice) {
+        return await apiRequest("POST", `/api/stories/${currentStoryId}/custom-choice`, {
+          progressId,
+          customText: customChoice,
+          sceneContext: currentScene?.content || ''
         });
-
-        if (!decisionResponse.ok) {
-          const errorData = await decisionResponse.text();
-          throw new Error(`Decision failed: ${errorData}`);
-        }
-
-        console.log('Making next scene API call...');
-        
-        // Add timeout to prevent infinite hanging
-        const timeoutController = new AbortController();
-        const timeoutId = setTimeout(() => timeoutController.abort(), 45000); // 45 second timeout
-        
-        const nextSceneResponse = await fetch(`/api/stories/${currentStoryId}/next-scene`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: timeoutController.signal,
-          body: JSON.stringify({
-            currentScene: {
-              id: progress?.currentScene || 1,
-              title: "Current Scene", 
-              location: "Current Location", 
-              narrative: "Current narrative",
-              choices: [choice],
-            },
-            chosenAction: choice,
-            emotionalState: progress?.emotionalState || {
-              suspicion: 0, trust: 50, determination: 40, fear: 0,
-              confidence: 60, honor: 70, influence: 30, reputation: 50
-            },
-            playerStats: progress?.stats || {
-              decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
-              legendaryActs: 0, generationalImpact: 0
-            },
-            storyContext: currentStory?.description || "Story context"
-          }),
+      } else if (choice) {
+        return await apiRequest("POST", `/api/stories/${currentStoryId}/decisions`, {
+          progressId,
+          choiceId: choice.id,
+          choiceText: choice.text,
+          emotionalImpact: choice.emotionalImpact,
+          storyImpact: choice.storyImpact,
+          sceneId: currentScene?.id
         });
-        
-        clearTimeout(timeoutId);
-        console.log('Next scene API call completed, status:', nextSceneResponse.status);
-
-        if (!nextSceneResponse.ok) {
-          const errorData = await nextSceneResponse.text();
-          throw new Error(`Next scene failed: ${errorData}`);
-        }
-
-        console.log('Both API calls successful, parsing responses...');
-        const decisionData = await decisionResponse.json();
-        const nextSceneData = await nextSceneResponse.json();
-        console.log('Next scene data received:', nextSceneData?.title || 'No title');
-        
-        // Update story progress with new scene
-        if (nextSceneData && progress) {
-          const updateProgressResponse = await fetch(`/api/progress/${progress.id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              currentScene: (progress.currentScene || 1) + 1,
-              progressPercentage: Math.min(100, (progress.progressPercentage || 0) + 10)
-            })
-          });
-          
-          if (!updateProgressResponse.ok) {
-            console.warn('Failed to update progress, but continuing');
-          }
-        }
-        
-        return { decision: decisionData, nextScene: nextSceneData };
-      } catch (error) {
-        console.error('Mutation error details:', error);
-        throw error;
       }
     },
-    onSuccess: (data, variables) => {
-      try {
-        setChoiceHistory(prev => [...prev, variables.choice]);
-        
-        console.log('Choice made successfully, triggering immediate progression...');
-        
-        // Immediately update cache with new scene data if available
-        if (data.nextScene && currentStoryId) {
-          const currentStoryData = queryClient.getQueryData([`/api/stories/${currentStoryId}`]);
+    onSuccess: (data) => {
+      console.log('Decision recorded:', data);
+      
+      if (data.newScene) {
+        queryClient.setQueryData([`/api/stories/${currentStoryId}`, autoRefreshTrigger], (oldData: any) => {
+          if (!oldData) return oldData;
           
-          if (currentStoryData && typeof currentStoryData === 'object') {
-            // Parse existing scenes
-            const existingScenes = Array.isArray((currentStoryData as any).scenes) 
-              ? (currentStoryData as any).scenes 
-              : typeof (currentStoryData as any).scenes === 'string' 
-                ? JSON.parse((currentStoryData as any).scenes) 
-                : [];
-            
-            // Add new scene to the end
-            const updatedScenes = [...existingScenes, data.nextScene];
-            
-            // Update the cache with new scenes
-            queryClient.setQueryData([`/api/stories/${currentStoryId}`], {
-              ...(currentStoryData as any),
-              scenes: updatedScenes
-            });
-          }
-        }
-        
-        // Also update progress cache to reflect current scene change
-        if (progress && currentPlayer) {
-          const updatedProgress = {
-            ...progress,
-            currentScene: (progress.currentScene || 1) + 1,
-            progressPercentage: Math.min(100, (progress.progressPercentage || 0) + 10)
+          const updatedScenes = Array.isArray(oldData.scenes) 
+            ? [...oldData.scenes, data.newScene]
+            : typeof oldData.scenes === 'string'
+              ? [...JSON.parse(oldData.scenes), data.newScene]
+              : [data.newScene];
+          
+          return {
+            ...oldData,
+            scenes: updatedScenes
           };
-          
-          queryClient.setQueryData([`/api/progress/${currentPlayer.id}/${currentStoryId}`], updatedProgress);
-        }
-        
-        // Trigger immediate refresh without delay
-        setAutoRefreshTrigger(prev => prev + 1);
-        
-        toast({
-          title: "Choice Made",
-          description: "Your story continues...",
-        });
-      } catch (error) {
-        console.error('Success handler error:', error);
-        toast({
-          title: "Error",
-          description: "Story progression failed. Please refresh the page.",
-          variant: "destructive",
         });
       }
+      
+      if (data.progress) {
+        queryClient.setQueryData([`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`, autoRefreshTrigger], data.progress);
+      }
+      
+      setTimeout(() => {
+        setAutoRefreshTrigger(prev => prev + 1);
+      }, 500);
     },
     onError: (error) => {
-      console.error('Decision error:', error);
+      console.error('Error making decision:', error);
       toast({
         title: "Error",
-        description: "Failed to process your choice. Please try again.",
+        description: "Failed to record your choice",
         variant: "destructive",
       });
-    },
+    }
   });
 
-  // Auto-create progress if it doesn't exist
-  useEffect(() => {
-    if (currentStory && currentPlayer && !progress && !progressLoading && !createProgressMutation.isPending) {
-      createProgressMutation.mutate();
-    }
-  }, [currentStory, currentPlayer, progress, progressLoading]);
-
-  // Auto-refresh effect
+  // Auto-scroll to top when new scenes load
   useEffect(() => {
     if (autoRefreshTrigger > 0) {
-      refetchStory();
-      refetchProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [autoRefreshTrigger, refetchStory, refetchProgress]);
+  }, [autoRefreshTrigger]);
 
-  // Set character identity from progress data
+  // Parse character identity from progress data
   useEffect(() => {
     if (progress?.characterIdentity) {
-      setCharacterIdentity(progress.characterIdentity as CharacterIdentity);
+      setCharacterIdentity(progress.characterIdentity);
     }
   }, [progress]);
 
+  // Apply director palette based on story's director style
+  useEffect(() => {
+    const currentStory = isTestMode ? testData?.story : story;
+    if (currentStory) {
+      const directorStyle = (currentStory as any)?.directorStyle || 'nolan';
+      console.log('Applying director palette for:', directorStyle);
+      applyDirectorPalette(directorStyle);
+    }
+  }, [isTestMode, testData, story]);
+
+  // Character identity selection handler
   const handleIdentitySelected = (identity: CharacterIdentity) => {
+    console.log('Identity selected:', identity);
     setCharacterIdentity(identity);
-    // Refresh progress to get updated data
     refetchProgress();
   };
 
-  // Loading state
-  if (storyLoading || storiesLoading || progressLoading) {
+  // For test mode, use test data; otherwise use regular story data  
+  const currentStory = isTestMode ? testData?.story : story;
+
+  // ALL CONDITIONAL RENDERING AFTER ALL HOOKS
+  // Show loading state if no story ID available and not in test mode
+  if (!storyId && !isTestMode) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            ⟳
+          </div>
+          <p className="text-gray-300">Looking for your story...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Loading states
+  if ((!isTestMode && (storiesLoading || storyLoading || progressLoading)) || (isTestMode && testLoading)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -366,59 +267,13 @@ export default function StoryPage() {
     console.log('Showing character identity selection');
     return (
       <CharacterIdentitySelection
-        storyId={parseInt(currentStoryId)}
+        storyId={parseInt(currentStoryId || '0')}
         playerId={currentPlayer?.id || 1}
         movieTitle={currentStory?.title || "Current Story"}
         onIdentitySelected={handleIdentitySelected}
       />
     );
   }
-
-  // In test mode, don't wait for progress - only check if test data is loading
-  if (isTestMode) {
-    if (testLoading) {
-      return (
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
-              ⟳
-            </div>
-            <p className="text-gray-300">Loading test preview...</p>
-          </div>
-        </div>
-      );
-    }
-    if (testError) {
-      return (
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <p className="text-red-400">Test data not found. Please try the test button again.</p>
-          </div>
-        </div>
-      );
-    }
-  } else {
-    // Normal mode - check for progress
-    if (!progress && !createProgressMutation.isPending) {
-      return (
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
-              ⟳
-            </div>
-            <p className="text-gray-300">Initializing your story...</p>
-          </div>
-        </div>
-      );
-    }
-  }
-
-  // Apply director palette based on story's director style
-  useEffect(() => {
-    const directorStyle = (currentStory as any)?.directorStyle || 'nolan';
-    console.log('Applying director palette for:', directorStyle);
-    applyDirectorPalette(directorStyle);
-  }, [currentStory]);
 
   // Parse scenes from story data - handle test mode differently
   let scenes: Scene[] = [];
@@ -437,7 +292,7 @@ export default function StoryPage() {
         ? JSON.parse(currentStory.scenes) 
         : [];
     currentScene = scenes.find(scene => scene.id === progress?.currentScene);
-    needsNextScene = !currentScene && progress && progress.currentScene > 1;
+    needsNextScene = !currentScene && progress && (progress.currentScene || 0) > 1;
   }
 
   // Show loading during mutation
@@ -454,7 +309,51 @@ export default function StoryPage() {
     );
   }
 
-  // Show loading when waiting for next scene
+  // Create initial progress if none exists and not in test mode
+  if (!isTestMode && currentStory && currentPlayer && !progress && !progressLoading) {
+    const initialEmotionalState: EmotionalState = {
+      suspicion: 0,
+      trust: 50,
+      determination: 40,
+      fear: 0,
+      confidence: 60,
+      honor: 70,
+      influence: 30,
+      reputation: 50
+    };
+
+    const initialStats: PlayerStats = {
+      decisions: 0,
+      alliances: 0,
+      betrayals: 0,
+      discoveries: 0,
+      legendaryActs: 0,
+      generationalImpact: 0
+    };
+
+    createProgressMutation.mutate({
+      currentScene: 1,
+      progressPercentage: 0,
+      decisions: [],
+      emotionalState: initialEmotionalState,
+      stats: initialStats,
+      playerId: currentPlayer.id,
+      storyId: parseInt(currentStoryId || '0')
+    });
+
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
+            ⟳
+          </div>
+          <p className="text-gray-300">Initializing your legend...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // If we need a next scene but don't have one, show loading
   if (needsNextScene) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -462,109 +361,47 @@ export default function StoryPage() {
           <div className="w-12 h-12 bg-cinema-gold rounded-full flex items-center justify-center text-cinema-black font-bold mx-auto mb-4 animate-pulse">
             ⟳
           </div>
-          <p className="text-gray-300">Loading next scene...</p>
+          <p className="text-gray-300">Generating next chapter...</p>
         </div>
       </div>
     );
   }
 
-  // If no current scene, use the first scene
-  const sceneToDisplay = currentScene || scenes[0];
+  // Find the current scene to display
+  if (!currentScene && scenes.length > 0) {
+    currentScene = scenes[0]; // Default to first scene
+  }
 
-  if (!sceneToDisplay) {
+  if (!currentScene) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-400">No scenes available for this story</p>
+          <p className="text-red-400">Scene not found</p>
         </div>
       </div>
     );
   }
 
-  const generateTestNextScene = async (choice: Choice) => {
-    if (!testData) return;
-    
-    try {
-      // Use apiRequest for proper API calls
-      const response = await apiRequest('POST', '/api/test/next-scene', {
-        currentScene: testData.previewScene,
-        choice: choice,
-        storyContext: `${testData.title}: ${testData.description}`,
-        directorStyle: testData.directorStyle,
-        genre: testData.genre
-      });
-      
-      const nextSceneData = await response.json();
-      
-      // Update test data with the new scene
-      const updatedTestData = {
-        ...testData,
-        previewScene: nextSceneData
-      };
-      
-      // Store updated test data
-      sessionStorage.setItem(`test-story-${testData.storyId}`, JSON.stringify(updatedTestData));
-      
-      // Invalidate the test data query to trigger a refetch with updated data
-      queryClient.invalidateQueries([`/api/community/stories/${testData.storyId}/test-data`]);
-      
-      // Scroll to top to start reading the new scene
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (error) {
-      console.error('Failed to generate next scene:', error);
-      toast({
-        title: "Scene Generation Error",
-        description: "Could not generate next scene. Please try again.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleChoice = (choice: Choice) => {
-    console.log('=== HANDLE CHOICE CALLED ===');
-    console.log('Choice:', choice.text);
-    console.log('Choice ID:', choice.id);
-    console.log('Is test mode?', isTestMode);
-    
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    
-    if (isTestMode) {
-      // In test mode, generate a follow-up scene to show story progression
-      toast({
-        title: "Test Mode - Generating Next Scene",
-        description: "Creating next scene to show how your story continues...",
-        variant: "default",
-      });
-      
-      // Generate a follow-up scene using the test story API
-      generateTestNextScene(choice);
-      return;
-    }
-    
-    makeDecisionMutation.mutate({ choice });
-  };
+  // Extract current emotional state and stats from progress
+  const currentEmotionalState: EmotionalState = (progress?.emotionalState || {}) as EmotionalState;
+  const currentStats: PlayerStats = (progress?.stats || {}) as PlayerStats;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black">
-      <MoodPalette 
-        emotionalState={progress?.emotionalState || {
-          suspicion: 0, trust: 50, determination: 40, fear: 0,
-          confidence: 60, honor: 70, influence: 30, reputation: 50
-        }}
-      />
+    <div className="min-h-screen bg-cinema-black">
       <EnhancedStoryScene
-        scene={sceneToDisplay}
-        emotionalState={progress?.emotionalState || {
-          suspicion: 0, trust: 50, determination: 40, fear: 0,
-          confidence: 60, honor: 70, influence: 30, reputation: 50
+        scene={currentScene}
+        emotionalState={currentEmotionalState}
+        playerStats={currentStats}
+        characterIdentity={characterIdentity}
+        onChoiceSelected={(choice) => {
+          console.log('Choice selected:', choice);
+          makeDecisionMutation.mutate({ choice });
         }}
-        stats={progress?.stats || {
-          decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
-          legendaryActs: 0, generationalImpact: 0
+        onCustomChoice={(customText) => {
+          console.log('Custom choice submitted:', customText);
+          makeDecisionMutation.mutate({ customChoice: customText });
         }}
-        progress={progress?.progressPercentage || 0}
-        onChoiceSelect={handleChoice}
-        isLoading={makeDecisionMutation.isPending}
+        isTestMode={isTestMode}
       />
     </div>
   );
