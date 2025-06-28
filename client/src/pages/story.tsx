@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
+import { PlayerIdentityForm } from "@/components/player-identity-form";
+import { StoryAtmosphere } from "@/components/story-atmosphere";
 import { useToast } from "@/hooks/use-toast";
 import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats } from "@shared/schema";
 
@@ -14,6 +16,12 @@ export default function StoryPage() {
   const { currentPlayer } = useGameStore();
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
   const [autoRefreshTrigger, setAutoRefreshTrigger] = useState(0);
+  const [playerIdentity, setPlayerIdentity] = useState<{
+    name: string;
+    origin: string;
+    motivation: string;
+  } | null>(null);
+  const [showIdentityForm, setShowIdentityForm] = useState(true);
 
   // Parse URL parameters
   const urlParams = new URLSearchParams(window.location.search);
@@ -152,10 +160,20 @@ export default function StoryPage() {
 
   // Auto-create progress if it doesn't exist
   useEffect(() => {
-    if (currentStory && currentPlayer && !progress && !progressLoading && !createProgressMutation.isPending) {
+    if (currentStory && currentPlayer && !progress && !progressLoading && !createProgressMutation.isPending && playerIdentity) {
       createProgressMutation.mutate();
     }
-  }, [currentStory, currentPlayer, progress, progressLoading]);
+  }, [currentStory, currentPlayer, progress, progressLoading, playerIdentity]);
+
+  // Handle identity form submission
+  const handleIdentitySubmit = (identity: { name: string; origin: string; motivation: string }) => {
+    setPlayerIdentity(identity);
+    setShowIdentityForm(false);
+    toast({
+      title: "Identity Recorded",
+      description: `Welcome to the story, ${identity.name}`,
+    });
+  };
 
   // Auto-refresh effect
   useEffect(() => {
@@ -187,6 +205,11 @@ export default function StoryPage() {
         </div>
       </div>
     );
+  }
+
+  // Show identity form if player hasn't defined themselves yet
+  if (showIdentityForm) {
+    return <PlayerIdentityForm onSubmit={handleIdentitySubmit} movieTitle={currentStory.title} />;
   }
 
   if (!progress && !createProgressMutation.isPending) {
@@ -257,22 +280,33 @@ export default function StoryPage() {
     makeDecisionMutation.mutate({ choice });
   };
 
+  const defaultEmotionalState: EmotionalState = {
+    suspicion: 0, trust: 50, determination: 40, fear: 0,
+    confidence: 60, honor: 70, influence: 30, reputation: 50
+  };
+
+  const defaultPlayerStats: PlayerStats = {
+    decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
+    legendaryActs: 0, generationalImpact: 0
+  };
+
+  const currentEmotionalState: EmotionalState = (progress?.emotionalState as EmotionalState) || defaultEmotionalState;
+  const currentPlayerStats: PlayerStats = (progress?.stats as PlayerStats) || defaultPlayerStats;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black">
+    <StoryAtmosphere 
+      emotionalState={currentEmotionalState}
+      directorStyle="nolan"
+    >
       <EnhancedStoryScene
         scene={sceneToDisplay}
-        emotionalState={progress?.emotionalState || {
-          suspicion: 0, trust: 50, determination: 40, fear: 0,
-          confidence: 60, honor: 70, influence: 30, reputation: 50
-        }}
-        playerStats={progress?.stats || {
-          decisions: 0, alliances: 0, betrayals: 0, discoveries: 0,
-          legendaryActs: 0, generationalImpact: 0
-        }}
-        choiceHistory={choiceHistory}
-        storyId={parseInt(currentStoryId)}
-        onChoice={handleChoice}
+        emotionalState={currentEmotionalState}
+        stats={currentPlayerStats}
+        progress={(progress?.currentScene || 1) * 10}
+        onChoiceSelect={handleChoice}
+        isLoading={makeDecisionMutation.isPending}
+        directorStyle="nolan"
       />
-    </div>
+    </StoryAtmosphere>
   );
 }
