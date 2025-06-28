@@ -163,38 +163,43 @@ export function CharacterIdentitySelection({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              {Array.isArray(identityChoices) && identityChoices.map((identity: any, index: number) => (
-                <Card 
-                  key={identity.id} 
-                  className="bg-gray-900 border-gray-700 hover:border-cinema-gold transition-colors cursor-pointer"
-                  onClick={() => handleSelectIdentity(identity)}
-                >
-                  <CardHeader>
-                    <CardTitle className="text-cinema-gold text-xl">
-                      {identity.name}
-                    </CardTitle>
-                    <CardDescription className="text-gray-400">
-                      {identity.description}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="text-white">
-                    <div className="space-y-2 text-sm">
-                      <div>
-                        <span className="font-semibold text-cinema-gold">Origin:</span> {identity.origin}
+              {(() => {
+                console.log('Identity choices data:', identityChoices);
+                console.log('Is array?', Array.isArray(identityChoices));
+                if (!Array.isArray(identityChoices)) return null;
+                return identityChoices.map((identity: any, index: number) => (
+                  <Card 
+                    key={identity.id} 
+                    className="bg-gray-900 border-gray-700 hover:border-cinema-gold transition-colors cursor-pointer"
+                    onClick={() => handleSelectIdentity(identity)}
+                  >
+                    <CardHeader>
+                      <CardTitle className="text-cinema-gold text-xl">
+                        {identity.name}
+                      </CardTitle>
+                      <CardDescription className="text-gray-400">
+                        {identity.description}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-white">
+                      <div className="space-y-2 text-sm">
+                        <div>
+                          <span className="font-semibold text-cinema-gold">Origin:</span> {identity.origin}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-cinema-gold">Background:</span> {identity.background}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-cinema-gold">Motivation:</span> {identity.motivation}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-cinema-gold">Trait:</span> {identity.personalityTrait}
+                        </div>
                       </div>
-                      <div>
-                        <span className="font-semibold text-cinema-gold">Background:</span> {identity.background}
-                      </div>
-                      <div>
-                        <span className="font-semibold text-cinema-gold">Motivation:</span> {identity.motivation}
-                      </div>
-                      <div>
-                        <span className="font-semibold text-cinema-gold">Trait:</span> {identity.personalityTrait}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                ));
+              })()}
             </div>
           )
         ) : (
