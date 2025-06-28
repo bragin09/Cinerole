@@ -48,12 +48,22 @@ export function CharacterIdentitySelection({
   // Set character identity mutation
   const setIdentityMutation = useMutation({
     mutationFn: async (identity: CharacterIdentity) => {
-      return await apiRequest("POST", `/api/stories/${storyId}/set-identity`, {
+      console.log('Making API request to set identity:', {
+        url: `/api/stories/${storyId}/set-identity`,
+        payload: { playerId, characterIdentity: identity }
+      });
+      
+      const result = await apiRequest("POST", `/api/stories/${storyId}/set-identity`, {
         playerId,
         characterIdentity: identity
       });
+      
+      console.log('API response:', result);
+      return result;
     },
     onSuccess: (data, identity) => {
+      console.log('Identity mutation succeeded:', data, identity);
+      
       // Invalidate progress cache to refresh character identity
       queryClient.invalidateQueries({ 
         queryKey: [`/api/players/${playerId}/stories/${storyId}/progress`] 
@@ -66,6 +76,7 @@ export function CharacterIdentitySelection({
       onIdentitySelected(identity);
     },
     onError: (error) => {
+      console.error('Identity mutation failed:', error);
       toast({
         title: "Error",
         description: "Failed to set character identity",
@@ -75,6 +86,9 @@ export function CharacterIdentitySelection({
   });
 
   const handleSelectIdentity = (identity: any) => {
+    console.log('Identity selected:', identity);
+    console.log('Story ID:', storyId, 'Player ID:', playerId);
+    
     const characterIdentity: CharacterIdentity = {
       name: identity.name,
       origin: identity.origin,
@@ -85,6 +99,8 @@ export function CharacterIdentitySelection({
       description: identity.description || "A unique character approach",
       traits: identity.traits || ["Unique", "Adaptable", "Determined"]
     };
+    
+    console.log('Sending character identity:', characterIdentity);
     setIdentityMutation.mutate(characterIdentity);
   };
 
