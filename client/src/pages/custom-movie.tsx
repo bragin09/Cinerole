@@ -317,7 +317,7 @@ export default function CustomMovie() {
                 </div>
               </div>
 
-              <div className="mt-8 flex justify-center">
+              <div className="mt-8 flex flex-col items-center space-y-4">
                 <Button 
                   onClick={() => {
                     console.log("BUTTON CLICK REGISTERED");
@@ -334,6 +334,21 @@ export default function CustomMovie() {
                   ) : (
                     "Begin Your Legend"
                   )}
+                </Button>
+                
+                {/* Debug Test Button */}
+                <Button 
+                  onClick={() => {
+                    console.log("DIRECT NAVIGATION TEST...");
+                    const testUrl = `/story?story=${customMovie?.id || 1}`;
+                    console.log("Test URL:", testUrl);
+                    window.location.href = testUrl;
+                  }}
+                  size="sm"
+                  variant="outline"
+                  className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                >
+                  DEBUG: Direct Story Page
                 </Button>
               </div>
             </CardContent>
