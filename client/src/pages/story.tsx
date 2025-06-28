@@ -121,9 +121,12 @@ export default function StoryPage() {
     }
   });
 
+  const [isGeneratingOpening, setIsGeneratingOpening] = useState(false);
+  
   const generateOpeningSceneMutation = useMutation({
     mutationFn: async () => {
       console.log('Generating opening scene for story:', currentStoryId);
+      setIsGeneratingOpening(true);
       return await apiRequest("POST", `/api/stories/${currentStoryId}/generate-opening`, {
         playerId: currentPlayer?.id,
         movieTitle: currentStory?.title || "Custom Movie",
@@ -135,24 +138,13 @@ export default function StoryPage() {
       console.log('Opening scene generated:', data);
       
       if (data.openingScene) {
-        // Update story data with the new opening scene
-        queryClient.setQueryData([`/api/stories/${currentStoryId}`, autoRefreshTrigger], (oldData: any) => {
-          if (!oldData) return oldData;
-          
-          return {
-            ...oldData,
-            scenes: [data.openingScene]
-          };
-        });
-        
-        // Trigger a refresh to show the new scene
-        setTimeout(() => {
-          setAutoRefreshTrigger(prev => prev + 1);
-        }, 500);
+        // Force page reload to show the new content
+        window.location.reload();
       }
     },
     onError: (error) => {
       console.error('Error generating opening scene:', error);
+      setIsGeneratingOpening(false);
       toast({
         title: "Error",
         description: "Failed to generate opening scene",
@@ -413,13 +405,13 @@ export default function StoryPage() {
   }
 
   // If no scenes exist and we have character identity, generate opening scene
-  if (!currentScene && scenes.length === 0 && characterIdentity && progress && !generateOpeningSceneMutation.isPending) {
+  if (!currentScene && scenes.length === 0 && characterIdentity && progress && !generateOpeningSceneMutation.isPending && !isGeneratingOpening) {
     console.log('No scenes found, generating opening scene with character identity:', characterIdentity);
     generateOpeningSceneMutation.mutate();
   }
 
   // Show loading while generating opening scene
-  if (generateOpeningSceneMutation.isPending) {
+  if (generateOpeningSceneMutation.isPending || isGeneratingOpening) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
