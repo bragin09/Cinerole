@@ -136,7 +136,14 @@ Example format:
         cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
       }
 
-      return JSON.parse(cleanContent);
+      const movieData = JSON.parse(cleanContent);
+      console.log("Movie data parsed:", movieData);
+      
+      // Add a cinematic poster image URL - bypassing the broken poster generation endpoint
+      movieData.image = `https://images.unsplash.com/photo-1489599005989-37c5709c5dd4?w=400&h=600&fit=crop&auto=format&q=80`;
+      console.log("Movie data with poster URL:", movieData);
+      
+      return movieData;
     } catch (error) {
       console.error('AI Movie Generation Error:', error);
       throw new Error('Failed to generate movie with AI');
