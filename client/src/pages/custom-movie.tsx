@@ -139,19 +139,8 @@ export default function CustomMovie() {
     try {
       console.log("Creating custom movie with poster...");
       
-      // Generate movie poster first
+      // Generate custom movie (includes poster generation)
       setIsGeneratingPoster(true);
-      const posterResponse = await apiRequest("POST", "/api/generate-movie-poster", {
-        movieTitle: movieTitle.trim(),
-        directorStyle: selectedDirector,
-        genre: "Drama", // Default genre for now
-        characterIdentity: characterIdentity
-      });
-      const posterData = await posterResponse.json();
-      setMoviePosterUrl(posterData.posterUrl);
-      setIsGeneratingPoster(false);
-
-      // Create the custom movie with extended timeout
       console.log("Making custom movie request...", {
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
@@ -169,6 +158,8 @@ export default function CustomMovie() {
       console.log("Movie data received:", movieData);
       setCustomMovie(movieData.movie);
       setCustomStory(movieData.story);
+      setMoviePosterUrl(movieData.movie.imageUrl);
+      setIsGeneratingPoster(false);
       
       toast({
         title: "Movie Generated!",
