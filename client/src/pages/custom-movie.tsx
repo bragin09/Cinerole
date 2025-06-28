@@ -11,6 +11,8 @@ import { Film, Sparkles, Wand2, Clapperboard, Camera } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
+import { SubscriptionGate, InlineUpgradePrompt } from "@/components/subscription-gate";
+import { useSubscription } from "@/hooks/use-subscription";
 import type { Movie, Story, Player, DirectorStyle } from "@shared/schema";
 
 const directorStyles = [
@@ -34,6 +36,7 @@ const storyFormats = [
 export default function CustomMovie() {
   const [, setLocation] = useLocation();
   const { currentPlayer, setCurrentPlayer } = useGameStore();
+  const { canAccess } = useSubscription();
   const [movieTitle, setMovieTitle] = useState("");
   const [selectedDirector, setSelectedDirector] = useState("nolan");
   const [selectedFormat, setSelectedFormat] = useState("original");
@@ -190,18 +193,19 @@ export default function CustomMovie() {
           </p>
         </div>
 
-        {/* Movie Input Section */}
-        <Card className="max-w-2xl mx-auto mb-8 bg-gray-800/50 border-cinema-gold/20">
-          <CardHeader>
-            <CardTitle className="text-2xl text-cinema-gold flex items-center">
-              <Film className="h-6 w-6 mr-2" />
-              What movie would you like to experience?
-            </CardTitle>
-            <CardDescription className="text-gray-400">
-              Type any movie title - from classics to modern films to movies that don't exist yet
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
+        {/* Movie Input Section with Subscription Gate */}
+        <SubscriptionGate feature="canCreateCustomMovies">
+          <Card className="max-w-2xl mx-auto mb-8 bg-gray-800/50 border-cinema-gold/20">
+            <CardHeader>
+              <CardTitle className="text-2xl text-cinema-gold flex items-center">
+                <Film className="h-6 w-6 mr-2" />
+                What movie would you like to experience?
+              </CardTitle>
+              <CardDescription className="text-gray-400">
+                Type any movie title - from classics to modern films to movies that don't exist yet
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
             <div className="space-y-4">
               <div className="space-y-2">
                 <Input
@@ -305,6 +309,7 @@ export default function CustomMovie() {
             </Button>
           </CardContent>
         </Card>
+        </SubscriptionGate>
 
         {/* Generated Movie Display */}
         {customMovie && (
@@ -394,7 +399,7 @@ export default function CustomMovie() {
                   key={example}
                   variant="outline"
                   onClick={() => setMovieTitle(example)}
-                  className="border-gray-600 hover:border-cinema-gold hover:text-cinema-gold"
+                  className="border-gray-600 hover:border-cinema-gold hover:text-cinema-gold text-white bg-gray-800/50 hover:bg-gray-700/70 font-medium transition-all duration-300"
                 >
                   {example}
                 </Button>

@@ -25,6 +25,16 @@ export const players = pgTable("players", {
   name: text("name").notNull(),
   initials: text("initials").notNull(),
   currentStoryId: integer("current_story_id"),
+  email: text("email"),
+  credits: integer("credits").default(100),
+  totalCreditsEarned: integer("total_credits_earned").default(100),
+  totalCreditsSpent: integer("total_credits_spent").default(0),
+  lastCreditRefresh: timestamp("last_credit_refresh").defaultNow(),
+  subscriptionTier: text("subscription_tier").notNull().default("explorer"), // explorer (free), creator, legend
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  subscriptionStatus: text("subscription_status").default("inactive"), // active, canceled, past_due, etc.
+  subscriptionEndDate: timestamp("subscription_end_date"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -47,6 +57,16 @@ export const decisions = pgTable("decisions", {
   choiceId: text("choice_id").notNull(),
   choiceText: text("choice_text").notNull(),
   emotionalImpact: jsonb("emotional_impact").notNull(),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+export const creditTransactions = pgTable("credit_transactions", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id").notNull(),
+  amount: integer("amount").notNull(), // positive for earned, negative for spent
+  type: text("type").notNull(), // "monthly_refresh", "daily_login", "premium_movie", "custom_choice", "purchase", etc.
+  description: text("description").notNull(),
+  movieId: integer("movie_id"), // if transaction is related to a specific movie
   timestamp: timestamp("timestamp").defaultNow(),
 });
 
@@ -73,17 +93,24 @@ export const insertDecisionSchema = createInsertSchema(decisions).omit({
   timestamp: true,
 });
 
+export const insertCreditTransactionSchema = createInsertSchema(creditTransactions).omit({
+  id: true,
+  timestamp: true,
+});
+
 export type Movie = typeof movies.$inferSelect;
 export type Story = typeof stories.$inferSelect;
 export type Player = typeof players.$inferSelect;
 export type StoryProgress = typeof storyProgress.$inferSelect;
 export type Decision = typeof decisions.$inferSelect;
+export type CreditTransaction = typeof creditTransactions.$inferSelect;
 
 export type InsertMovie = z.infer<typeof insertMovieSchema>;
 export type InsertStory = z.infer<typeof insertStorySchema>;
 export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
 export type InsertStoryProgress = z.infer<typeof insertStoryProgressSchema>;
 export type InsertDecision = z.infer<typeof insertDecisionSchema>;
+export type InsertCreditTransaction = z.infer<typeof insertCreditTransactionSchema>;
 
 // Enhanced narrative engine types
 export interface Scene {

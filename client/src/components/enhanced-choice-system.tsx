@@ -140,31 +140,31 @@ export function EnhancedChoiceSystem({
         {choices.map((choice, index) => (
           <Card 
             key={choice.id} 
-            className={`bg-gray-800/50 border-gray-600 hover:border-cinema-gold/50 transition-all duration-300 cursor-pointer transform hover:scale-105 ${
+            className={`bg-gray-800/80 border-gray-600 hover:border-cinema-gold/70 transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-lg hover:shadow-cinema-gold/20 ${
               isLoading ? 'opacity-50 pointer-events-none' : ''
             }`}
             onClick={() => !isLoading && onChoiceSelect(choice)}
           >
-            <CardHeader className="pb-3">
+            <CardHeader className="pb-4">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <CardTitle className="text-lg text-gray-100 mb-2 flex items-center">
+                  <CardTitle className="text-lg text-white font-semibold mb-3 flex items-center leading-relaxed">
                     <span className="text-2xl mr-3">{getTypeIcon(choice.type)}</span>
                     {choice.text}
                   </CardTitle>
-                  <CardDescription className="text-gray-300">
+                  <CardDescription className="text-gray-200 text-base leading-relaxed">
                     {choice.description}
                   </CardDescription>
                 </div>
                 <div className="flex flex-col items-end space-y-2 ml-4">
                   <Badge 
                     variant="outline" 
-                    className={`${getRiskColor(choice.riskLevel)} border-opacity-60`}
+                    className={`${getRiskColor(choice.riskLevel)} border-opacity-80 font-medium`}
                   >
                     {getRiskIcon(choice.riskLevel)}
                     <span className="ml-1 capitalize">{choice.riskLevel} Risk</span>
                   </Badge>
-                  <Badge variant="outline" className="border-gray-500 text-gray-400 capitalize">
+                  <Badge variant="outline" className="border-gray-400 text-gray-200 capitalize font-medium">
                     {choice.type}
                   </Badge>
                 </div>
@@ -175,14 +175,14 @@ export function EnhancedChoiceSystem({
                 {/* Emotional Impact */}
                 {Object.keys(choice.emotionalImpact).length > 0 && (
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-400 mb-2">Emotional Impact</h4>
+                    <h4 className="text-sm font-semibold text-gray-300 mb-2">Emotional Impact</h4>
                     <div className="flex flex-wrap gap-2">
                       {Object.entries(choice.emotionalImpact).map(([emotion, value]) => (
                         <Badge 
                           key={emotion} 
                           variant="secondary" 
-                          className={`text-xs ${
-                            value > 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'
+                          className={`text-xs font-medium ${
+                            value > 0 ? 'bg-green-800/40 text-green-300 border-green-600/50' : 'bg-red-800/40 text-red-300 border-red-600/50'
                           }`}
                         >
                           {emotion} {value > 0 ? '+' : ''}{value}
@@ -195,8 +195,8 @@ export function EnhancedChoiceSystem({
                 {/* Butterfly Effect Preview */}
                 {choice.butterflyEffect && (
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-400 mb-2">Consequences</h4>
-                    <p className="text-xs text-gray-500 italic">
+                    <h4 className="text-sm font-semibold text-gray-300 mb-2">Consequences</h4>
+                    <p className="text-sm text-gray-300 italic leading-relaxed">
                       "{choice.butterflyEffect.shortTerm}"
                     </p>
                   </div>
@@ -233,12 +233,12 @@ export function EnhancedChoiceSystem({
             <Button
               onClick={() => setShowCustomInput(true)}
               variant="outline"
-              className="w-full py-6 border-cinema-gold/30 hover:border-cinema-gold hover:bg-cinema-gold/10 text-cinema-gold"
+              className="w-full py-6 border-cinema-gold/30 hover:border-cinema-gold hover:bg-cinema-gold/10 text-cinema-gold hover:text-cinema-black transition-colors"
               disabled={isLoading}
             >
-              <Pen className="h-5 w-5 mr-2" />
-              <span className="text-lg">Forge Your Own Path</span>
-              <Sparkles className="h-5 w-5 ml-2" />
+              <Pen className="h-5 w-5 mr-2 text-cinema-gold" />
+              <span className="text-lg font-semibold text-cinema-gold">Forge Your Own Path</span>
+              <Sparkles className="h-5 w-5 ml-2 text-cinema-gold" />
             </Button>
           ) : (
             <Card className="bg-gray-800/50 border-cinema-gold/30">
@@ -260,7 +260,7 @@ export function EnhancedChoiceSystem({
                     placeholder="e.g., Challenge the villain to single combat, Seek ancient wisdom from the oracle..."
                     value={customChoiceText}
                     onChange={(e) => setCustomChoiceText(e.target.value)}
-                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold"
+                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-500"
                   />
                 </div>
                 
@@ -272,7 +272,7 @@ export function EnhancedChoiceSystem({
                     placeholder="Describe the motivation or details behind your choice..."
                     value={customChoiceDescription}
                     onChange={(e) => setCustomChoiceDescription(e.target.value)}
-                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold min-h-[80px]"
+                    className="bg-gray-900/50 border-gray-600 focus:border-cinema-gold min-h-[80px] text-white placeholder:text-gray-500"
                   />
                 </div>
 
@@ -287,7 +287,7 @@ export function EnhancedChoiceSystem({
                   <Button
                     onClick={() => setShowCustomInput(false)}
                     variant="outline"
-                    className="border-gray-600 hover:border-gray-500"
+                    className="border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white"
                   >
                     Cancel
                   </Button>

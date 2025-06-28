@@ -1,7 +1,9 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { aiStoryService } from "./ai-service";
+import Stripe from "stripe";
 import { 
   insertPlayerSchema, 
   insertStoryProgressSchema, 
@@ -10,7 +12,66 @@ import {
   type Scene 
 } from "@shared/schema";
 
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-05-28.basil",
+});
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Stripe webhook to handle successful payments
+  app.post('/api/stripe-webhook', express.raw({type: 'application/json'}), async (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    let event;
+
+    try {
+      event = stripe.webhooks.constructEvent(req.body, sig as string, process.env.STRIPE_WEBHOOK_SECRET || '');
+    } catch (err: any) {
+      console.log(`Webhook signature verification failed.`, err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    // Handle the event
+    switch (event.type) {
+      case 'payment_intent.succeeded':
+        const paymentIntent = event.data.object;
+        console.log('Payment succeeded:', paymentIntent.id);
+        
+        // Find subscription by payment intent metadata
+        if (paymentIntent.metadata?.subscription_id) {
+          const subscription = await stripe.subscriptions.retrieve(paymentIntent.metadata.subscription_id);
+          
+          // Update subscription status in database
+          if (subscription.customer) {
+            const customer = await stripe.customers.retrieve(subscription.customer as string);
+            if (customer && !customer.deleted && customer.email) {
+              const player = await storage.getPlayerByEmail(customer.email);
+              if (player) {
+                await storage.updatePlayerSubscription(player.id, {
+                  subscriptionTier: subscription.items.data[0].price.id === process.env.STRIPE_DIRECTOR_PRICE_ID ? 'director' : 'auteur',
+                  subscriptionStatus: 'active',
+                  stripeSubscriptionId: subscription.id,
+                  subscriptionEndDate: new Date(subscription.current_period_end * 1000)
+                });
+                console.log('Updated player subscription status to active');
+              }
+            }
+          }
+        }
+        break;
+        
+      case 'invoice.payment_succeeded':
+        console.log('Invoice payment succeeded');
+        break;
+        
+      default:
+        console.log(`Unhandled event type ${event.type}`);
+    }
+
+    res.json({received: true});
+  });
   // Movies API
   app.get("/api/movies", async (req, res) => {
     try {
@@ -61,12 +122,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         storyFormat: storyFormat || "original"
       });
 
+      // Create a multi-scene story structure with the opening scene as scene 1
+      // Additional scenes will be generated dynamically as the player progresses
+      const storyScenes = [
+        { ...aiOpeningScene, id: 1 },
+        // Placeholder for dynamic scenes - will be generated via AI during gameplay
+      ];
+
       const customStory = {
         title: `The ${aiMovieData.title} Experience`,
         movieId: movie.id,
         description: `Step into the world of "${aiMovieData.title}" and make choices that will define your legend. Every decision ripples through time, shaping not just your story but the very fabric of this cinematic universe.`,
         currentScene: 1,
-        scenes: JSON.stringify([aiOpeningScene])
+        scenes: JSON.stringify(storyScenes)
       };
 
       await storage.createStory(customStory);
@@ -138,6 +206,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get player credits
+  app.get("/api/players/:id/credits", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.id);
+      const credits = await storage.getPlayerCredits(playerId);
+      res.json({ credits });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching credits: " + error.message });
+    }
+  });
+
+  // Purchase credits
+  app.post("/api/players/:id/credits/purchase", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.id);
+      const { amount, type = "purchase" } = req.body;
+      
+      const success = await storage.addCredits(
+        playerId, 
+        amount, 
+        type, 
+        `Purchased ${amount} credits`
+      );
+      
+      if (success) {
+        const newBalance = await storage.getPlayerCredits(playerId);
+        res.json({ success: true, credits: newBalance });
+      } else {
+        res.status(400).json({ message: "Failed to add credits" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: "Error purchasing credits: " + error.message });
+    }
+  });
+
+  // Spend credits
+  app.post("/api/players/:id/credits/spend", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.id);
+      const { amount, type, description, movieId } = req.body;
+      
+      const success = await storage.spendCredits(playerId, amount, type, description, movieId);
+      
+      if (success) {
+        const newBalance = await storage.getPlayerCredits(playerId);
+        res.json({ success: true, credits: newBalance });
+      } else {
+        res.status(400).json({ message: "Insufficient credits" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: "Error spending credits: " + error.message });
+    }
+  });
+
+  // Get credit transaction history
+  app.get("/api/players/:id/credits/transactions", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.id);
+      const transactions = await storage.getCreditTransactions(playerId);
+      res.json(transactions);
+    } catch (error: any) {
+      res.status(500).json({ message: "Error fetching transactions: " + error.message });
+    }
+  });
+
   // Story Progress API
   app.get("/api/players/:playerId/stories/:storyId/progress", async (req, res) => {
     try {
@@ -190,6 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/stories/:storyId/decisions", async (req, res) => {
     try {
       const storyId = parseInt(req.params.storyId);
+      console.log("Decision request body:", req.body);
       
       // Find the player's story progress
       const playerId = req.body.playerId || 1; // Default to player 1 for now
@@ -207,6 +341,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         emotionalImpact: req.body.emotionalImpact
       };
 
+      console.log("Decision data before validation:", decisionData);
       const validated = insertDecisionSchema.parse(decisionData);
       const decision = await storage.createDecision(validated);
 
@@ -225,15 +360,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updatedStats = progress.stats as any;
       updatedStats.decisions += 1;
 
+      // Advance to next scene
+      const nextSceneId = progress.currentScene + 1;
+      
       await storage.updateStoryProgress(progress.id, {
         emotionalState: updatedEmotions,
         stats: updatedStats,
-        currentScene: req.body.nextScene || progress.currentScene
+        currentScene: nextSceneId
       });
 
       res.status(201).json(decision);
     } catch (error) {
-      res.status(400).json({ message: "Invalid decision data" });
+      console.error("Decision creation error:", error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      res.status(400).json({ message: "Invalid decision data", error: errorMessage });
     }
   });
 
@@ -262,18 +402,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Story not found" });
       }
 
-      const scenes = JSON.parse(story.scenes as string) as Scene[];
-      scenes.push(nextScene);
+      const scenes = Array.isArray(story.scenes) 
+        ? story.scenes as Scene[]
+        : JSON.parse(story.scenes as string) as Scene[];
+      const newSceneWithId = { ...nextScene, id: scenes.length + 1 };
+      scenes.push(newSceneWithId);
 
-      await storage.createStory({
-        title: story.title,
-        movieId: story.movieId,
-        description: story.description,
-        currentScene: nextScene.id,
+      // Update the existing story with the new scene
+      await storage.updateStory(storyId, {
         scenes: JSON.stringify(scenes)
       });
 
-      res.json(nextScene);
+      console.log(`Added scene ${newSceneWithId.id} to story ${story.id}:`, newSceneWithId.title);
+
+      res.json(newSceneWithId);
     } catch (error) {
       console.error("Next scene generation error:", error);
       res.status(500).json({ error: "Failed to generate next scene" });
@@ -415,6 +557,237 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(player);
     } catch (error) {
       res.status(400).json({ message: "Failed to update player state" });
+    }
+  });
+
+  // Stripe subscription endpoints
+  app.post("/api/create-subscription", async (req, res) => {
+    try {
+      const { playerId, email, tier } = req.body;
+      
+      if (!playerId || !email || !tier) {
+        return res.status(400).json({ error: "Player ID, email, and tier are required" });
+      }
+
+      // Get or create player
+      let player = await storage.getPlayer(playerId);
+      if (!player) {
+        return res.status(404).json({ error: "Player not found" });
+      }
+
+      // Create or get Stripe customer
+      let customer;
+      if (player.stripeCustomerId) {
+        customer = await stripe.customers.retrieve(player.stripeCustomerId);
+      } else {
+        customer = await stripe.customers.create({
+          email: email,
+          name: player.name,
+        });
+        
+        // Update player with Stripe customer ID
+        player = await storage.updatePlayerSubscription(player.id, {
+          subscriptionTier: player.subscriptionTier,
+          stripeCustomerId: customer.id
+        });
+      }
+
+      // Define subscription prices based on tier
+      const tierPrices = {
+        director: process.env.STRIPE_DIRECTOR_PRICE_ID || 'price_director_monthly',
+        auteur: process.env.STRIPE_AUTEUR_PRICE_ID || 'price_auteur_monthly'
+      };
+
+      if (!tierPrices[tier as keyof typeof tierPrices]) {
+        return res.status(400).json({ error: "Invalid subscription tier" });
+      }
+
+      // Create subscription with payment intent
+      const subscription = await stripe.subscriptions.create({
+        customer: customer.id,
+        items: [{
+          price: tierPrices[tier as keyof typeof tierPrices],
+        }],
+        payment_behavior: 'default_incomplete',
+        payment_settings: {
+          save_default_payment_method: 'on_subscription'
+        },
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      // If no payment intent was created, create one manually
+      let clientSecret = (subscription.latest_invoice as any)?.payment_intent?.client_secret;
+      
+      if (!clientSecret) {
+        console.log('No payment intent found, creating one manually...');
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount: tier === 'director' ? 999 : 1999, // $9.99 or $19.99 in cents
+          currency: 'usd',
+          customer: customer.id,
+          setup_future_usage: 'off_session',
+          metadata: {
+            subscription_id: subscription.id
+          }
+        });
+        clientSecret = paymentIntent.client_secret;
+        console.log('Created manual payment intent:', paymentIntent.id);
+      }
+
+      // Log subscription details for debugging
+      console.log('Subscription created:', {
+        id: subscription.id,
+        status: subscription.status,
+        latest_invoice: subscription.latest_invoice
+      });
+
+      console.log('Final payment intent details:', {
+        clientSecret: clientSecret ? 'present' : 'missing'
+      });
+
+      // Update player subscription info
+      await storage.updatePlayerSubscription(player.id, {
+        subscriptionTier: tier,
+        stripeSubscriptionId: subscription.id,
+        subscriptionStatus: subscription.status,
+        subscriptionEndDate: (subscription as any).current_period_end ? new Date((subscription as any).current_period_end * 1000) : undefined
+      });
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: clientSecret,
+      });
+    } catch (error: any) {
+      console.error('Subscription creation error:', error);
+      res.status(500).json({ error: "Failed to create subscription: " + error.message });
+    }
+  });
+
+  app.post("/api/cancel-subscription", async (req, res) => {
+    try {
+      const { playerId } = req.body;
+      
+      if (!playerId) {
+        return res.status(400).json({ error: "Player ID is required" });
+      }
+
+      const player = await storage.getPlayer(playerId);
+      if (!player || !player.stripeSubscriptionId) {
+        return res.status(404).json({ error: "Active subscription not found" });
+      }
+
+      // Cancel subscription at period end
+      const subscription = await stripe.subscriptions.update(player.stripeSubscriptionId, {
+        cancel_at_period_end: true,
+      });
+
+      // Update player subscription status
+      await storage.updatePlayerSubscription(player.id, {
+        subscriptionTier: player.subscriptionTier,
+        subscriptionStatus: 'cancel_at_period_end'
+      });
+
+      res.json({ 
+        message: "Subscription will be canceled at the end of the billing period",
+        subscription 
+      });
+    } catch (error: any) {
+      console.error('Subscription cancellation error:', error);
+      res.status(500).json({ error: "Failed to cancel subscription: " + error.message });
+    }
+  });
+
+  app.get("/api/subscription-status/:playerId", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.playerId);
+      
+      const player = await storage.getPlayer(playerId);
+      if (!player) {
+        return res.status(404).json({ error: "Player not found" });
+      }
+
+      let subscriptionDetails = null;
+      if (player.stripeSubscriptionId) {
+        try {
+          subscriptionDetails = await stripe.subscriptions.retrieve(player.stripeSubscriptionId);
+        } catch (error) {
+          console.error('Error retrieving subscription from Stripe:', error);
+        }
+      }
+
+      res.json({
+        subscriptionTier: player.subscriptionTier,
+        subscriptionStatus: player.subscriptionStatus,
+        subscriptionEndDate: player.subscriptionEndDate,
+        stripeSubscription: subscriptionDetails
+      });
+    } catch (error: any) {
+      console.error('Subscription status error:', error);
+      res.status(500).json({ error: "Failed to get subscription status: " + error.message });
+    }
+  });
+
+  // Webhook endpoint for Stripe events
+  app.post("/api/webhook/stripe", async (req, res) => {
+    try {
+      const sig = req.headers['stripe-signature'];
+      const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+      let event;
+      if (endpointSecret) {
+        event = stripe.webhooks.constructEvent(req.body, sig as string, endpointSecret);
+      } else {
+        event = req.body;
+      }
+
+      // Handle the event
+      switch (event.type) {
+        case 'invoice.payment_succeeded':
+          const invoice = event.data.object;
+          if (invoice.subscription) {
+            const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
+            const customer = await stripe.customers.retrieve(subscription.customer as string);
+            
+            if (typeof customer === 'object' && customer.email) {
+              const player = await storage.getPlayerByEmail(customer.email);
+              if (player) {
+                await storage.updatePlayerSubscription(player.id, {
+                  subscriptionTier: player.subscriptionTier,
+                  subscriptionStatus: 'active',
+                  subscriptionEndDate: new Date(subscription.current_period_end * 1000)
+                });
+              }
+            }
+          }
+          break;
+        
+        case 'invoice.payment_failed':
+          // Handle payment failure
+          break;
+        
+        case 'customer.subscription.deleted':
+          const deletedSubscription = event.data.object;
+          const deletedCustomer = await stripe.customers.retrieve(deletedSubscription.customer as string);
+          
+          if (typeof deletedCustomer === 'object' && deletedCustomer.email) {
+            const player = await storage.getPlayerByEmail(deletedCustomer.email);
+            if (player) {
+              await storage.updatePlayerSubscription(player.id, {
+                subscriptionTier: 'free',
+                subscriptionStatus: 'canceled',
+                stripeSubscriptionId: undefined
+              });
+            }
+          }
+          break;
+        
+        default:
+          console.log(`Unhandled event type ${event.type}`);
+      }
+
+      res.json({ received: true });
+    } catch (error: any) {
+      console.error('Webhook error:', error);
+      res.status(400).json({ error: error.message });
     }
   });
 
