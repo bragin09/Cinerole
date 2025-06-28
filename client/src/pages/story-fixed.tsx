@@ -85,6 +85,68 @@ export default function StoryPage() {
     }
   });
 
+  // Generate next scene mutation - must be at top level
+  const generateNextSceneMutation = useMutation({
+    mutationFn: async () => {
+      if (!currentStory || !progress || !choiceHistory.length) {
+        throw new Error('Missing required data for scene generation');
+      }
+
+      const lastChoice = choiceHistory[choiceHistory.length - 1];
+      const scenes: Scene[] = Array.isArray(currentStory.scenes) 
+        ? currentStory.scenes 
+        : typeof currentStory.scenes === 'string' 
+          ? JSON.parse(currentStory.scenes) 
+          : [];
+      const lastScene = scenes.find(scene => scene.id === progress.currentScene - 1);
+      
+      if (!lastScene || !lastChoice) {
+        throw new Error('Cannot generate scene without previous context');
+      }
+
+      const response = await fetch(`/api/stories/${currentStory.id}/next-scene`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentScene: lastScene,
+          chosenAction: lastChoice,
+          emotionalState: progress.emotionalState,
+          playerStats: progress.stats,
+          storyContext: currentStory.description
+        }),
+      });
+
+      if (!response.ok) throw new Error('Failed to generate next scene');
+      return response.json();
+    },
+    onSuccess: (newScene: Scene) => {
+      // Add the new scene to story data and refresh
+      const scenes: Scene[] = Array.isArray(currentStory.scenes) 
+        ? currentStory.scenes 
+        : typeof currentStory.scenes === 'string' 
+          ? JSON.parse(currentStory.scenes) 
+          : [];
+      const updatedScenes = [...scenes, newScene];
+      queryClient.setQueryData([`/api/stories/${currentStory?.id}`], {
+        ...currentStory,
+        scenes: updatedScenes
+      });
+      
+      toast({
+        title: "Scene Generated",
+        description: "Your story continues...",
+      });
+    },
+    onError: (error) => {
+      console.error('Scene generation error:', error);
+      toast({
+        title: "Error", 
+        description: "Failed to generate next scene. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Decision mutation
   const makeDecisionMutation = useMutation({
     mutationFn: async ({ choice }: { choice: Choice }) => {
@@ -234,59 +296,7 @@ export default function StoryPage() {
     );
   }
 
-  // Generate next scene if needed using AI
-  const generateNextSceneMutation = useMutation({
-    mutationFn: async () => {
-      if (!currentStory || !progress || !choiceHistory.length) {
-        throw new Error('Missing required data for scene generation');
-      }
-
-      const lastChoice = choiceHistory[choiceHistory.length - 1];
-      const lastScene = scenes.find(scene => scene.id === progress.currentScene - 1);
-      
-      if (!lastScene || !lastChoice) {
-        throw new Error('Cannot generate scene without previous context');
-      }
-
-      const response = await fetch(`/api/stories/${currentStory.id}/next-scene`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          currentScene: lastScene,
-          chosenAction: lastChoice,
-          emotionalState: progress.emotionalState,
-          playerStats: progress.stats,
-          storyContext: currentStory.description
-        }),
-      });
-
-      if (!response.ok) throw new Error('Failed to generate next scene');
-      return response.json();
-    },
-    onSuccess: (newScene: Scene) => {
-      // Add the new scene to story data and refresh
-      const updatedScenes = [...scenes, newScene];
-      queryClient.setQueryData([`/api/stories/${currentStory?.id}`], {
-        ...currentStory,
-        scenes: updatedScenes
-      });
-      
-      toast({
-        title: "Scene Generated",
-        description: "Your story continues...",
-      });
-    },
-    onError: (error) => {
-      console.error('Scene generation error:', error);
-      toast({
-        title: "Error", 
-        description: "Failed to generate next scene. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Auto-generate scene when needed
+  // Auto-generate scene when needed - using the mutation defined at top level
   useEffect(() => {
     if (needsNextScene && !generateNextSceneMutation.isPending && !generateNextSceneMutation.isSuccess) {
       generateNextSceneMutation.mutate();
