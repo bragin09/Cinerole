@@ -108,7 +108,7 @@ export default function StoryPage() {
         }),
       });
 
-      const nextSceneResponse = await fetch('/api/ai/next-scene', {
+      const nextSceneResponse = await fetch(`/api/stories/${currentStoryId}/next-scene`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -132,9 +132,22 @@ export default function StoryPage() {
         }),
       });
 
-      if (!nextSceneResponse.ok) throw new Error('Failed to generate next scene');
+      if (!nextSceneResponse.ok) {
+        const errorText = await nextSceneResponse.text();
+        console.error('Next scene response error:', errorText);
+        throw new Error('Failed to generate next scene');
+      }
       const nextSceneData = await nextSceneResponse.json();
-      return { decision: await decisionResponse.json(), nextScene: nextSceneData };
+      console.log('Next scene data received:', nextSceneData);
+      
+      if (!decisionResponse.ok) {
+        const errorText = await decisionResponse.text();
+        console.error('Decision response error:', errorText);
+        throw new Error('Failed to record decision');
+      }
+      const decisionData = await decisionResponse.json();
+      
+      return { decision: decisionData, nextScene: nextSceneData };
     },
     onSuccess: (data, variables) => {
       setChoiceHistory(prev => [...prev, variables.choice]);
