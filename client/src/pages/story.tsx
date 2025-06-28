@@ -139,10 +139,38 @@ export default function StoryPage() {
     onSuccess: (data, variables) => {
       setChoiceHistory(prev => [...prev, variables.choice]);
       
-      // Trigger automatic refresh after a short delay
-      setTimeout(() => {
-        setAutoRefreshTrigger(prev => prev + 1);
-      }, 1500);
+      // Update the story with the new scene data
+      if (data.nextScene) {
+        // Update the story scenes with the new scene
+        queryClient.setQueryData([`/api/stories/${currentStoryId}`], (oldData: any) => {
+          if (!oldData) return oldData;
+          
+          const existingScenes = Array.isArray(oldData.scenes) 
+            ? oldData.scenes 
+            : typeof oldData.scenes === 'string' 
+              ? JSON.parse(oldData.scenes) 
+              : [];
+          
+          // Add the new scene
+          const newScenes = [...existingScenes, data.nextScene];
+          
+          return {
+            ...oldData,
+            scenes: newScenes
+          };
+        });
+        
+        // Update progress to point to the new scene
+        const newSceneId = data.nextScene.id;
+        queryClient.setQueryData([`/api/players/${currentPlayer?.id}/stories/${currentStoryId}/progress`], (oldProgress: any) => {
+          if (!oldProgress) return oldProgress;
+          
+          return {
+            ...oldProgress,
+            currentScene: newSceneId
+          };
+        });
+      }
       
       toast({
         title: "Choice Made",
