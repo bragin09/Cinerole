@@ -602,35 +602,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Set character identity for story progress
-  app.post("/api/stories/:id/set-identity", async (req, res) => {
-    try {
-      const storyId = parseInt(req.params.id);
-      const { playerId, characterIdentity } = req.body;
-
-      if (!playerId || !characterIdentity) {
-        return res.status(400).json({ error: "Player ID and character identity are required" });
-      }
-
-      // Find the story progress record
-      const progress = await storage.getStoryProgress(playerId, storyId);
-      if (!progress) {
-        return res.status(404).json({ error: "Story progress not found" });
-      }
-
-      // Update the story progress with the character identity
-      await storage.updateStoryProgress(progress.id, {
-        characterIdentity: characterIdentity,
-        identityChosen: true
-      });
-
-      res.json({ success: true, message: "Character identity set successfully" });
-    } catch (error) {
-      console.error("Set identity error:", error);
-      res.status(500).json({ error: "Failed to set character identity" });
-    }
-  });
-
   // Generate character identity choices for custom movie creation
   app.post("/api/character-identity/generate", async (req, res) => {
     try {
@@ -748,7 +719,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         identityChosen: true
       });
 
-      res.json(updatedProgress);
+      res.json({ success: true, progress: updatedProgress });
     } catch (error) {
       console.error("Set character identity error:", error);
       res.status(500).json({ error: "Failed to set character identity" });

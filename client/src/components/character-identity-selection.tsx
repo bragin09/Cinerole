@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { CharacterIdentity } from "@shared/schema";
 
 interface CharacterIdentitySelectionProps {
@@ -54,6 +54,11 @@ export function CharacterIdentitySelection({
       });
     },
     onSuccess: (data, identity) => {
+      // Invalidate progress cache to refresh character identity
+      queryClient.invalidateQueries({ 
+        queryKey: [`/api/players/${playerId}/stories/${storyId}/progress`] 
+      });
+      
       toast({
         title: "Character Identity Set",
         description: `You are now ${identity.name}`,
