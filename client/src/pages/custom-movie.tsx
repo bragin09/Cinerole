@@ -89,6 +89,7 @@ export default function CustomMovie() {
   const generateIdentityChoices = async () => {
     if (!movieTitle.trim()) return;
     
+    console.log("Starting identity generation for:", movieTitle);
     setIsGeneratingIdentities(true);
     try {
       const response = await apiRequest("POST", "/api/character-identity/generate", {
@@ -97,7 +98,10 @@ export default function CustomMovie() {
         storyFormat: selectedFormat
       });
       const data = await response.json();
+      console.log("Identity generation response:", data);
+      console.log("Setting identity choices:", data.identityChoices);
       setIdentityChoices(data.identityChoices || []);
+      console.log("Identity choices set, current state will update");
     } catch (error) {
       console.error("Failed to generate identity choices:", error);
       toast({
@@ -115,20 +119,36 @@ export default function CustomMovie() {
     
     setIsGenerating(true);
     try {
+      console.log("Creating custom movie...");
       await createCustomMovieMutation.mutateAsync({
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
         storyFormat: selectedFormat
       });
       
+      console.log("Movie created successfully, generating character identities...");
       // Generate character identities after movie creation
       await generateIdentityChoices();
+      console.log("Character identities generated, current choices:", identityChoices.length);
+      
+      // Scroll to character identity section after generation
+      setTimeout(() => {
+        const identitySection = document.querySelector('[data-identity-section]');
+        if (identitySection) {
+          identitySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          console.log("Identity section not found, checking state...");
+          console.log("Identity choices count:", identityChoices.length);
+          console.log("Custom movie exists:", !!customMovie);
+        }
+      }, 1000);
       
       toast({
         title: "Interactive Experience Created!",
         description: `${movieTitle} has been transformed into an immersive narrative experience.`,
       });
     } catch (error) {
+      console.error("Movie generation error:", error);
       toast({
         title: "Creation Failed",
         description: "Failed to create your custom movie. Please try again.",
@@ -380,7 +400,7 @@ export default function CustomMovie() {
               </div>
 
               {/* Character Identity Selection */}
-              <div className="mt-8">
+              <div className="mt-8" data-identity-section>
                 <Separator className="mb-6 bg-cinema-gold/20" />
                 <h3 className="text-xl font-semibold text-cinema-gold mb-4 flex items-center">
                   <User className="h-5 w-5 mr-2" />
