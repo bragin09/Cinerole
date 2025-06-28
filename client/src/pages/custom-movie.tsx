@@ -474,7 +474,6 @@ export default function CustomMovie() {
               <CardContent className="space-y-6">
                 {/* Movie Poster */}
                 <div className="flex justify-center">
-                  {console.log("Current moviePosterUrl:", moviePosterUrl)}
                   {moviePosterUrl ? (
                     <img 
                       src={moviePosterUrl} 
@@ -490,7 +489,6 @@ export default function CustomMovie() {
                     />
                   ) : (
                     <div className="w-64 h-96 bg-gray-700 rounded-lg flex items-center justify-center text-gray-400 border border-cinema-gold/20">
-                      {console.log("No poster URL available")}
                       <div className="text-center">
                         <div className="text-sm">Poster Loading...</div>
                         <div className="text-xs mt-1">URL: {moviePosterUrl || "None"}</div>

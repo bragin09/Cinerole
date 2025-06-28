@@ -75,8 +75,8 @@ Requirements:
       throw new Error("No image generated");
     } catch (error) {
       console.error("Failed to generate movie poster:", error);
-      // Fallback to a themed cinematic image from Unsplash
-      return `https://images.unsplash.com/photo-1489599005989-37c5709c5dd4?w=400&h=600&fit=crop&auto=format&q=80`;
+      // Fallback to a reliable placeholder image
+      return `https://picsum.photos/400/600?random=${Date.now()}`;
     }
   }
 
