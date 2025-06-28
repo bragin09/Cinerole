@@ -18,7 +18,6 @@ export default function StoryPage() {
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
   const [autoRefreshTrigger, setAutoRefreshTrigger] = useState(0);
   const [characterIdentity, setCharacterIdentity] = useState<CharacterIdentity | null>(null);
-
   // Parse URL parameters
   const urlParams = new URLSearchParams(window.location.search);
   const movieId = urlParams.get('movieId');
@@ -239,10 +238,44 @@ export default function StoryPage() {
       try {
         setChoiceHistory(prev => [...prev, variables.choice]);
         
-        // Trigger automatic refresh after a short delay
-        setTimeout(() => {
-          setAutoRefreshTrigger(prev => prev + 1);
-        }, 1500);
+        console.log('Choice made successfully, triggering immediate progression...');
+        
+        // Immediately update cache with new scene data if available
+        if (data.nextScene && currentStoryId) {
+          const currentStoryData = queryClient.getQueryData([`/api/stories/${currentStoryId}`]);
+          
+          if (currentStoryData && typeof currentStoryData === 'object') {
+            // Parse existing scenes
+            const existingScenes = Array.isArray((currentStoryData as any).scenes) 
+              ? (currentStoryData as any).scenes 
+              : typeof (currentStoryData as any).scenes === 'string' 
+                ? JSON.parse((currentStoryData as any).scenes) 
+                : [];
+            
+            // Add new scene to the end
+            const updatedScenes = [...existingScenes, data.nextScene];
+            
+            // Update the cache with new scenes
+            queryClient.setQueryData([`/api/stories/${currentStoryId}`], {
+              ...(currentStoryData as any),
+              scenes: updatedScenes
+            });
+          }
+        }
+        
+        // Also update progress cache to reflect current scene change
+        if (progress && currentPlayer) {
+          const updatedProgress = {
+            ...progress,
+            currentScene: (progress.currentScene || 1) + 1,
+            progressPercentage: Math.min(100, (progress.progressPercentage || 0) + 10)
+          };
+          
+          queryClient.setQueryData([`/api/progress/${currentPlayer.id}/${currentStoryId}`], updatedProgress);
+        }
+        
+        // Trigger immediate refresh without delay
+        setAutoRefreshTrigger(prev => prev + 1);
         
         toast({
           title: "Choice Made",
@@ -455,8 +488,11 @@ export default function StoryPage() {
       // Store updated test data
       sessionStorage.setItem(`test-story-${testData.storyId}`, JSON.stringify(updatedTestData));
       
-      // Force a page refresh to show the new scene
-      window.location.reload();
+      // Invalidate the test data query to trigger a refetch with updated data
+      queryClient.invalidateQueries([`/api/community/stories/${testData.storyId}/test-data`]);
+      
+      // Scroll to top to start reading the new scene
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       console.error('Failed to generate next scene:', error);
       toast({
