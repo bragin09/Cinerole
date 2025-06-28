@@ -702,6 +702,155 @@ Return only your analysis, no formatting or system references.`;
       return "The threads of fate weave an uncertain pattern.";
     }
   }
+
+  async generateCharacterIdentityChoices(movieTitle: string, previousChoices: any[] = [], playerStats: any = {}): Promise<any[]> {
+    const choiceHistory = previousChoices.slice(-5).map((c: any) => `${c.type}: "${c.text}"`).join(', ');
+    const playerTendencies = this.analyzePlayerTendencies(previousChoices);
+
+    const prompt = `Player is starting a new story in "${movieTitle}". 
+
+Previous choice patterns: ${choiceHistory || 'No previous choices'}
+Player tendencies: ${playerTendencies}
+
+Generate 4 distinct character identity options that align with their play style. Each should offer a unique perspective on "Who are you?" in this story.
+
+Return JSON array with exactly 4 identity choices:
+[
+  {
+    "id": "identity_analytical",
+    "name": "Suggested name based on identity",
+    "origin": "Where you come from",
+    "background": "Your history and skills",
+    "motivation": "What drives you",
+    "personalityTrait": "Key personality characteristic",
+    "type": "analytical",
+    "description": "Brief description of this identity approach"
+  },
+  {
+    "id": "identity_diplomatic", 
+    "name": "Suggested name",
+    "origin": "Different origin",
+    "background": "Different background",
+    "motivation": "Different motivation",
+    "personalityTrait": "Different trait",
+    "type": "diplomatic",
+    "description": "Brief description"
+  },
+  {
+    "id": "identity_aggressive",
+    "name": "Suggested name",
+    "origin": "Different origin", 
+    "background": "Different background",
+    "motivation": "Different motivation",
+    "personalityTrait": "Different trait",
+    "type": "aggressive",
+    "description": "Brief description"
+  },
+  {
+    "id": "identity_sacrificial",
+    "name": "Suggested name",
+    "origin": "Different origin",
+    "background": "Different background", 
+    "motivation": "Different motivation",
+    "personalityTrait": "Different trait",
+    "type": "sacrificial",
+    "description": "Brief description"
+  }
+]
+
+Make identities feel authentic to the movie's world and the player's demonstrated preferences.`;
+
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.8,
+        max_tokens: 1000
+      });
+
+      const content = response.choices[0]?.message?.content?.trim();
+      if (!content) throw new Error('No response from AI');
+
+      // Clean and parse the response
+      let cleanContent = content;
+      if (content.startsWith('```json')) {
+        cleanContent = content.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (content.startsWith('```')) {
+        cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+
+      return JSON.parse(cleanContent);
+    } catch (error) {
+      console.error('AI Identity Generation Error:', error);
+      // Return default identity choices
+      return [
+        {
+          id: "identity_analytical",
+          name: "The Observer",
+          origin: "Academic background",
+          background: "Researcher and investigator",
+          motivation: "Seeking truth and understanding",
+          personalityTrait: "Methodical and curious",
+          type: "analytical",
+          description: "Approach situations with logic and investigation"
+        },
+        {
+          id: "identity_diplomatic",
+          name: "The Mediator", 
+          origin: "Community leader",
+          background: "Skilled in human relations",
+          motivation: "Building bridges and connections",
+          personalityTrait: "Empathetic and persuasive",
+          type: "diplomatic",
+          description: "Navigate through relationships and communication"
+        },
+        {
+          id: "identity_aggressive",
+          name: "The Challenger",
+          origin: "Competitive environment",
+          background: "Fighter and survivor",
+          motivation: "Proving strength and worth",
+          personalityTrait: "Bold and determined",
+          type: "aggressive", 
+          description: "Face challenges head-on with confidence"
+        },
+        {
+          id: "identity_sacrificial",
+          name: "The Protector",
+          origin: "Service background",
+          background: "Guardian and caretaker",
+          motivation: "Protecting others",
+          personalityTrait: "Selfless and noble",
+          type: "sacrificial",
+          description: "Put others' needs before your own"
+        }
+      ];
+    }
+  }
+
+  private analyzePlayerTendencies(previousChoices: any[]): string {
+    if (!previousChoices || previousChoices.length === 0) {
+      return "New player - no established patterns";
+    }
+
+    const typeCounts = previousChoices.reduce((acc: Record<string, number>, choice: any) => {
+      acc[choice.type] = (acc[choice.type] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    const dominantType = Object.entries(typeCounts)
+      .sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0];
+
+    const tendencyMap: Record<string, string> = {
+      analytical: "Prefers investigation and careful analysis",
+      diplomatic: "Favors communication and relationship building", 
+      aggressive: "Tends toward direct confrontation and bold action",
+      sacrificial: "Chooses protection and selfless acts",
+      passive: "Takes measured, cautious approaches"
+    };
+
+    return tendencyMap[dominantType] || "Balanced approach to decision-making";
+  }
 }
 
 export const aiStoryService = new AIStoryService();

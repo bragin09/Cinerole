@@ -47,6 +47,8 @@ export const storyProgress = pgTable("story_progress", {
   emotionalState: jsonb("emotional_state").notNull(), // Object with emotion values
   progressPercentage: integer("progress_percentage").notNull().default(0),
   stats: jsonb("stats").notNull(), // Object with decision counts, alliances, etc
+  characterIdentity: jsonb("character_identity"), // Character name, origin, background
+  identityChosen: jsonb("identity_chosen").default(false), // Whether identity was set
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
@@ -238,6 +240,15 @@ export interface PlayerStats {
   discoveries: number;
   legendaryActs: number;
   generationalImpact: number;
+}
+
+export interface CharacterIdentity {
+  name: string;
+  origin: string;
+  background: string;
+  motivation: string;
+  personalityTrait: string;
+  type: "analytical" | "diplomatic" | "aggressive" | "sacrificial" | "balanced";
 }
 
 export interface DirectorStyle {

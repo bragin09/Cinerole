@@ -383,6 +383,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: "Choice API is working", timestamp: new Date().toISOString() });
   });
 
+  // Generate character identity choices
+  app.post("/api/stories/:id/character-identity", async (req, res) => {
+    try {
+      const storyId = parseInt(req.params.id);
+      const { playerId, movieTitle } = req.body;
+
+      if (!playerId) {
+        return res.status(400).json({ error: "Player ID is required" });
+      }
+
+      // Get player's previous decisions to inform identity choices
+      const allProgress = await storage.getPlayerAllProgress(playerId);
+      const previousChoices = allProgress.flatMap(p => (p.decisions as any[]) || []);
+
+      // Generate AI-powered identity choices
+      const identityChoices = await aiStoryService.generateCharacterIdentityChoices(
+        movieTitle || "Current Story",
+        previousChoices,
+        {} // player stats if needed
+      );
+
+      res.json(identityChoices);
+    } catch (error) {
+      console.error("Character identity generation error:", error);
+      res.status(500).json({ error: "Failed to generate character identity choices" });
+    }
+  });
+
+  // Set character identity
+  app.post("/api/stories/:id/set-identity", async (req, res) => {
+    try {
+      const storyId = parseInt(req.params.id);
+      const { playerId, characterIdentity } = req.body;
+
+      if (!playerId || !characterIdentity) {
+        return res.status(400).json({ error: "Player ID and character identity are required" });
+      }
+
+      // Find the player's progress for this story
+      const progress = await storage.getStoryProgress(playerId, storyId);
+      if (!progress) {
+        return res.status(404).json({ error: "Story progress not found" });
+      }
+
+      // Update progress with character identity
+      const updatedProgress = await storage.updateStoryProgress(progress.id, {
+        characterIdentity,
+        identityChosen: true
+      });
+
+      res.json(updatedProgress);
+    } catch (error) {
+      console.error("Set character identity error:", error);
+      res.status(500).json({ error: "Failed to set character identity" });
+    }
+  });
+
   // AI-powered dynamic scene generation
   app.post("/api/stories/:id/next-scene", async (req, res) => {
     try {

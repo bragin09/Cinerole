@@ -3,10 +3,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
 import { EnhancedStoryScene } from "@/components/enhanced-story-scene";
+import { CharacterIdentitySelection } from "@/components/character-identity-selection";
 import { MoodPalette } from "@/components/mood-palette";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats } from "@shared/schema";
+import type { Story, StoryProgress, Choice, Scene, EmotionalState, PlayerStats, CharacterIdentity } from "@shared/schema";
 
 export default function StoryPage() {
   // All hooks at the top level - never conditional
@@ -16,6 +17,7 @@ export default function StoryPage() {
   const { currentPlayer } = useGameStore();
   const [choiceHistory, setChoiceHistory] = useState<Choice[]>([]);
   const [autoRefreshTrigger, setAutoRefreshTrigger] = useState(0);
+  const [characterIdentity, setCharacterIdentity] = useState<CharacterIdentity | null>(null);
 
   // Parse URL parameters
   const urlParams = new URLSearchParams(window.location.search);
@@ -280,6 +282,19 @@ export default function StoryPage() {
     }
   }, [autoRefreshTrigger, refetchStory, refetchProgress]);
 
+  // Set character identity from progress data
+  useEffect(() => {
+    if (progress?.characterIdentity) {
+      setCharacterIdentity(progress.characterIdentity as CharacterIdentity);
+    }
+  }, [progress]);
+
+  const handleIdentitySelected = (identity: CharacterIdentity) => {
+    setCharacterIdentity(identity);
+    // Refresh progress to get updated data
+    refetchProgress();
+  };
+
   // Loading state
   if (storyLoading || storiesLoading || progressLoading) {
     return (
@@ -301,6 +316,18 @@ export default function StoryPage() {
           <p className="text-red-400">Story not found</p>
         </div>
       </div>
+    );
+  }
+
+  // Show character identity selection if identity hasn't been chosen yet
+  if (!isTestMode && progress && !characterIdentity && !(progress as any).identityChosen) {
+    return (
+      <CharacterIdentitySelection
+        storyId={parseInt(currentStoryId)}
+        playerId={currentPlayer?.id || 1}
+        movieTitle={currentStory?.title || "Current Story"}
+        onIdentitySelected={handleIdentitySelected}
+      />
     );
   }
 

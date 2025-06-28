@@ -38,6 +38,7 @@ export interface IStorage {
 
   // Story progress operations
   getStoryProgress(playerId: number, storyId: number): Promise<StoryProgress | undefined>;
+  getPlayerAllProgress(playerId: number): Promise<StoryProgress[]>;
   createStoryProgress(progress: InsertStoryProgress): Promise<StoryProgress>;
   updateStoryProgress(id: number, updates: Partial<InsertStoryProgress>): Promise<StoryProgress>;
 
@@ -158,6 +159,13 @@ export class DatabaseStorage implements IStorage {
       .from(storyProgress)
       .where(and(eq(storyProgress.playerId, playerId), eq(storyProgress.storyId, storyId)));
     return progress || undefined;
+  }
+
+  async getPlayerAllProgress(playerId: number): Promise<StoryProgress[]> {
+    return await db
+      .select()
+      .from(storyProgress)
+      .where(eq(storyProgress.playerId, playerId));
   }
 
   async createStoryProgress(progress: InsertStoryProgress): Promise<StoryProgress> {
