@@ -1,11 +1,8 @@
 import { 
   movies, stories, players, storyProgress, decisions, creditTransactions,
-  communityStories, storyPremieres, storyLikes, storyCollaborations,
   type Movie, type Story, type Player, type StoryProgress, type Decision, type CreditTransaction,
-  type CommunityStory, type StoryPremiere, type StoryLike, type StoryCollaboration,
   type InsertMovie, type InsertStory, type InsertPlayer, 
   type InsertStoryProgress, type InsertDecision, type InsertCreditTransaction,
-  type InsertCommunityStory, type InsertStoryPremiere, type InsertStoryLike, type InsertStoryCollaboration,
   type Scene, type Choice, type EmotionalState, type PlayerStats
 } from "@shared/schema";
 import { db } from "./db";
@@ -24,7 +21,6 @@ export interface IStorage {
   updateStory(id: number, updates: Partial<InsertStory>): Promise<Story>;
 
   // Player operations
-  getPlayers(): Promise<Player[]>;
   getPlayer(id: number): Promise<Player | undefined>;
   getPlayerByEmail(email: string): Promise<Player | undefined>;
   createPlayer(player: InsertPlayer): Promise<Player>;
@@ -39,7 +35,6 @@ export interface IStorage {
 
   // Story progress operations
   getStoryProgress(playerId: number, storyId: number): Promise<StoryProgress | undefined>;
-  getPlayerAllProgress(playerId: number): Promise<StoryProgress[]>;
   createStoryProgress(progress: InsertStoryProgress): Promise<StoryProgress>;
   updateStoryProgress(id: number, updates: Partial<InsertStoryProgress>): Promise<StoryProgress>;
 
@@ -54,27 +49,6 @@ export interface IStorage {
   addCredits(playerId: number, amount: number, type: string, description: string): Promise<boolean>;
   getCreditTransactions(playerId: number): Promise<CreditTransaction[]>;
   createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
-
-  // Community Story operations
-  getCommunityStories(): Promise<CommunityStory[]>;
-  getCommunityStory(id: number): Promise<CommunityStory | undefined>;
-  getStoriesByCreator(creatorId: number): Promise<CommunityStory[]>;
-  createCommunityStory(story: InsertCommunityStory): Promise<CommunityStory>;
-  updateCommunityStory(id: number, updates: Partial<InsertCommunityStory>): Promise<CommunityStory>;
-  publishCommunityStory(id: number, premiereDate?: Date): Promise<CommunityStory>;
-  incrementStoryViews(id: number): Promise<void>;
-
-  // Story Interaction operations
-  likeStory(storyId: number, playerId: number): Promise<StoryLike>;
-  unlikeStory(storyId: number, playerId: number): Promise<void>;
-  getStoryLikes(storyId: number): Promise<StoryLike[]>;
-  attendPremiere(premiere: InsertStoryPremiere): Promise<StoryPremiere>;
-  getPremiereAttendees(storyId: number): Promise<StoryPremiere[]>;
-  
-  // Collaboration operations
-  inviteCollaborator(collaboration: InsertStoryCollaboration): Promise<StoryCollaboration>;
-  acceptCollaboration(collaborationId: number): Promise<StoryCollaboration>;
-  getStoryCollaborators(storyId: number): Promise<StoryCollaboration[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -113,10 +87,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(stories.id, id))
       .returning();
     return updatedStory;
-  }
-
-  async getPlayers(): Promise<Player[]> {
-    return await db.select().from(players);
   }
 
   async getPlayer(id: number): Promise<Player | undefined> {
@@ -164,13 +134,6 @@ export class DatabaseStorage implements IStorage {
       .from(storyProgress)
       .where(and(eq(storyProgress.playerId, playerId), eq(storyProgress.storyId, storyId)));
     return progress || undefined;
-  }
-
-  async getPlayerAllProgress(playerId: number): Promise<StoryProgress[]> {
-    return await db
-      .select()
-      .from(storyProgress)
-      .where(eq(storyProgress.playerId, playerId));
   }
 
   async createStoryProgress(progress: InsertStoryProgress): Promise<StoryProgress> {
@@ -277,125 +240,6 @@ export class DatabaseStorage implements IStorage {
       .values(transaction)
       .returning();
     return newTransaction;
-  }
-
-  // Community Story operations
-  async getCommunityStories(): Promise<CommunityStory[]> {
-    return db.select().from(communityStories).where(eq(communityStories.isPublished, 1));
-  }
-
-  async getCommunityStory(id: number): Promise<CommunityStory | undefined> {
-    const [story] = await db.select().from(communityStories).where(eq(communityStories.id, id));
-    return story;
-  }
-
-  async getStoriesByCreator(creatorId: number): Promise<CommunityStory[]> {
-    return db.select().from(communityStories).where(eq(communityStories.creatorId, creatorId));
-  }
-
-  async createCommunityStory(story: InsertCommunityStory): Promise<CommunityStory> {
-    const [newStory] = await db
-      .insert(communityStories)
-      .values(story)
-      .returning();
-    return newStory;
-  }
-
-  async updateCommunityStory(id: number, updates: Partial<InsertCommunityStory>): Promise<CommunityStory> {
-    const [updatedStory] = await db
-      .update(communityStories)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(communityStories.id, id))
-      .returning();
-    return updatedStory;
-  }
-
-  async publishCommunityStory(id: number, premiereDate?: Date): Promise<CommunityStory> {
-    const [publishedStory] = await db
-      .update(communityStories)
-      .set({ 
-        isPublished: 1, 
-        premiereDate: premiereDate || new Date(),
-        updatedAt: new Date() 
-      })
-      .where(eq(communityStories.id, id))
-      .returning();
-    return publishedStory;
-  }
-
-  async incrementStoryViews(id: number): Promise<void> {
-    await db
-      .update(communityStories)
-      .set({ 
-        viewCount: db.raw('view_count + 1')
-      })
-      .where(eq(communityStories.id, id));
-  }
-
-  // Story Interaction operations
-  async likeStory(storyId: number, playerId: number): Promise<StoryLike> {
-    const [like] = await db
-      .insert(storyLikes)
-      .values({ storyId, playerId })
-      .returning();
-    
-    // Increment like count
-    await db
-      .update(communityStories)
-      .set({ likeCount: db.raw('like_count + 1') })
-      .where(eq(communityStories.id, storyId));
-    
-    return like;
-  }
-
-  async unlikeStory(storyId: number, playerId: number): Promise<void> {
-    await db
-      .delete(storyLikes)
-      .where(and(eq(storyLikes.storyId, storyId), eq(storyLikes.playerId, playerId)));
-    
-    // Decrement like count
-    await db
-      .update(communityStories)
-      .set({ likeCount: db.raw('like_count - 1') })
-      .where(eq(communityStories.id, storyId));
-  }
-
-  async getStoryLikes(storyId: number): Promise<StoryLike[]> {
-    return db.select().from(storyLikes).where(eq(storyLikes.storyId, storyId));
-  }
-
-  async attendPremiere(premiere: InsertStoryPremiere): Promise<StoryPremiere> {
-    const [attendance] = await db
-      .insert(storyPremieres)
-      .values(premiere)
-      .returning();
-    return attendance;
-  }
-
-  async getPremiereAttendees(storyId: number): Promise<StoryPremiere[]> {
-    return db.select().from(storyPremieres).where(eq(storyPremieres.storyId, storyId));
-  }
-  
-  // Collaboration operations
-  async inviteCollaborator(collaboration: InsertStoryCollaboration): Promise<StoryCollaboration> {
-    const [invite] = await db
-      .insert(storyCollaborations)
-      .values(collaboration)
-      .returning();
-    return invite;
-  }
-
-  async acceptCollaboration(collaborationId: number): Promise<StoryCollaboration> {
-    const [accepted] = await db
-      .update(storyCollaborations)
-      .set({ acceptedAt: new Date() })
-      .where(eq(storyCollaborations.id, collaborationId))
-      .returning();
-    return accepted;
-  }
-
-  async getStoryCollaborators(storyId: number): Promise<StoryCollaboration[]> {
-    return db.select().from(storyCollaborations).where(eq(storyCollaborations.storyId, storyId));
   }
 }
 

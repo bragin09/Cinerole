@@ -45,10 +45,19 @@ export class AIStoryService {
       "Romance": "warm intimate lighting, soft romantic tones, elegant composition"
     };
 
-    const prompt = `Create a cinematic movie poster for "${title}", a ${genre} film. Design a dramatic movie poster with cinematic lighting, professional composition, and atmospheric effects. The poster should have a powerful visual style with dramatic colors and lighting. Create fictional characters in dynamic poses with atmospheric backgrounds. Use cinematic effects like lens flares or dramatic shadows. No text or real people.
+    const prompt = `Create a cinematic movie poster for "${title}" - ${description.substring(0, 100)}...
 
 Visual Style: ${stylePrompts[directorStyle] || stylePrompts["nolan"]}
-Genre Elements: ${genreVisuals[genre] || "dramatic cinematic composition"}`;
+Genre Elements: ${genreVisuals[genre] || "dramatic cinematic composition"}
+
+Requirements:
+- Professional movie poster quality
+- ${directorStyle.charAt(0).toUpperCase() + directorStyle.slice(1)} director signature visual style
+- Atmospheric and cinematic
+- High contrast and visual impact
+- No text or titles on the image
+- Suitable for a ${genre} film
+- Dramatic composition that captures the essence of the story`;
 
     try {
       const response = await openai.images.generate({
@@ -66,8 +75,8 @@ Genre Elements: ${genreVisuals[genre] || "dramatic cinematic composition"}`;
       throw new Error("No image generated");
     } catch (error) {
       console.error("Failed to generate movie poster:", error);
-      // Fallback to a reliable placeholder image
-      return `https://picsum.photos/400/600?random=${Date.now()}`;
+      // Fallback to a themed cinematic image from Unsplash
+      return `https://images.unsplash.com/photo-1489599005989-37c5709c5dd4?w=400&h=600&fit=crop&auto=format&q=80`;
     }
   }
 
@@ -127,20 +136,7 @@ Example format:
         cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
       }
 
-      const movieData = JSON.parse(cleanContent);
-      console.log("Movie data parsed:", movieData);
-      
-      // Generate AI-powered movie poster
-      const posterUrl = await this.generateMoviePoster(
-        movieData.title,
-        movieData.genre,
-        directorStyle,
-        movieData.description
-      );
-      movieData.image = posterUrl;
-      console.log("Movie data with poster URL:", movieData);
-      
-      return movieData;
+      return JSON.parse(cleanContent);
     } catch (error) {
       console.error('AI Movie Generation Error:', error);
       throw new Error('Failed to generate movie with AI');
@@ -357,15 +353,49 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
   async generateNextScene(request: NextSceneRequest): Promise<Scene> {
     const { currentScene, chosenAction, emotionalState, playerStats, storyContext } = request;
 
-    console.log('Generating next scene for choice:', chosenAction.text);
+    const prompt = `You are crafting the next chapter in this ongoing interactive narrative.
 
-    const prompt = `Continue this story. Previous scene: "${currentScene.title}" - Player chose: "${chosenAction.text}". Create scene ${currentScene.id + 1}.
+STORY CONTINUATION REQUIREMENTS:
+- This is scene ${currentScene.id + 1} of a longer 8-12 scene story
+- Do NOT end the story yet - continue building toward climax
+- Each scene should advance plot and develop characters further
+- Keep major conflicts unresolved to maintain narrative momentum
 
-Requirements:
-- Brief 2-sentence narrative showing consequences  
-- 4 distinct choices with different approaches
-- Don't end the story yet - build toward climax
-- Second-person perspective
+PREVIOUS MOMENT:
+- Scene: ${currentScene.title} at ${currentScene.location}
+- The choice made: "${chosenAction.text}" - ${chosenAction.description}
+- Inner landscape: trust ${emotionalState.trust || 0}, determination ${emotionalState.determination || 0}, fear ${emotionalState.fear || 0}
+- Journey so far: ${playerStats.decisions || 0} decisions made, ${playerStats.discoveries || 0} truths uncovered
+
+NARRATIVE LAYER ARCHITECTURE:
+
+🧠 LIVE NOVEL MODE:
+- Second-person past tense with emotional interiority
+- Character detail, sensory realism, intimate pacing
+- Metaphor-free human psychology, natural dialogue
+
+🎬 CINEMATIC SCENE MODE:
+- Settings, atmosphere, tension
+- Emotional cinematography: light, space, breath, stillness
+- Performance notes through subtext and physical details
+
+🎮 INTERACTIVE GAME LAYER:
+- Branching decisions with deep character engagement
+- Allow personal questions, scenario predictions
+- Explore "what if" rewrites and character exploration
+
+CRITICAL: Continue the story meaningfully. Do not resolve the main conflict yet. Build tension and develop the narrative arc.
+
+CRAFT THE NEXT SCENE:
+1. Layer all three modes seamlessly 
+2. Honor the emotional weight of the previous choice
+3. Escalate through character truth and consequence
+4. Create EXACTLY FOUR distinct choices enabling deeper character exploration
+5. Include interactive prompts for character engagement
+6. Each choice should have distinct emotional impacts and consequences
+7. Include rich atmospheric details and internal monologue
+
+The scene should feel like a natural progression that acknowledges the player's previous choice while opening new narrative possibilities.
 
 Return JSON with this exact structure and FOUR choices:
 {
@@ -458,26 +488,16 @@ Return JSON with this exact structure and FOUR choices:
 }`;
 
     try {
-      console.log('Starting OpenAI API call for next scene...');
-      
-      const response = await Promise.race([
-        openai.chat.completions.create({
-          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-          messages: [{ role: "user", content: prompt }],
-          temperature: 0.7,
-          max_tokens: 800
-        }),
-        new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('AI request timeout after 30 seconds')), 30000)
-        )
-      ]) as any;
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.9,
+        max_tokens: 2000
+      });
 
-      console.log('OpenAI API call completed successfully');
       const content = response.choices[0]?.message?.content?.trim();
       if (!content) throw new Error('No response from AI');
 
-      console.log('Processing AI response...');
-      
       // Clean the response - remove markdown code blocks if present
       let cleanContent = content;
       if (content.startsWith('```json')) {
@@ -486,33 +506,6 @@ Return JSON with this exact structure and FOUR choices:
         cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
       }
 
-      // More aggressive JSON cleaning to handle AI response issues
-      cleanContent = cleanContent
-        .replace(/\n/g, ' ') // Replace newlines with spaces instead of escaping
-        .replace(/\r/g, ' ') // Replace carriage returns with spaces  
-        .replace(/\t/g, ' ') // Replace tabs with spaces
-        .replace(/"/g, '"')  // Normalize smart quotes
-        .replace(/"/g, '"')  // Normalize smart quotes
-        .replace(/'/g, "'")  // Normalize smart apostrophes
-        .replace(/'/g, "'")  // Normalize smart apostrophes
-        .replace(/\s+/g, ' ') // Collapse multiple spaces
-        .trim();
-
-      // Try to find and extract valid JSON if it's embedded in other text
-      const jsonMatch = cleanContent.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        cleanContent = jsonMatch[0];
-      }
-      
-      // Handle common JSON syntax issues
-      cleanContent = cleanContent
-        .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
-        .replace(/([{,]\s*)(\w+):/g, '$1"$2":') // Quote unquoted keys
-        .replace(/:\s*'([^']*)'/g, ': "$1"') // Replace single quotes with double quotes
-
-      console.log('Attempting to parse JSON...');
-      console.log('Final cleaned content length:', cleanContent.length);
-      console.log('First 200 chars:', cleanContent.substring(0, 200));
       const scene = JSON.parse(cleanContent);
       scene.id = currentScene.id + 1;
       
@@ -523,58 +516,10 @@ Return JSON with this exact structure and FOUR choices:
         });
       }
       
-      console.log(`Generated scene: ${scene.title}`);
       return scene;
     } catch (error) {
       console.error('AI Next Scene Generation Error:', error);
-      // Return a fallback scene to prevent complete failure
-      return {
-        id: currentScene.id + 1,
-        title: "Continuing Your Journey",
-        location: currentScene.location || "Unknown Location",
-        narrative: "The story continues as you reflect on your recent choice. The path ahead remains uncertain, but your determination guides you forward.",
-        choices: [
-          {
-            id: "fallback_analytical",
-            text: "Continue exploring",
-            description: "Move forward with curiosity",
-            riskLevel: "low" as const,
-            type: "analytical" as const,
-            emotionalImpact: { determination: 5, confidence: 3 }
-          },
-          {
-            id: "fallback_diplomatic", 
-            text: "Take a moment to think",
-            description: "Pause and consider your options",
-            riskLevel: "low" as const,
-            type: "diplomatic" as const,
-            emotionalImpact: { trust: 3, honor: 2 }
-          },
-          {
-            id: "fallback_aggressive",
-            text: "Push forward boldly",
-            description: "Take decisive action",
-            riskLevel: "medium" as const,
-            type: "aggressive" as const,
-            emotionalImpact: { confidence: 8, determination: 5 }
-          },
-          {
-            id: "fallback_sacrificial",
-            text: "Proceed with caution",
-            description: "Consider others before yourself",
-            riskLevel: "medium" as const,
-            type: "sacrificial" as const,
-            emotionalImpact: { honor: 6, trust: 4 }
-          }
-        ],
-        atmosphere: {
-          weather: "Calm",
-          sounds: ["distant murmurs", "gentle breeze"],
-          temperature: "Comfortable",
-          lighting: "Soft natural light",
-          mood: "Contemplative"
-        }
-      };
+      throw new Error('Failed to generate next scene with AI');
     }
   }
 
@@ -705,158 +650,6 @@ Return only your analysis, no formatting or system references.`;
       console.error('AI Story Direction Error:', error);
       return "The threads of fate weave an uncertain pattern.";
     }
-  }
-
-  async generateCharacterIdentityChoices(movieTitle: string, previousChoices: any[] = [], playerStats: any = {}, directorStyle?: string, storyFormat?: string): Promise<any[]> {
-    const choiceHistory = previousChoices.slice(-5).map((c: any) => `${c.type}: "${c.text}"`).join(', ');
-    const playerTendencies = this.analyzePlayerTendencies(previousChoices);
-
-    const directorInfo = directorStyle ? `\nDirector Style: ${directorStyle} - This influences the tone and approach` : '';
-    const formatInfo = storyFormat ? `\nStory Format: ${storyFormat} - This shapes the narrative context` : '';
-
-    const prompt = `Player is starting a new story in "${movieTitle}".${directorInfo}${formatInfo}
-
-Previous choice patterns: ${choiceHistory || 'No previous choices'}
-Player tendencies: ${playerTendencies}
-
-Generate 4 distinct character identity options that align with their play style and the movie's world. Each should offer a unique perspective on "Who are you?" in this story.
-
-Return JSON array with exactly 4 identity choices:
-[
-  {
-    "name": "Suggested name based on identity",
-    "origin": "Where you come from",
-    "background": "Your history and skills",
-    "motivation": "What drives you",
-    "personalityTrait": "Key personality characteristic",
-    "type": "analytical",
-    "description": "Brief description of this identity approach",
-    "traits": ["trait1", "trait2", "trait3"]
-  },
-  {
-    "name": "Suggested name",
-    "origin": "Different origin",
-    "background": "Different background",
-    "motivation": "Different motivation",
-    "personalityTrait": "Different trait",
-    "type": "diplomatic",
-    "description": "Brief description",
-    "traits": ["trait1", "trait2", "trait3"]
-  },
-  {
-    "name": "Suggested name",
-    "origin": "Different origin", 
-    "background": "Different background",
-    "motivation": "Different motivation",
-    "personalityTrait": "Different trait",
-    "type": "aggressive",
-    "description": "Brief description",
-    "traits": ["trait1", "trait2", "trait3"]
-  },
-  {
-    "name": "Suggested name",
-    "origin": "Different origin",
-    "background": "Different background", 
-    "motivation": "Different motivation",
-    "personalityTrait": "Different trait",
-    "type": "sacrificial",
-    "description": "Brief description",
-    "traits": ["trait1", "trait2", "trait3"]
-  }
-]
-
-Make identities feel authentic to the movie's world and the player's demonstrated preferences. Include 3 relevant traits for each identity.`;
-
-    try {
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.8,
-        max_tokens: 1000
-      });
-
-      const content = response.choices[0]?.message?.content?.trim();
-      if (!content) throw new Error('No response from AI');
-
-      // Clean and parse the response
-      let cleanContent = content;
-      if (content.startsWith('```json')) {
-        cleanContent = content.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-      } else if (content.startsWith('```')) {
-        cleanContent = content.replace(/^```\s*/, '').replace(/\s*```$/, '');
-      }
-
-      return JSON.parse(cleanContent);
-    } catch (error) {
-      console.error('AI Identity Generation Error:', error);
-      // Return default identity choices
-      return [
-        {
-          name: "The Observer",
-          origin: "Academic background",
-          background: "Researcher and investigator",
-          motivation: "Seeking truth and understanding",
-          personalityTrait: "Methodical and curious",
-          type: "analytical",
-          description: "Approach situations with logic and investigation",
-          traits: ["Perceptive", "Logical", "Questioning"]
-        },
-        {
-          name: "The Mediator", 
-          origin: "Community leader",
-          background: "Skilled in human relations",
-          motivation: "Building bridges and connections",
-          personalityTrait: "Empathetic and persuasive",
-          type: "diplomatic",
-          description: "Navigate through relationships and communication",
-          traits: ["Charismatic", "Understanding", "Peaceful"]
-        },
-        {
-          name: "The Challenger",
-          origin: "Competitive environment",
-          background: "Fighter and survivor",
-          motivation: "Proving strength and worth",
-          personalityTrait: "Bold and determined",
-          type: "aggressive", 
-          description: "Face challenges head-on with confidence",
-          traits: ["Fearless", "Direct", "Determined"]
-        },
-        {
-          name: "The Protector",
-          origin: "Service background",
-          background: "Guardian and caretaker",
-          motivation: "Protecting others",
-          personalityTrait: "Selfless and noble",
-          type: "sacrificial",
-          description: "Put others' needs before your own",
-          traits: ["Selfless", "Loyal", "Brave"]
-        }
-      ];
-    }
-  }
-
-  private analyzePlayerTendencies(previousChoices: any[]): string {
-    if (!previousChoices || previousChoices.length === 0) {
-      return "New player - no established patterns";
-    }
-
-    const typeCounts = previousChoices.reduce((acc: Record<string, number>, choice: any) => {
-      acc[choice.type] = (acc[choice.type] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const dominantType = Object.entries(typeCounts)
-      .sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0];
-
-    const tendencyMap: Record<string, string> = {
-      analytical: "Prefers investigation and careful analysis",
-      diplomatic: "Favors communication and relationship building", 
-      aggressive: "Tends toward direct confrontation and bold action",
-      sacrificial: "Chooses protection and selfless acts",
-      passive: "Takes measured, cautious approaches"
-    };
-
-    return tendencyMap[dominantType] || "Balanced approach to decision-making";
   }
 }
 

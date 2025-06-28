@@ -24,7 +24,6 @@ export function EnhancedChoiceSystem({
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customChoiceText, setCustomChoiceText] = useState("");
   const [customChoiceDescription, setCustomChoiceDescription] = useState("");
-  const [isProcessingCustomChoice, setIsProcessingCustomChoice] = useState(false);
 
   const getRiskIcon = (riskLevel: string) => {
     switch (riskLevel) {
@@ -57,9 +56,8 @@ export function EnhancedChoiceSystem({
   };
 
   const handleCustomChoice = async () => {
-    if (!customChoiceText.trim() || isProcessingCustomChoice) return;
+    if (!customChoiceText.trim()) return;
 
-    setIsProcessingCustomChoice(true);
     try {
       // Enhance the custom choice using AI
       const response = await fetch('/api/choices/enhance', {
@@ -78,13 +76,8 @@ export function EnhancedChoiceSystem({
         if (customChoiceDescription.trim()) {
           enhancedChoice.description = customChoiceDescription.trim();
         }
-        console.log('Enhanced choice created, calling onChoiceSelect:', enhancedChoice);
         onChoiceSelect(enhancedChoice);
-        
-        // Add a brief delay to show success before closing
-        await new Promise(resolve => setTimeout(resolve, 500));
       } else {
-        console.log('AI enhancement failed, using fallback choice');
         // Fallback to basic custom choice if AI enhancement fails
         const customChoice: Choice = {
           id: `custom_${Date.now()}`,
@@ -128,12 +121,7 @@ export function EnhancedChoiceSystem({
         moralWeight: "heavy"
       };
       onChoiceSelect(customChoice);
-      
-      // Add a brief delay to show success before closing
-      await new Promise(resolve => setTimeout(resolve, 500));
     } finally {
-      console.log('Closing custom choice dialog and resetting form');
-      setIsProcessingCustomChoice(false);
       setShowCustomInput(false);
       setCustomChoiceText("");
       setCustomChoiceDescription("");
@@ -152,7 +140,7 @@ export function EnhancedChoiceSystem({
         {choices.map((choice, index) => (
           <Card 
             key={choice.id} 
-            className={`choice-button director-themed transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-lg ${
+            className={`bg-gray-800/80 border-gray-600 hover:border-cinema-gold/70 transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-lg hover:shadow-cinema-gold/20 ${
               isLoading ? 'opacity-50 pointer-events-none' : ''
             }`}
             onClick={() => !isLoading && onChoiceSelect(choice)}
@@ -291,17 +279,10 @@ export function EnhancedChoiceSystem({
                 <div className="flex space-x-3">
                   <Button
                     onClick={handleCustomChoice}
-                    disabled={!customChoiceText.trim() || isLoading || isProcessingCustomChoice}
-                    className="flex-1 bg-cinema-gold hover:bg-yellow-600 text-black font-semibold disabled:bg-gray-600 disabled:text-gray-400"
+                    disabled={!customChoiceText.trim() || isLoading}
+                    className="flex-1 bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
                   >
-                    {isProcessingCustomChoice ? (
-                      <div className="flex items-center">
-                        <div className="animate-spin w-4 h-4 border-2 border-black border-t-transparent rounded-full mr-2"></div>
-                        Creating Choice...
-                      </div>
-                    ) : (
-                      "Make This Choice"
-                    )}
+                    Make This Choice
                   </Button>
                   <Button
                     onClick={() => setShowCustomInput(false)}

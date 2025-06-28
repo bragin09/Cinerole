@@ -72,51 +72,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     res.json({received: true});
   });
-  // Test endpoint for debugging frontend issues
-  app.post("/api/test-frontend", async (req, res) => {
-    res.json({ success: true, message: "Frontend test successful", body: req.body });
-  });
-
-  // Alternative custom movie endpoint with different path
-  app.post("/api/create-custom-movie", async (req, res) => {
-    console.log("IMPORTANT: Alternative endpoint reached!");
-    console.log("Request method:", req.method);
-    console.log("Request URL:", req.url);
-    console.log("Request body:", req.body);
-    console.log("Request headers:", req.headers);
-    
-    try {
-      const { title, directorStyle, storyFormat } = req.body;
-      console.log(`Alternative endpoint: Creating custom movie: ${title} with director ${directorStyle} and format ${storyFormat}`);
-
-      // Return immediately for testing to isolate the routing issue
-      return res.json({
-        success: true,
-        message: "Alternative route working - testing phase",
-        movie: {
-          id: 999,
-          title: title.trim(),
-          genre: "Drama",
-          description: `Test movie: ${title.trim()}`,
-          year: 2024,
-          image: "https://via.placeholder.com/300x450"
-        },
-        story: {
-          id: 999,
-          movieId: 999,
-          title: `${title.trim()} Interactive Story`,
-          description: "Test story",
-          currentScene: 1,
-          scenes: [{}],
-          directorStyle: directorStyle || "nolan"
-        }
-      });
-    } catch (error) {
-      console.error("Error in alternative endpoint:", error);
-      res.status(500).json({ error: "Failed to create custom movie" });
-    }
-  });
-
   // Movies API
   app.get("/api/movies", async (req, res) => {
     try {
@@ -134,51 +89,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Movie title is required" });
       }
 
-      console.log(`Creating custom movie: ${title} with director ${directorStyle} and format ${storyFormat}`);
-
-      // Return immediately for testing to isolate the routing issue
-      return res.json({
-        success: true,
-        message: "Route working - testing phase",
-        movie: {
-          id: 999,
-          title: title.trim(),
-          genre: "Drama",
-          description: `Test movie: ${title.trim()}`,
-          year: 2024,
-          image: "https://via.placeholder.com/300x450"
-        },
-        story: {
-          id: 999,
-          movieId: 999,
-          title: `${title.trim()} Interactive Story`,
-          description: "Test story",
-          currentScene: 1,
-          scenes: [{}],
-          directorStyle: directorStyle || "nolan"
-        }
-      });
-
-      // Old code below (commented out for testing)
-      /*
-      console.log("Using fallback movie data for testing...");
-      const aiMovieData = {
-        title: title.trim(),
-        genre: "Drama", 
-        description: `An immersive interactive experience based on ${title.trim()}.`,
-        year: 2024
-      };
-      console.log("Movie data prepared:", aiMovieData.title);
+      // Generate AI-powered custom movie with director style and format context
+      const aiMovieData = await aiStoryService.generateCustomMovie(
+        title.trim(), 
+        directorStyle || "nolan",
+        storyFormat || "original"
+      );
       
       // Generate AI-powered movie poster matching director style and story
-      console.log("Generating movie poster...");
       const posterUrl = await aiStoryService.generateMoviePoster(
         aiMovieData.title,
         aiMovieData.genre,
         directorStyle || "nolan",
         aiMovieData.description
       );
-      console.log("Movie poster generated successfully");
       
       const customMovie = {
         title: aiMovieData.title,
@@ -188,49 +112,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         imageUrl: posterUrl
       };
 
-      console.log("Creating movie in database...");
       const movie = await storage.createMovie(customMovie);
-      console.log("Movie created with ID:", movie.id);
       
-      // Temporarily use fallback opening scene for testing
-      console.log("Using fallback opening scene for testing...");
-      const aiOpeningScene = {
-        id: 1,
-        title: "The Beginning",
-        content: `You find yourself at the start of an incredible journey in the world of "${aiMovieData.title}". The story unfolds before you with endless possibilities.`,
-        cinematicCut: "Your legend begins...",
-        choices: [
-          {
-            id: 1,
-            text: "Step forward boldly",
-            description: "Take decisive action to move the story forward.",
-            emotionalImpact: { confidence: 10, determination: 15 },
-            storyImpact: "Establishes your character as brave and proactive."
-          },
-          {
-            id: 2,
-            text: "Observe and assess",
-            description: "Carefully study your surroundings before acting.",
-            emotionalImpact: { suspicion: 5, trust: -5 },
-            storyImpact: "Shows your cautious and analytical nature."
-          },
-          {
-            id: 3,
-            text: "Seek allies",
-            description: "Look for others who might help you on this journey.",
-            emotionalImpact: { trust: 10, influence: 5 },
-            storyImpact: "Demonstrates your collaborative approach to challenges."
-          },
-          {
-            id: 4,
-            text: "Trust your instincts",
-            description: "Follow your gut feeling about what to do next.",
-            emotionalImpact: { honor: 5, determination: 10 },
-            storyImpact: "Reveals your intuitive and decisive character."
-          }
-        ]
-      };
-      console.log("Opening scene prepared successfully");
+      // Generate AI-powered dynamic opening scene with director style and format
+      const aiOpeningScene = await aiStoryService.generateOpeningScene({
+        movieTitle: aiMovieData.title,
+        genre: aiMovieData.genre,
+        directorStyle: directorStyle || "nolan",
+        storyFormat: storyFormat || "original"
+      });
 
       // Create a multi-scene story structure with the opening scene as scene 1
       // Additional scenes will be generated dynamically as the player progresses
@@ -244,13 +134,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         movieId: movie.id,
         description: `Step into the world of "${aiMovieData.title}" and make choices that will define your legend. Every decision ripples through time, shaping not just your story but the very fabric of this cinematic universe.`,
         currentScene: 1,
-        scenes: JSON.stringify(storyScenes),
-        directorStyle: directorStyle || "nolan"
+        scenes: JSON.stringify(storyScenes)
       };
 
-      const story = await storage.createStory(customStory);
-      res.status(201).json({ movie, story });
-      */
+      await storage.createStory(customStory);
+      res.status(201).json(movie);
     } catch (error) {
       console.error("Error creating custom movie:", error);
       res.status(500).json({ error: "Failed to create custom movie" });
@@ -294,86 +182,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate opening scene for a story
-  app.post("/api/stories/:storyId/generate-opening", async (req, res) => {
-    try {
-      const storyId = parseInt(req.params.storyId);
-      const { playerId, movieTitle, genre, characterIdentity } = req.body;
-      
-      console.log('Generating opening scene for:', { storyId, playerId, movieTitle, genre, characterIdentity });
-      
-      // Get the story to check current state
-      const story = await storage.getStory(storyId);
-      if (!story) {
-        return res.status(404).json({ message: "Story not found" });
-      }
-      
-      // Parse existing scenes
-      let existingScenes = [];
-      try {
-        existingScenes = typeof story.scenes === 'string' ? JSON.parse(story.scenes) : story.scenes || [];
-      } catch (e) {
-        existingScenes = [];
-      }
-      
-      // If scenes already exist, don't regenerate
-      if (existingScenes.length > 0) {
-        return res.json({ openingScene: existingScenes[0] });
-      }
-      
-      // Generate opening scene using AI service
-      const openingScene = await aiStoryService.generateOpeningScene({
-        movieTitle: movieTitle || story.title,
-        genre: genre || "drama",
-        playerChoices: [],
-        currentEmotionalState: {
-          suspicion: 0,
-          trust: 50,
-          determination: 40,
-          fear: 0,
-          confidence: 60,
-          honor: 70,
-          influence: 30,
-          reputation: 50
-        },
-        playerStats: {
-          decisions: 0,
-          alliances: 0,
-          betrayals: 0,
-          discoveries: 0,
-          legendaryActs: 0,
-          generationalImpact: 0
-        },
-        sceneContext: `Character Identity: ${characterIdentity?.name || 'Unknown'} from ${characterIdentity?.origin || 'unknown origin'}. Background: ${characterIdentity?.background || 'mysterious past'}. Motivation: ${characterIdentity?.motivation || 'unknown motivation'}.`,
-        directorStyle: (story as any).directorStyle || "nolan",
-        storyFormat: "original"
-      });
-      
-      // Update story with the opening scene
-      const updatedScenes = [openingScene];
-      await storage.updateStory(storyId, {
-        scenes: JSON.stringify(updatedScenes)
-      });
-      
-      console.log('Opening scene generated successfully:', openingScene.id);
-      res.json({ openingScene });
-      
-    } catch (error) {
-      console.error('Error generating opening scene:', error);
-      res.status(500).json({ message: "Failed to generate opening scene: " + error.message });
-    }
-  });
-
   // Players API
-  app.get("/api/players", async (req, res) => {
-    try {
-      const players = await storage.getPlayers();
-      res.json(players);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to fetch players" });
-    }
-  });
-
   app.post("/api/players", async (req, res) => {
     try {
       const validated = insertPlayerSchema.parse(req.body);
@@ -565,164 +374,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Decision creation error:", error);
       const errorMessage = error instanceof Error ? error.message : String(error);
       res.status(400).json({ message: "Invalid decision data", error: errorMessage });
-    }
-  });
-
-  // Test endpoint to verify API connectivity
-  app.post("/api/test-choice", async (req, res) => {
-    console.log('Test choice API called');
-    res.json({ message: "Choice API is working", timestamp: new Date().toISOString() });
-  });
-
-  // Generate character identity choices
-  app.post("/api/stories/:id/character-identity", async (req, res) => {
-    try {
-      const storyId = parseInt(req.params.id);
-      const { playerId, movieTitle } = req.body;
-
-      if (!playerId) {
-        return res.status(400).json({ error: "Player ID is required" });
-      }
-
-      // Get player's previous decisions to inform identity choices
-      const allProgress = await storage.getPlayerAllProgress(playerId);
-      const previousChoices = allProgress.flatMap(p => (p.decisions as any[]) || []);
-
-      // Generate AI-powered identity choices
-      const identityChoices = await aiStoryService.generateCharacterIdentityChoices(
-        movieTitle || "Current Story",
-        previousChoices,
-        {} // player stats if needed
-      );
-
-      res.json(identityChoices);
-    } catch (error) {
-      console.error("Character identity generation error:", error);
-      res.status(500).json({ error: "Failed to generate character identity choices" });
-    }
-  });
-
-  // Generate character identity choices for custom movie creation
-  app.post("/api/character-identity/generate", async (req, res) => {
-    try {
-      const { movieTitle, directorStyle, storyFormat, generateMovie } = req.body;
-
-      if (!movieTitle) {
-        return res.status(400).json({ error: "Movie title is required" });
-      }
-
-      // If generateMovie flag is set, create the full custom movie
-      if (generateMovie) {
-        console.log("CUSTOM MOVIE GENERATION TRIGGERED VIA WORKING ENDPOINT!");
-        console.log(`Creating custom movie: ${movieTitle} with director ${directorStyle} and format ${storyFormat}`);
-
-        // Generate the custom movie using AI service
-        const customMovieData = await aiStoryService.generateCustomMovie(movieTitle, directorStyle, storyFormat);
-        console.log("Custom movie generated:", customMovieData);
-
-        // Create movie in database
-        const movie = await storage.createMovie({
-          title: customMovieData.title,
-          genre: customMovieData.genre,
-          description: customMovieData.description,
-          year: customMovieData.year,
-          imageUrl: customMovieData.image
-        });
-
-        // Create story in database
-        const story = await storage.createStory({
-          movieId: movie.id,
-          title: `${customMovieData.title} Interactive Story`,
-          description: customMovieData.description,
-          currentScene: 1,
-          scenes: customMovieData.scenes || [{}],
-          directorStyle: directorStyle || "nolan"
-        });
-
-        return res.json({ movie, story });
-      }
-
-      // Generate AI-powered identity choices for the custom movie
-      const identityChoices = await aiStoryService.generateCharacterIdentityChoices(
-        movieTitle,
-        [], // No previous choices for new movie
-        {}, // No player stats for new movie
-        directorStyle,
-        storyFormat
-      );
-
-      res.json({ identityChoices });
-    } catch (error) {
-      console.error("Character identity generation error:", error);
-      res.status(500).json({ error: "Failed to generate character identity choices" });
-    }
-  });
-
-  // Custom movie creation using the working character-identity path pattern
-  app.post("/api/character-identity/movie", async (req, res) => {
-    console.log("CUSTOM MOVIE ENDPOINT REACHED VIA CHARACTER-IDENTITY PATH!");
-    console.log("Request body:", req.body);
-    
-    try {
-      const { title, directorStyle, storyFormat } = req.body;
-      console.log(`Creating custom movie: ${title} with director ${directorStyle} and format ${storyFormat}`);
-
-      // Generate the custom movie using AI service
-      const customMovieData = await aiStoryService.generateCustomMovie(title, directorStyle, storyFormat);
-      console.log("Custom movie generated:", customMovieData);
-
-      // Create movie in database
-      const movie = await storage.createMovie({
-        title: customMovieData.title,
-        genre: customMovieData.genre,
-        description: customMovieData.description,
-        year: customMovieData.year,
-        imageUrl: customMovieData.image
-      });
-
-      // Create story in database
-      const story = await storage.createStory({
-        movieId: movie.id,
-        title: `${customMovieData.title} Interactive Story`,
-        description: customMovieData.description,
-        currentScene: 1,
-        scenes: customMovieData.scenes || [{}],
-        directorStyle: directorStyle || "nolan"
-      });
-
-      res.json({ movie, story });
-    } catch (error) {
-      console.error("Error in custom movie endpoint:", error);
-      res.status(500).json({ error: "Failed to create custom movie" });
-    }
-  });
-
-  // Set character identity
-  app.post("/api/stories/:id/set-identity", async (req, res) => {
-    try {
-      const storyId = parseInt(req.params.id);
-      const { playerId, characterIdentity } = req.body;
-
-      if (!playerId || !characterIdentity) {
-        return res.status(400).json({ error: "Player ID and character identity are required" });
-      }
-
-      // Find the player's progress for this story
-      const progress = await storage.getStoryProgress(playerId, storyId);
-      if (!progress) {
-        return res.status(404).json({ error: "Story progress not found" });
-      }
-
-      // Update progress with character identity
-      const updatedProgress = await storage.updateStoryProgress(progress.id, {
-        characterIdentity,
-        identityChosen: true
-      });
-
-      res.json({ success: true, progress: updatedProgress });
-    } catch (error) {
-      console.error("Set character identity error:", error);
-      res.status(500).json({ error: "Failed to set character identity" });
     }
   });
 
@@ -1137,195 +788,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error('Webhook error:', error);
       res.status(400).json({ error: error.message });
-    }
-  });
-
-  // Community Hub API routes
-  
-  // Get all published community stories
-  app.get("/api/community/stories", async (req, res) => {
-    try {
-      const stories = await storage.getCommunityStories();
-      res.json(stories);
-    } catch (error) {
-      console.error("Error fetching community stories:", error);
-      res.status(500).json({ message: "Failed to fetch stories" });
-    }
-  });
-
-  // Get user's own stories
-  app.get("/api/community/my-stories", async (req, res) => {
-    try {
-      const playerId = req.query.playerId as string;
-      if (!playerId) {
-        return res.status(400).json({ message: "Player ID required" });
-      }
-      
-      const stories = await storage.getStoriesByCreator(parseInt(playerId));
-      res.json(stories);
-    } catch (error) {
-      console.error("Error fetching user stories:", error);
-      res.status(500).json({ message: "Failed to fetch user stories" });
-    }
-  });
-
-  // Create new community story
-  app.post("/api/community/stories", async (req, res) => {
-    try {
-      const { title, description, genre, directorStyle, storyFormat, creatorId } = req.body;
-      
-      if (!creatorId) {
-        return res.status(400).json({ message: "Creator ID is required" });
-      }
-      
-      const storyData = {
-        title,
-        description,
-        creatorId,
-        genre,
-        directorStyle,
-        storyFormat,
-        scenes: [], // Start with empty scenes
-      };
-
-      const newStory = await storage.createCommunityStory(storyData);
-      res.json(newStory);
-    } catch (error) {
-      console.error("Error creating community story:", error);
-      res.status(500).json({ message: "Failed to create story" });
-    }
-  });
-
-  // Update community story
-  app.put("/api/community/stories/:id", async (req, res) => {
-    try {
-      const storyId = parseInt(req.params.id);
-      const { title, description, genre, directorStyle, storyFormat } = req.body;
-      
-      const updates = {
-        title,
-        description,
-        genre,
-        directorStyle,
-        storyFormat,
-      };
-
-      const updatedStory = await storage.updateCommunityStory(storyId, updates);
-      res.json(updatedStory);
-    } catch (error) {
-      console.error("Error updating community story:", error);
-      res.status(500).json({ message: "Failed to update story" });
-    }
-  });
-
-  // Test community story - generate preview scene
-  app.post("/api/community/stories/:id/test", async (req, res) => {
-    try {
-      const storyId = parseInt(req.params.id);
-      const story = await storage.getCommunityStory(storyId);
-      
-      if (!story) {
-        return res.status(404).json({ message: "Story not found" });
-      }
-
-      // Generate a preview opening scene using AI
-      const previewScene = await aiStoryService.generateOpeningScene({
-        movieTitle: story.title,
-        genre: story.genre,
-        directorStyle: story.directorStyle,
-        storyFormat: story.storyFormat,
-        sceneContext: story.description,
-      });
-
-      // Store the preview scene temporarily (you could also save to DB if needed)
-      const testData = {
-        storyId: story.id,
-        title: story.title,
-        description: story.description,
-        genre: story.genre,
-        directorStyle: story.directorStyle,
-        previewScene: previewScene,
-        isTestMode: true,
-      };
-
-      res.json(testData);
-    } catch (error) {
-      console.error("Error testing community story:", error);
-      res.status(500).json({ message: "Failed to generate story preview" });
-    }
-  });
-
-  // Generate next scene in test mode
-  app.post('/api/test/next-scene', async (req, res) => {
-    try {
-      const { currentScene, choice, storyContext, directorStyle, genre } = req.body;
-      
-      const nextSceneRequest = {
-        currentScene,
-        chosenAction: choice,
-        emotionalState: {
-          suspicion: 0, trust: 50, determination: 40, fear: 0,
-          confidence: 60, honor: 70, influence: 30, reputation: 50
-        },
-        playerStats: {
-          decisions: 1, alliances: 0, betrayals: 0,
-          discoveries: 0, legendaryActs: 0, generationalImpact: 0
-        },
-        storyContext: `${storyContext} | Director Style: ${directorStyle} | Genre: ${genre}`
-      };
-      
-      const nextScene = await aiStoryService.generateNextScene(nextSceneRequest);
-      
-      res.json(nextScene);
-    } catch (error) {
-      console.error('Error generating next test scene:', error);
-      res.status(500).json({ message: 'Failed to generate next scene' });
-    }
-  });
-
-  // Like a story
-  app.post("/api/community/stories/:id/like", async (req, res) => {
-    try {
-      const storyId = parseInt(req.params.id);
-      const playerId = 1; // In real app, get from session
-      
-      const like = await storage.likeStory(storyId, playerId);
-      res.json(like);
-    } catch (error) {
-      console.error("Error liking story:", error);
-      res.status(500).json({ message: "Failed to like story" });
-    }
-  });
-
-  // Attend story premiere
-  app.post("/api/community/stories/:id/attend", async (req, res) => {
-    try {
-      const storyId = parseInt(req.params.id);
-      const { reaction } = req.body;
-      const playerId = 1; // In real app, get from session
-      
-      const attendance = await storage.attendPremiere({
-        storyId,
-        attendeeId: playerId,
-        reaction: reaction || "neutral"
-      });
-      
-      res.json(attendance);
-    } catch (error) {
-      console.error("Error attending premiere:", error);
-      res.status(500).json({ message: "Failed to attend premiere" });
-    }
-  });
-
-  // Get upcoming premieres
-  app.get("/api/community/premieres", async (req, res) => {
-    try {
-      // This would need a more complex query in real implementation
-      const premieres = []; // Placeholder for now
-      res.json(premieres);
-    } catch (error) {
-      console.error("Error fetching premieres:", error);
-      res.status(500).json({ message: "Failed to fetch premieres" });
     }
   });
 

@@ -196,14 +196,7 @@ export default function EnhancedNarrativeEngine() {
   };
 
   const handleBeginJourney = () => {
-    // Navigate to custom movie page with the selected parameters
-    const params = new URLSearchParams({
-      movie: selectedMovie,
-      director: selectedDirector, 
-      format: selectedFormat,
-      mode: narrativeMode
-    });
-    setLocation(`/custom-movie?${params.toString()}`);
+    setLocation("/custom-movie");
   };
 
   return (

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,15 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Film, Sparkles, Wand2, Clapperboard, Camera, User, Plus } from "lucide-react";
-import { Label } from "@/components/ui/label";
+import { Film, Sparkles, Wand2, Clapperboard, Camera } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { useGameStore } from "@/lib/store";
-import { useToast } from "@/hooks/use-toast";
 import { SubscriptionGate, InlineUpgradePrompt } from "@/components/subscription-gate";
 import { useSubscription } from "@/hooks/use-subscription";
-import type { Movie, Story, Player, DirectorStyle, CharacterIdentity } from "@shared/schema";
+import type { Movie, Story, Player, DirectorStyle } from "@shared/schema";
 
 const directorStyles = [
   { id: "nolan", name: "Christopher Nolan", description: "Mind-bending narratives with non-linear storytelling and stunning cinematography" },
@@ -29,520 +27,384 @@ const directorStyles = [
 const storyFormats = [
   { id: "original", name: "Original Story", description: "Experience the movie's core narrative with enhanced interactivity" },
   { id: "sequel", name: "Sequel", description: "Continue the story with new adventures and consequences" },
-  { id: "prequel", name: "Prequel", description: "Explore the events leading up to the original story" },
-  { id: "remake", name: "Remake", description: "A fresh take on the classic story with modern twists" },
-  { id: "alternate", name: "Alternate Universe", description: "Same characters, completely different world and circumstances" },
-  { id: "spinoff", name: "Spin-off", description: "Focus on side characters with their own compelling journey" }
+  { id: "prequel", name: "Prequel", description: "Explore the backstory and origins of key characters" },
+  { id: "remake", name: "Remake", description: "Reimagine the story with modern twists and fresh perspectives" },
+  { id: "alternate", name: "Alternate Universe", description: "What if key events happened differently? Explore parallel timelines" },
+  { id: "spinoff", name: "Spin-off", description: "Focus on side characters with their own compelling narratives" }
 ];
 
 export default function CustomMovie() {
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   const { currentPlayer, setCurrentPlayer } = useGameStore();
   const { canAccess } = useSubscription();
-  const { toast } = useToast();
-  
-  // Basic movie configuration
   const [movieTitle, setMovieTitle] = useState("");
   const [selectedDirector, setSelectedDirector] = useState("nolan");
   const [selectedFormat, setSelectedFormat] = useState("original");
-  
-  // Loading states
   const [isGenerating, setIsGenerating] = useState(false);
-  const [isGeneratingIdentities, setIsGeneratingIdentities] = useState(false);
-  const [isGeneratingPoster, setIsGeneratingPoster] = useState(false);
-  const [isStartingStory, setIsStartingStory] = useState(false);
-  
-  // Character identity system
-  const [characterIdentity, setCharacterIdentity] = useState<CharacterIdentity | null>(null);
-  const [identityChoices, setIdentityChoices] = useState<CharacterIdentity[]>([]);
-  const [showCustomIdentityInput, setShowCustomIdentityInput] = useState(false);
-  const [customIdentityText, setCustomIdentityText] = useState("");
-  
-  // Movie data
   const [customMovie, setCustomMovie] = useState<Movie | null>(null);
   const [customStory, setCustomStory] = useState<Story | null>(null);
-  const [moviePosterUrl, setMoviePosterUrl] = useState<string | null>(null);
 
-  // Character identity generation
-  const handleGenerateIdentities = async () => {
+  const createCustomMovieMutation = useMutation({
+    mutationFn: async (movieData: { title: string; directorStyle: string; storyFormat: string }) => {
+      // Generate a custom movie and story based on the user's input
+      const response = await fetch(`/api/movies/custom`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(movieData)
+      });
+      if (!response.ok) throw new Error("Failed to create custom movie");
+      return await response.json();
+    },
+    onSuccess: (movie: Movie) => {
+      setCustomMovie(movie);
+      queryClient.invalidateQueries({ queryKey: ["/api/movies"] });
+    }
+  });
+
+  const createPlayerMutation = useMutation({
+    mutationFn: async (playerData: { name: string; initials: string }) => {
+      const response = await fetch(`/api/players`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(playerData)
+      });
+      if (!response.ok) throw new Error("Failed to create player");
+      return await response.json();
+    },
+    onSuccess: (player: Player) => {
+      setCurrentPlayer(player);
+      queryClient.invalidateQueries({ queryKey: ["/api/players"] });
+    }
+  });
+
+  const handleGenerateMovie = async () => {
     if (!movieTitle.trim()) return;
-    
-    setIsGeneratingIdentities(true);
-    try {
-      console.log("Generating character identities for:", movieTitle);
-      const response = await apiRequest("POST", "/api/character-identity/generate", {
-        movieTitle: movieTitle.trim(),
-        directorStyle: selectedDirector,
-        storyFormat: selectedFormat
-      });
-      const data = await response.json();
-      console.log("Identity generation response:", data);
-      
-      // Use only first 3 identities for AI options
-      const aiIdentities = (data.identityChoices || []).slice(0, 3);
-      setIdentityChoices(aiIdentities);
-      
-      toast({
-        title: "Character Identities Generated!",
-        description: "Choose your character or create your own custom identity.",
-      });
-    } catch (error) {
-      console.error("Failed to generate identity choices:", error);
-      toast({
-        title: "Generation Failed", 
-        description: "Failed to generate character identities. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsGeneratingIdentities(false);
-    }
-  };
-
-  const handleCreateCustomIdentity = async () => {
-    if (!customIdentityText.trim()) return;
-    
-    try {
-      // Create custom identity from user input
-      const customIdentity: CharacterIdentity = {
-        name: "Custom Character",
-        origin: "Your Creation", 
-        background: customIdentityText.trim(),
-        motivation: "To write your own story",
-        personalityTrait: "Unique",
-        type: "balanced",
-        description: customIdentityText.trim(),
-        traits: ["creative", "original", "self-determined"]
-      };
-      
-      setCharacterIdentity(customIdentity);
-      setShowCustomIdentityInput(false);
-      setCustomIdentityText("");
-      
-      toast({
-        title: "Custom Identity Created!",
-        description: "Your unique character is ready for the story.",
-      });
-    } catch (error) {
-      console.error("Error creating custom identity:", error);
-      toast({
-        title: "Creation Failed",
-        description: "Failed to create custom identity. Please try again.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleGenerateMovieWithPoster = async () => {
-    if (!movieTitle.trim() || !characterIdentity) return;
     
     setIsGenerating(true);
     try {
-      console.log("Creating custom movie with poster...");
-      
-      // Generate custom movie (includes poster generation)
-      setIsGeneratingPoster(true);
-      console.log("Making custom movie request...", {
+      await createCustomMovieMutation.mutateAsync({
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
         storyFormat: selectedFormat
       });
-      
-      // Use the working character-identity endpoint with generateMovie flag
-      const response = await apiRequest("POST", "/api/character-identity/generate", {
-        movieTitle: movieTitle.trim(),
-        directorStyle: selectedDirector,
-        storyFormat: selectedFormat,
-        generateMovie: true
-      });
-      const movieData = await response.json();
-      console.log("Movie data received:", movieData);
-      console.log("Setting poster URL to:", movieData.movie.imageUrl);
-      setCustomMovie(movieData.movie);
-      setCustomStory(movieData.story);
-      setMoviePosterUrl(movieData.movie.imageUrl);
-      console.log("Poster URL state set");
-      setIsGeneratingPoster(false);
-      
-      toast({
-        title: "Movie Generated!",
-        description: `${movieTitle} is ready for your interactive experience.`,
-      });
-    } catch (error) {
-      console.error("Failed to generate movie:", error);
-      console.error("Error type:", typeof error);
-      console.error("Error message:", error?.message);
-      console.error("Error stack:", error?.stack);
-      console.error("Error properties:", Object.keys(error || {}));
-      toast({
-        title: "Generation Failed",
-        description: `Failed to create your movie: ${error?.message || "Unknown error"}`,
-        variant: "destructive"
-      });
     } finally {
       setIsGenerating(false);
-      setIsGeneratingPoster(false);
     }
   };
 
-  const handleBeginLegend = async () => {
-    if (!customStory || !characterIdentity) return;
-    
-    setIsStartingStory(true);
+  const handleStartStory = async () => {
+    if (!customMovie) {
+      console.error("No custom movie available");
+      return;
+    }
+
+    console.log("Starting story for movie:", customMovie.title);
+
     try {
-      if (!currentPlayer) {
-        const playerData = { name: "Player", initials: "PL" };
-        const playerResponse = await apiRequest("POST", "/api/players", playerData);
-        const playerResult = await playerResponse.json();
-        setCurrentPlayer(playerResult);
+      // Create player if needed
+      let playerId = currentPlayer?.id;
+      if (!playerId) {
+        console.log("Creating new player...");
+        const initials = movieTitle.split(" ").map(word => word[0]?.toUpperCase()).join("").slice(0, 2) || "CU";
+        const newPlayer = await createPlayerMutation.mutateAsync({
+          name: `${movieTitle} Explorer`,
+          initials
+        });
+        playerId = newPlayer.id;
+        console.log("Created player with ID:", playerId);
+      } else {
+        console.log("Using existing player:", playerId);
+      }
+
+      // Get the story for this movie
+      console.log("Fetching stories for movie ID:", customMovie.id);
+      const storiesResponse = await fetch(`/api/movies/${customMovie.id}/stories`);
+      
+      if (!storiesResponse.ok) {
+        throw new Error(`Failed to fetch stories: ${storiesResponse.status}`);
       }
       
-      setLocation(`/story/${customStory.id}?identity=${encodeURIComponent(JSON.stringify(characterIdentity))}`);
-    } catch (error) {
-      console.error("Failed to start story:", error);
-      toast({
-        title: "Failed to Start",
-        description: "Could not begin your legend. Please try again.",
-        variant: "destructive"
+      const stories = await storiesResponse.json();
+      const story = stories[0];
+      
+      console.log("Found story:", story?.title);
+
+      if (!story) {
+        console.error("No story found for movie");
+        return;
+      }
+
+      if (!playerId) {
+        console.error("No player ID available");
+        return;
+      }
+
+      // Create story progress for the player
+      console.log("Creating story progress...");
+      const progressResponse = await fetch(`/api/players/${playerId}/stories/${story.id}/progress`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentScene: 1,
+          progressPercentage: 0,
+          decisions: [], // Required array field for decision history
+          emotionalState: {
+            suspicion: 0, trust: 50, determination: 40, fear: 0,
+            confidence: 60, honor: 70, influence: 30, reputation: 50
+          },
+          stats: {
+            decisions: 0, alliances: 0, betrayals: 0, 
+            discoveries: 0, legendaryActs: 0, generationalImpact: 0
+          }
+        })
       });
-    } finally {
-      setIsStartingStory(false);
+
+      if (!progressResponse.ok) {
+        console.error("Failed to create story progress:", progressResponse.status);
+      } else {
+        console.log("Story progress created successfully");
+      }
+
+      // Navigate to story with the story ID
+      console.log("Navigating to story:", story.id);
+      setLocation(`/story?story=${story.id}`);
+      
+    } catch (error) {
+      console.error("Error starting story:", error);
     }
   };
-
-  // Auto-populate from URL parameters
-  useEffect(() => {
-    const params = new URLSearchParams(location.split('?')[1] || '');
-    const movieParam = params.get('movie');
-    const directorParam = params.get('director');
-    const formatParam = params.get('format');
-    
-    if (movieParam) {
-      console.log("Auto-filled movie title:", movieParam);
-      setMovieTitle(movieParam);
-    }
-    if (directorParam) {
-      console.log("Auto-filled director:", directorParam);
-      setSelectedDirector(directorParam);
-    }
-    if (formatParam) {
-      console.log("Auto-filled format:", formatParam);
-      setSelectedFormat(formatParam);
-    }
-    
-    // If we have parameters, automatically start generation
-    if (movieParam && directorParam && formatParam) {
-      console.log("Auto-starting movie generation...");
-      setTimeout(() => {
-        handleGenerateIdentities();
-      }, 1000); // Small delay to let state update
-    }
-  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cinema-black via-gray-900 to-cinema-black">
       <div className="container mx-auto px-4 py-12">
-        {/* Step 1: Movie Setup and Character Identity */}
-        {!customMovie && (
-          <SubscriptionGate feature="canCreateCustomMovies">
-            <Card className="max-w-4xl mx-auto mb-8 bg-gray-800/50 border-cinema-gold/20">
-              <CardHeader>
-                <CardTitle className="text-2xl text-cinema-gold flex items-center">
-                  <Film className="h-6 w-6 mr-2" />
-                  What movie would you like to experience?
-                </CardTitle>
-                <CardDescription className="text-gray-400">
-                  Type any movie title and select your character identity
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Movie Title Input */}
+        {/* Hero Section */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center mb-6">
+            <Wand2 className="h-12 w-12 text-cinema-gold mr-4" />
+            <Film className="h-16 w-16 text-cinema-gold" />
+            <Sparkles className="h-12 w-12 text-cinema-gold ml-4" />
+          </div>
+          <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-cinema-gold to-yellow-300 bg-clip-text text-transparent">
+            Create Your Own Cinematic Legend
+          </h1>
+          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            Enter any movie title and watch as our bleeding-edge narrative engine transforms it into an immersive, 
+            interactive experience with rich choices, atmospheric details, and emotional consequences.
+          </p>
+        </div>
+
+        {/* Movie Input Section with Subscription Gate */}
+        <SubscriptionGate feature="canCreateCustomMovies">
+          <Card className="max-w-2xl mx-auto mb-8 bg-gray-800/50 border-cinema-gold/20">
+            <CardHeader>
+              <CardTitle className="text-2xl text-cinema-gold flex items-center">
+                <Film className="h-6 w-6 mr-2" />
+                What movie would you like to experience?
+              </CardTitle>
+              <CardDescription className="text-gray-400">
+                Type any movie title - from classics to modern films to movies that don't exist yet
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Input
+                  type="text"
+                  placeholder="e.g., Blade Runner, Inception, The Princess Bride..."
+                  value={movieTitle}
+                  onChange={(e) => setMovieTitle(e.target.value)}
+                  className="text-lg py-3 bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
+                  onKeyDown={(e) => e.key === "Enter" && handleGenerateMovie()}
+                />
+                <p className="text-sm text-gray-500">
+                  Enter any movie title - existing or imaginary
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Input
-                    type="text"
-                    placeholder="e.g., Blade Runner, Inception, The Princess Bride..."
-                    value={movieTitle}
-                    onChange={(e) => setMovieTitle(e.target.value)}
-                    className="text-lg py-3 bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
-                  />
-                  <p className="text-sm text-gray-500">
-                    Enter any movie title - existing or imaginary
-                  </p>
+                  <label className="text-sm font-medium text-gray-300 flex items-center">
+                    <Camera className="h-4 w-4 mr-2" />
+                    Director Style
+                  </label>
+                  <Select value={selectedDirector} onValueChange={setSelectedDirector}>
+                    <SelectTrigger className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white">
+                      <SelectValue placeholder="Choose director style" className="text-white" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-600">
+                      {directorStyles.map((director) => (
+                        <SelectItem key={director.id} value={director.id} className="text-white focus:bg-cinema-gold/20 focus:text-white">
+                          <div>
+                            <div className="font-medium text-white">{director.name}</div>
+                            <div className="text-xs text-gray-300">{director.description}</div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
-                {/* Director Style and Story Format */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-300 flex items-center">
+                    <Clapperboard className="h-4 w-4 mr-2" />
+                    Story Format
+                  </label>
+                  <Select value={selectedFormat} onValueChange={setSelectedFormat}>
+                    <SelectTrigger className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white">
+                      <SelectValue placeholder="Choose story format" className="text-white" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-600">
+                      {storyFormats.map((format) => (
+                        <SelectItem key={format.id} value={format.id} className="text-white focus:bg-cinema-gold/20 focus:text-white">
+                          <div>
+                            <div className="font-medium text-white">{format.name}</div>
+                            <div className="text-xs text-gray-300">{format.description}</div>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="bg-gray-900/30 p-4 rounded-lg">
+                <h4 className="font-medium text-cinema-gold mb-2">Your Selection</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <div className="text-sm font-medium text-gray-200 mb-1">
+                      {directorStyles.find(d => d.id === selectedDirector)?.name}
+                    </div>
+                    <p className="text-xs text-gray-400">
+                      {directorStyles.find(d => d.id === selectedDirector)?.description}
+                    </p>
+                  </div>
+                  <div>
+                    <div className="text-sm font-medium text-gray-200 mb-1">
+                      {storyFormats.find(f => f.id === selectedFormat)?.name}
+                    </div>
+                    <p className="text-xs text-gray-400">
+                      {storyFormats.find(f => f.id === selectedFormat)?.description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <Button 
+              onClick={handleGenerateMovie}
+              disabled={!movieTitle.trim() || isGenerating}
+              className="w-full py-3 text-lg bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
+            >
+              {isGenerating ? (
+                <div className="flex items-center">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-black mr-2"></div>
+                  Forging Your Legend...
+                </div>
+              ) : (
+                <div className="flex items-center">
+                  <Sparkles className="h-5 w-5 mr-2" />
+                  Generate Interactive Experience
+                </div>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+        </SubscriptionGate>
+
+        {/* Generated Movie Display */}
+        {customMovie && (
+          <Card className="max-w-4xl mx-auto bg-gray-800/50 border-cinema-gold/20">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-3xl text-cinema-gold mb-2">
+                    {customMovie.title}
+                  </CardTitle>
+                  <div className="flex items-center space-x-4 mb-4">
+                    <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
+                      {customMovie.genre}
+                    </Badge>
+                    <Badge variant="outline" className="border-gray-500 text-gray-300">
+                      {customMovie.year}
+                    </Badge>
+                  </div>
+                </div>
+                <img 
+                  src={customMovie.imageUrl} 
+                  alt={customMovie.title}
+                  className="w-24 h-36 object-cover rounded-lg border-2 border-cinema-gold/30"
+                />
+              </div>
+              <CardDescription className="text-gray-300 text-lg leading-relaxed">
+                {customMovie.description}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Separator className="mb-6 bg-cinema-gold/20" />
+              
+              <div className="space-y-4">
+                <h3 className="text-xl font-semibold text-cinema-gold">Your Personalized Experience</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-300 flex items-center">
+                  <div className="bg-gray-900/30 p-4 rounded-lg border-l-4 border-cinema-gold">
+                    <h4 className="font-semibold text-gray-200 mb-2 flex items-center">
                       <Camera className="h-4 w-4 mr-2" />
-                      Director Style
-                    </Label>
-                    <Select value={selectedDirector} onValueChange={setSelectedDirector}>
-                      <SelectTrigger className="bg-gray-900/80 border-gray-600 text-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-gray-900 border-gray-600">
-                        {directorStyles.map((director) => (
-                          <SelectItem key={director.id} value={director.id} className="text-white hover:bg-gray-800">
-                            {director.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      {directorStyles.find(d => d.id === selectedDirector)?.name} Style
+                    </h4>
+                    <p className="text-gray-400 text-sm">
+                      {directorStyles.find(d => d.id === selectedDirector)?.description}
+                    </p>
                   </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-300 flex items-center">
+                  <div className="bg-gray-900/30 p-4 rounded-lg border-l-4 border-yellow-500">
+                    <h4 className="font-semibold text-gray-200 mb-2 flex items-center">
                       <Clapperboard className="h-4 w-4 mr-2" />
-                      Story Format
-                    </Label>
-                    <Select value={selectedFormat} onValueChange={setSelectedFormat}>
-                      <SelectTrigger className="bg-gray-900/80 border-gray-600 text-white">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-gray-900 border-gray-600">
-                        {storyFormats.map((format) => (
-                          <SelectItem key={format.id} value={format.id} className="text-white hover:bg-gray-800">
-                            {format.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      {storyFormats.find(f => f.id === selectedFormat)?.name} Format
+                    </h4>
+                    <p className="text-gray-400 text-sm">
+                      {storyFormats.find(f => f.id === selectedFormat)?.description}
+                    </p>
+                  </div>
+                  <div className="bg-gray-900/30 p-4 rounded-lg">
+                    <h4 className="font-semibold text-gray-200 mb-2">AI-Enhanced Choices</h4>
+                    <p className="text-gray-400 text-sm">4 rich narrative paths plus custom player input with emotional intelligence</p>
+                  </div>
+                  <div className="bg-gray-900/30 p-4 rounded-lg">
+                    <h4 className="font-semibold text-gray-200 mb-2">Living Legend System</h4>
+                    <p className="text-gray-400 text-sm">Butterfly effects and archetype evolution based on your choices</p>
                   </div>
                 </div>
+              </div>
 
-                {/* Generate Character Identities Button */}
-                {movieTitle.trim() && identityChoices.length === 0 && !isGeneratingIdentities && (
-                  <Button
-                    onClick={handleGenerateIdentities}
-                    className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold"
-                  >
-                    <User className="h-5 w-5 mr-2" />
-                    Generate Character Identities
-                  </Button>
-                )}
-
-                {/* Character Identity Selection */}
-                {(isGeneratingIdentities || identityChoices.length > 0) && (
-                  <div className="mt-8" data-identity-section>
-                    <Separator className="mb-6 bg-cinema-gold/20" />
-                    <h3 className="text-xl font-semibold text-cinema-gold mb-4 flex items-center">
-                      <User className="h-5 w-5 mr-2" />
-                      Who Are You in This Story?
-                    </h3>
-                    
-                    {isGeneratingIdentities ? (
-                      <div className="flex items-center justify-center py-8">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cinema-gold mr-3"></div>
-                        <span className="text-gray-300">Generating character identities...</span>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* 3 AI Generated Identities */}
-                        {identityChoices.map((identity, index) => (
-                          <Card 
-                            key={index}
-                            className={`cursor-pointer transition-all duration-200 ${
-                              characterIdentity?.name === identity.name
-                                ? 'border-cinema-gold bg-cinema-gold/10' 
-                                : 'border-gray-600 hover:border-cinema-gold/50 bg-gray-800/30'
-                            }`}
-                            onClick={() => setCharacterIdentity(identity)}
-                          >
-                            <CardContent className="p-4">
-                              <h4 className="font-semibold text-white mb-2">{identity.name}</h4>
-                              <p className="text-gray-300 text-sm mb-3">{identity.description}</p>
-                              <div className="flex flex-wrap gap-1">
-                                {identity.traits.map((trait, i) => (
-                                  <Badge key={i} variant="outline" className="text-xs border-gray-500 text-gray-400">
-                                    {trait}
-                                  </Badge>
-                                ))}
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-
-                        {/* Custom Identity Option */}
-                        <Card 
-                          className={`cursor-pointer transition-all duration-200 ${
-                            showCustomIdentityInput || characterIdentity?.name === 'Custom Character'
-                              ? 'border-cinema-gold bg-cinema-gold/10' 
-                              : 'border-gray-600 hover:border-cinema-gold/50 bg-gray-800/30'
-                          }`}
-                          onClick={() => setShowCustomIdentityInput(true)}
-                        >
-                          <CardContent className="p-4">
-                            <h4 className="font-semibold text-white mb-2 flex items-center">
-                              <Plus className="h-4 w-4 mr-2" />
-                              Create Your Own Identity
-                            </h4>
-                            <p className="text-gray-300 text-sm mb-3">
-                              Design a unique character with your own background and motivation
-                            </p>
-                            <div className="flex flex-wrap gap-1">
-                              <Badge variant="outline" className="text-xs border-gray-500 text-gray-400">
-                                creative
-                              </Badge>
-                              <Badge variant="outline" className="text-xs border-gray-500 text-gray-400">
-                                original
-                              </Badge>
-                              <Badge variant="outline" className="text-xs border-gray-500 text-gray-400">
-                                unique
-                              </Badge>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </div>
-                    )}
-
-                    {/* Custom Identity Input */}
-                    {showCustomIdentityInput && (
-                      <div className="mt-6 p-4 bg-gray-900/50 rounded-lg border border-cinema-gold/30">
-                        <h4 className="text-lg font-semibold text-cinema-gold mb-3">Create Your Custom Character</h4>
-                        <div className="space-y-4">
-                          <div className="space-y-2">
-                            <Label className="text-gray-300">Character Background & Motivation</Label>
-                            <Textarea
-                              placeholder="Describe your character's background, personality, and what drives them in this story..."
-                              value={customIdentityText}
-                              onChange={(e) => setCustomIdentityText(e.target.value)}
-                              className="bg-gray-900/80 border-gray-600 text-white placeholder:text-gray-400 min-h-[100px]"
-                            />
-                          </div>
-                          <div className="flex gap-3">
-                            <Button
-                              onClick={handleCreateCustomIdentity}
-                              disabled={!customIdentityText.trim()}
-                              className="bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
-                            >
-                              Create Character
-                            </Button>
-                            <Button
-                              onClick={() => {
-                                setShowCustomIdentityInput(false);
-                                setCustomIdentityText("");
-                              }}
-                              variant="outline"
-                              className="border-gray-600 text-gray-300 hover:bg-gray-800"
-                            >
-                              Cancel
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Generate Movie with Poster Button */}
-                {characterIdentity && movieTitle.trim() && (
-                  <div className="mt-8">
-                    <Button
-                      onClick={handleGenerateMovieWithPoster}
-                      disabled={isGenerating || isGeneratingPoster}
-                      className="w-full py-3 text-lg bg-cinema-gold hover:bg-yellow-600 text-black font-semibold"
-                    >
-                      {isGenerating || isGeneratingPoster ? (
-                        <div className="flex items-center">
-                          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-black mr-2"></div>
-                          {isGeneratingPoster ? "Creating Cinematic Poster..." : "Forging Your Legend..."}
-                        </div>
-                      ) : (
-                        <div className="flex items-center">
-                          <Sparkles className="h-5 w-5 mr-2" />
-                          Generate Interactive Experience
-                        </div>
-                      )}
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </SubscriptionGate>
+              <div className="mt-8 flex justify-center">
+                <Button 
+                  onClick={handleStartStory}
+                  className="px-8 py-3 text-lg bg-gradient-to-r from-cinema-gold to-yellow-600 hover:from-yellow-600 hover:to-cinema-gold text-black font-bold"
+                >
+                  Begin Your Legend
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
-        {/* Step 2: Generated Movie with Poster */}
-        {customMovie && customStory && (
-          <div className="max-w-4xl mx-auto">
-            <Card className="bg-gray-800/50 border-cinema-gold/20">
-              <CardHeader>
-                <CardTitle className="text-3xl text-cinema-gold">{customMovie.title}</CardTitle>
-                <CardDescription className="text-gray-400 text-lg">
-                  {directorStyles.find(d => d.id === selectedDirector)?.name} Style • {storyFormats.find(f => f.id === selectedFormat)?.name}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Movie Poster */}
-                <div className="flex justify-center">
-                  {moviePosterUrl ? (
-                    <img 
-                      src={moviePosterUrl} 
-                      alt={`${customMovie.title} Poster`}
-                      className="w-64 h-96 object-cover rounded-lg shadow-2xl border border-cinema-gold/20"
-                      onError={(e) => {
-                        console.error("Image failed to load:", moviePosterUrl);
-                        console.error("Image error event:", e);
-                      }}
-                      onLoad={() => {
-                        console.log("Image loaded successfully:", moviePosterUrl);
-                      }}
-                    />
-                  ) : (
-                    <div className="w-64 h-96 bg-gray-700 rounded-lg flex items-center justify-center text-gray-400 border border-cinema-gold/20">
-                      <div className="text-center">
-                        <div className="text-sm">Poster Loading...</div>
-                        <div className="text-xs mt-1">URL: {moviePosterUrl || "None"}</div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                
-                {/* Movie Description */}
-                <div className="text-gray-300 text-center max-w-2xl mx-auto">
-                  <p className="text-lg leading-relaxed">{customMovie.description}</p>
-                </div>
-
-                {/* Character Identity Display */}
-                {characterIdentity && (
-                  <div className="bg-gray-900/50 p-6 rounded-lg border border-cinema-gold/30">
-                    <h3 className="text-xl font-semibold text-cinema-gold mb-3">Your Character</h3>
-                    <div className="space-y-2">
-                      <h4 className="font-semibold text-white">{characterIdentity.name}</h4>
-                      <p className="text-gray-300">{characterIdentity.description}</p>
-                      <div className="flex flex-wrap gap-2 mt-3">
-                        {characterIdentity.traits.map((trait, i) => (
-                          <Badge key={i} variant="outline" className="border-cinema-gold/50 text-cinema-gold">
-                            {trait}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Begin Legend Button */}
-                <div className="text-center">
-                  <Button
-                    onClick={handleBeginLegend}
-                    disabled={isStartingStory}
-                    size="lg"
-                    className="bg-cinema-gold hover:bg-yellow-600 text-black font-bold text-xl px-8 py-4"
-                  >
-                    {isStartingStory ? (
-                      <div className="flex items-center">
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-black mr-2"></div>
-                        Beginning Your Legend...
-                      </div>
-                    ) : (
-                      <div className="flex items-center">
-                        <Wand2 className="h-6 w-6 mr-2" />
-                        Begin Your Legend
-                      </div>
-                    )}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+        {/* Examples Section */}
+        {!customMovie && (
+          <div className="max-w-4xl mx-auto mt-12">
+            <h2 className="text-2xl font-bold text-center mb-8 text-gray-300">Try These Examples</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                "Blade Runner", "Inception", "The Princess Bride", "Spirited Away",
+                "Mad Max: Fury Road", "Her", "The Grand Budapest Hotel", "Parasite"
+              ].map((example) => (
+                <Button
+                  key={example}
+                  variant="outline"
+                  onClick={() => setMovieTitle(example)}
+                  className="border-gray-600 hover:border-cinema-gold hover:text-cinema-gold text-white bg-gray-800/50 hover:bg-gray-700/70 font-medium transition-all duration-300"
+                >
+                  {example}
+                </Button>
+              ))}
+            </div>
           </div>
         )}
       </div>
