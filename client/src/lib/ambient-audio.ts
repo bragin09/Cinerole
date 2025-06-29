@@ -152,28 +152,21 @@ class AmbientAudioManager {
   }
 
   private generateGraveyardWind(data: Float32Array, sampleRate: number) {
-    // Eerie wind for Scar's elephant graveyard - much more audible
+    // Simple, clearly audible wind sound - similar to test tone approach
     for (let i = 0; i < data.length; i++) {
       const time = i / sampleRate;
       let sample = 0;
       
-      // More prominent wind frequencies
-      sample += Math.sin(time * 2 * Math.PI * 60) * 0.4;  // 60Hz low rumble
-      sample += Math.sin(time * 2 * Math.PI * 120) * 0.3; // 120Hz wind
-      sample += Math.sin(time * 2 * Math.PI * 200) * 0.2; // 200Hz whistle
+      // Clear wind tone - similar to test audio but varying
+      sample += Math.sin(time * 2 * Math.PI * 220) * 0.6 * (0.8 + 0.2 * Math.sin(time * 0.5)); // A3 note with slow variation
       
-      // Eerie howling - more noticeable
-      sample += Math.sin(time * 2 * Math.PI * 80) * 0.5 * Math.sin(time * 0.3);
+      // Secondary harmonic for richness
+      sample += Math.sin(time * 2 * Math.PI * 110) * 0.4 * (0.9 + 0.1 * Math.sin(time * 0.3)); // A2 note
       
-      // White noise wind component
-      sample += (Math.random() - 0.5) * 0.3;
+      // Gentle oscillation for wind effect
+      sample += Math.sin(time * 2 * Math.PI * 330) * 0.3 * Math.abs(Math.sin(time * 0.7));
       
-      // Occasional creaking - more frequent
-      if (Math.random() < 0.001) {
-        sample += Math.sin(time * 2 * Math.PI * 300) * 0.6 * Math.exp(-((time % 0.5) * 10));
-      }
-      
-      data[i] = sample * 0.9;
+      data[i] = sample * 0.7;
     }
   }
 
