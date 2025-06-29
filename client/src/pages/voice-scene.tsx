@@ -6,9 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Volume2, Mic, MicOff, Play, Pause, MessageSquare, Camera, Users, VolumeX } from "lucide-react";
+import { Volume2, Mic, MicOff, Play, Pause, MessageSquare, Camera, Users } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
-import { ambientAudioManager, sceneAudioProfiles, type SceneAudioProfile } from "@/lib/ambient-audio";
 
 interface VoiceSceneMessage {
   id: string;
@@ -38,150 +37,50 @@ const popularCharacters = [
   { name: "Ellen Ripley", movie: "Alien", description: "Tough survivor fighting xenomorphs" }
 ];
 
-// Character headshot icons with detailed SVG representations
+// Character headshot icons with Scar using provided dramatic artwork
 const getCharacterHeadshot = (characterName: string) => {
-  // Scar - Lion King villain with dramatic styling
+  // Scar - Using user-provided dramatic artwork
   if (characterName === "Scar") {
     return (
-      <div className="w-10 h-10 rounded-full border-2 border-yellow-500 overflow-hidden shadow-xl bg-gradient-to-br from-red-900 via-orange-800 to-yellow-600 flex items-center justify-center">
-        <div className="text-yellow-400 font-bold text-lg">S</div>
+      <div 
+        className="w-10 h-10 rounded-full border-2 border-yellow-500 overflow-hidden shadow-xl bg-cover bg-center"
+        style={{
+          backgroundImage: `url('/attached_assets/Снимок экрана 2025-06-29 в 1.23.20 PM_1751228605072.png')`,
+          backgroundPosition: 'center 30%'
+        }}
+      >
       </div>
     );
   }
 
-  // Tyler Durden - Fight Club anarchist
-  if (characterName === "Tyler Durden") {
-    return (
-      <div className="w-10 h-10 rounded-full border-2 border-red-500 overflow-hidden shadow-lg bg-red-900">
-        <svg viewBox="0 0 40 40" className="w-full h-full">
-          {/* Face */}
-          <circle cx="20" cy="20" r="18" fill="#FDBCB4" />
-          {/* Hair - messy blonde */}
-          <path d="M 5,15 Q 20,3 35,15 Q 30,20 20,18 Q 10,20 5,15" fill="#DAA520" />
-          {/* Eyes */}
-          <circle cx="15" cy="18" r="2" fill="#4169E1" />
-          <circle cx="25" cy="18" r="2" fill="#4169E1" />
-          {/* Pupils */}
-          <circle cx="15" cy="18" r="1" fill="#000" />
-          <circle cx="25" cy="18" r="1" fill="#000" />
-          {/* Nose */}
-          <ellipse cx="20" cy="22" rx="1.5" ry="2" fill="#F5DEB3" />
-          {/* Smirk */}
-          <path d="M 18,26 Q 21,28 24,26" stroke="#8B4513" strokeWidth="1.5" fill="none" />
-          {/* Stubble */}
-          <circle cx="16" cy="28" r="0.3" fill="#8B4513" opacity="0.7" />
-          <circle cx="20" cy="29" r="0.3" fill="#8B4513" opacity="0.7" />
-          <circle cx="24" cy="28" r="0.3" fill="#8B4513" opacity="0.7" />
-        </svg>
-      </div>
-    );
-  }
-
-  // The Joker - Green hair, pale face, red smile
-  if (characterName === "The Joker") {
-    return (
-      <div className="w-10 h-10 rounded-full border-2 border-green-500 overflow-hidden shadow-lg bg-green-900">
-        <svg viewBox="0 0 40 40" className="w-full h-full">
-          {/* Pale white face */}
-          <circle cx="20" cy="20" r="18" fill="#F8F8FF" />
-          {/* Green hair */}
-          <path d="M 3,12 Q 20,0 37,12 Q 35,18 20,16 Q 5,18 3,12" fill="#228B22" />
-          {/* Eyes - dark and menacing */}
-          <circle cx="15" cy="17" r="2.5" fill="#000" />
-          <circle cx="25" cy="17" r="2.5" fill="#000" />
-          {/* White eye highlights */}
-          <circle cx="15.5" cy="16.5" r="0.8" fill="#FFF" />
-          <circle cx="25.5" cy="16.5" r="0.8" fill="#FFF" />
-          {/* Nose */}
-          <ellipse cx="20" cy="21" rx="1" ry="1.5" fill="#DDD" />
-          {/* Iconic red smile - exaggerated */}
-          <path d="M 12,24 Q 20,32 28,24 Q 20,30 12,24" fill="#DC143C" />
-          {/* Smile outline */}
-          <path d="M 12,24 Q 20,32 28,24" stroke="#8B0000" strokeWidth="1" fill="none" />
-        </svg>
-      </div>
-    );
-  }
-
-  // Darth Vader - Black helmet
-  if (characterName === "Darth Vader") {
-    return (
-      <div className="w-10 h-10 rounded-full border-2 border-red-600 overflow-hidden shadow-lg bg-black">
-        <svg viewBox="0 0 40 40" className="w-full h-full">
-          {/* Helmet base */}
-          <circle cx="20" cy="20" r="18" fill="#1C1C1C" />
-          {/* Helmet top curve */}
-          <path d="M 5,15 Q 20,5 35,15 L 35,25 Q 20,35 5,25 Z" fill="#000" />
-          {/* Eye lenses - red */}
-          <circle cx="15" cy="18" r="3" fill="#8B0000" />
-          <circle cx="25" cy="18" r="3" fill="#8B0000" />
-          {/* Eye lens highlights */}
-          <circle cx="15" cy="17" r="1" fill="#FF0000" />
-          <circle cx="25" cy="17" r="1" fill="#FF0000" />
-          {/* Breathing apparatus */}
-          <rect x="18" y="24" width="4" height="8" fill="#2F2F2F" />
-          <rect x="17" y="26" width="6" height="1" fill="#555" />
-          <rect x="17" y="28" width="6" height="1" fill="#555" />
-          <rect x="17" y="30" width="6" height="1" fill="#555" />
-          {/* Helmet details */}
-          <path d="M 12,12 Q 20,8 28,12" stroke="#333" strokeWidth="1" fill="none" />
-        </svg>
-      </div>
-    );
-  }
-
-  // Hannibal Lecter - Sophisticated, pale, intense eyes
-  if (characterName === "Hannibal Lecter") {
-    return (
-      <div className="w-10 h-10 rounded-full border-2 border-purple-500 overflow-hidden shadow-lg bg-purple-900">
-        <svg viewBox="0 0 40 40" className="w-full h-full">
-          {/* Pale face */}
-          <circle cx="20" cy="20" r="18" fill="#F5F5DC" />
-          {/* Slicked back hair */}
-          <path d="M 6,14 Q 20,6 34,14 Q 32,18 20,16 Q 8,18 6,14" fill="#708090" />
-          {/* Intense eyes */}
-          <ellipse cx="15" cy="17" rx="2" ry="2.5" fill="#8B4513" />
-          <ellipse cx="25" cy="17" rx="2" ry="2.5" fill="#8B4513" />
-          {/* Pupils - piercing */}
-          <circle cx="15" cy="17" r="1.2" fill="#000" />
-          <circle cx="25" cy="17" r="1.2" fill="#000" />
-          {/* Nose */}
-          <ellipse cx="20" cy="21" rx="1.5" ry="2" fill="#E6E6FA" />
-          {/* Slight smile - unsettling */}
-          <path d="M 17,25 Q 20,27 23,25" stroke="#8B4513" strokeWidth="1.2" fill="none" />
-          {/* Eyebrows */}
-          <path d="M 12,14 Q 15,13 18,14" stroke="#708090" strokeWidth="1" />
-          <path d="M 22,14 Q 25,13 28,14" stroke="#708090" strokeWidth="1" />
-        </svg>
-      </div>
-    );
-  }
-
-  // Default fallback for other characters
-  const characterStyles: { [key: string]: { initials: string; bg: string; text: string; border: string } } = {
-    "Anton Chigurh": { initials: "AC", bg: "bg-gray-900", text: "text-gray-100", border: "border-gray-500" },
-    "Vito Corleone": { initials: "VC", bg: "bg-amber-900", text: "text-amber-100", border: "border-amber-500" },
-    "Morpheus": { initials: "M", bg: "bg-blue-900", text: "text-blue-100", border: "border-blue-500" },
-    "Ellen Ripley": { initials: "ER", bg: "bg-teal-900", text: "text-teal-100", border: "border-teal-500" }
+  // Default character avatars with color themes
+  const characterColors = {
+    "Tyler Durden": "bg-gradient-to-br from-red-900 via-red-800 to-red-600 text-red-400",
+    "Anton Chigurh": "bg-gradient-to-br from-gray-900 via-gray-800 to-black text-gray-400",
+    "Hannibal Lecter": "bg-gradient-to-br from-purple-900 via-purple-800 to-purple-600 text-purple-400",
+    "The Joker": "bg-gradient-to-br from-green-900 via-green-800 to-green-600 text-green-400",
+    "Vito Corleone": "bg-gradient-to-br from-amber-900 via-amber-800 to-amber-600 text-amber-400",
+    "Morpheus": "bg-gradient-to-br from-blue-900 via-blue-800 to-blue-600 text-blue-400",
+    "Darth Vader": "bg-gradient-to-br from-red-950 via-black to-red-950 text-red-400",
+    "Ellen Ripley": "bg-gradient-to-br from-orange-900 via-orange-800 to-orange-600 text-orange-400"
   };
 
-  const style = characterStyles[characterName] || { initials: characterName.slice(0, 2).toUpperCase(), bg: "bg-cinema-gold", text: "text-cinema-black", border: "border-cinema-gold" };
-  
+  const colorClass = characterColors[characterName as keyof typeof characterColors] || "bg-gradient-to-br from-gray-700 to-gray-900 text-gray-300";
+  const initials = characterName.split(' ').map(n => n[0]).join('').slice(0, 2);
+
   return (
-    <div className={`w-10 h-10 rounded-full ${style.bg} ${style.text} border-2 ${style.border} flex items-center justify-center font-bold text-sm shadow-lg`}>
-      {style.initials}
+    <div className={`w-10 h-10 rounded-full border-2 border-cinema-gold ${colorClass} flex items-center justify-center shadow-xl`}>
+      <span className="text-sm font-bold">{initials}</span>
     </div>
   );
 };
 
-// Player avatar (consistent styling)
-const getPlayerHeadshot = () => {
-  return (
-    <div className="w-10 h-10 rounded-full bg-gray-600 text-gray-100 border-2 border-gray-400 flex items-center justify-center font-bold text-sm shadow-lg">
-      YOU
-    </div>
-  );
-};
+// Player headshot
+const getPlayerHeadshot = () => (
+  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white font-bold text-xs border-2 border-blue-400">
+    YOU
+  </div>
+);
 
 export default function VoiceScene() {
   const [character, setCharacter] = useState("");
@@ -193,8 +92,7 @@ export default function VoiceScene() {
   const [currentlyPlaying, setCurrentlyPlaying] = useState<string | null>(null);
   const [sceneActive, setSceneActive] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
-  const [isAmbientEnabled, setIsAmbientEnabled] = useState(true);
-  const [currentAudioProfile, setCurrentAudioProfile] = useState<SceneAudioProfile | null>(null);
+  
   const audioRef = useRef<HTMLAudioElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<any>(null);
@@ -210,13 +108,13 @@ export default function VoiceScene() {
       return await response.json();
     },
     onSuccess: (data) => {
-      const newMessage: VoiceSceneMessage = {
+      const sceneMessage: VoiceSceneMessage = {
         id: `scene-${Date.now()}`,
         type: "scene",
         content: data.sceneSetup,
         timestamp: new Date()
       };
-      
+
       const characterMessage: VoiceSceneMessage = {
         id: `char-${Date.now()}`,
         type: "character",
@@ -226,91 +124,28 @@ export default function VoiceScene() {
         timestamp: new Date()
       };
 
-      setConversation([newMessage, characterMessage]);
+      setConversation([sceneMessage, characterMessage]);
       setSceneActive(true);
-      
-      // Auto-play character dialogue
+
+      // Play audio if available
       if (data.audioUrl) {
         playAudio(data.audioUrl);
-        // Auto-start listening after opening audio finishes
-        if (audioRef.current) {
-          audioRef.current.onended = () => {
-            setCurrentlyPlaying(null);
-            setTimeout(() => {
-              if (speechSupported && !isListening) {
-                console.log('Auto-starting listening after opening scene');
-                startListening();
-              }
-            }, 200);
-          };
-        }
       } else {
         // Use text-to-speech as fallback
         speakText(data.dialogue, character);
       }
-    }
-  });
 
-  // Analyze character dialogue for emotional content and trigger appropriate audio cues
-  const analyzeDialogueForEmotionalCues = (dialogue: string) => {
-    if (!currentAudioProfile || !isAmbientEnabled) return;
-
-    const lowerDialogue = dialogue.toLowerCase();
-    
-    // Define emotional keywords and their corresponding cues
-    const emotionalPatterns = {
-      bitter: [
-        'betrayal', 'abandoned', 'alone', 'forgotten', 'cast aside', 'rejected',
-        'used', 'disappointed', 'failed', 'worthless', 'nobody', 'nothing',
-        'life\'s not fair', 'never loved', 'second choice', 'overlooked'
-      ],
-      nostalgic: [
-        'remember', 'back then', 'once upon', 'in the past', 'used to be',
-        'those days', 'when we were', 'long ago', 'before', 'memory',
-        'reminds me', 'take me back', 'simpler times', 'childhood'
-      ],
-      cold: [
-        'enough', 'silence', 'finished', 'done with', 'no more',
-        'meaningless', 'pathetic', 'waste', 'foolish', 'ridiculous',
-        'insignificant', 'boring', 'tedious', 'irrelevant'
-      ],
-      menacing: [
-        'power', 'control', 'fear', 'suffer', 'pain', 'regret',
-        'destroy', 'crush', 'break', 'eliminate', 'punish',
-        'consequences', 'price to pay', 'learn the hard way'
-      ],
-      chaos: [
-        'madness', 'chaos', 'unpredictable', 'random', 'insane',
-        'crazy', 'wild', 'uncontrolled', 'mayhem', 'anarchy'
-      ]
-    };
-
-    // Check for emotional patterns and trigger appropriate cues
-    for (const [emotion, keywords] of Object.entries(emotionalPatterns)) {
-      const matchCount = keywords.filter(keyword => lowerDialogue.includes(keyword)).length;
-      
-      if (matchCount > 0) {
-        // Trigger cue with slight delay to not overlap with dialogue start
+      // Start automatic voice detection if speech is supported
+      if (speechSupported && !isListening) {
         setTimeout(() => {
-          triggerEmotionalCue(emotion);
-        }, Math.random() * 2000 + 1000); // Random delay between 1-3 seconds
-        
-        console.log(`[AMBIENT_AUDIO] Detected ${emotion} emotion in dialogue (${matchCount} matches)`);
-        break; // Only trigger one emotional cue per dialogue
+          if (sceneActive) {
+            console.log('Auto-starting listening after opening scene');
+            startListening();
+          }
+        }, 200);
       }
     }
-
-    // Special case: trigger revelation cue for dramatic moments
-    const revelationKeywords = ['truth is', 'secret', 'never told', 'confess', 'admit', 'revelation'];
-    if (revelationKeywords.some(keyword => lowerDialogue.includes(keyword))) {
-      setTimeout(() => {
-        if (currentAudioProfile.actionCues.revelation) {
-          ambientAudioManager.playAmbient(currentAudioProfile.actionCues.revelation);
-          console.log('[AMBIENT_AUDIO] Triggered revelation action cue');
-        }
-      }, 2000);
-    }
-  };
+  });
 
   const continueConversationMutation = useMutation({
     mutationFn: async (request: VoiceSceneRequest) => {
@@ -333,322 +168,309 @@ export default function VoiceScene() {
       };
 
       setConversation(prev => [...prev, characterMessage]);
-      
-      // Analyze character dialogue for emotional cues
-      analyzeDialogueForEmotionalCues(data.dialogue);
-      
-      // Auto-play character dialogue
+
+      // Play character audio
       if (data.audioUrl) {
         playAudio(data.audioUrl);
-        // Auto-start listening after audio finishes (ChatGPT-style)
-        if (audioRef.current) {
-          audioRef.current.onended = () => {
-            setCurrentlyPlaying(null);
-            setTimeout(() => {
-              if (speechSupported && sceneActive && !isListening) {
-                console.log('Auto-starting listening after character response');
-                startListening();
-              }
-            }, 200); // Very short delay for immediate response
-          };
-        }
-      } else {
-        // Use text-to-speech as fallback
+      } else if (speechSupported && sceneActive && !isListening) {
+        // Use text-to-speech for character voice
         speakText(data.dialogue, character);
       }
     }
   });
 
-  // Initialize speech recognition and text-to-speech
-  useEffect(() => {
-    // Check for Web Speech API support
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      setSpeechSupported(true);
-      
-      // Check microphone permission on load
-      navigator.mediaDevices.getUserMedia({ audio: true })
-        .then(() => {
-          console.log('Microphone access granted - ready for automatic voice detection');
-          setSpeechSupported(true);
-        })
-        .catch((error) => {
-          console.log('Microphone access not yet granted:', error);
-          setSpeechSupported(false);
-        });
-      
-      const recognition = new SpeechRecognition();
-      recognition.continuous = false; // Changed back to false for better browser compatibility
-      recognition.interimResults = true;
-      recognition.lang = 'en-US';
-      
-      recognition.onstart = () => {
-        console.log('Speech recognition started');
-        setIsListening(true);
-      };
-      
-      recognition.onresult = (event: any) => {
-        const result = event.results[event.results.length - 1];
-        const transcript = result[0].transcript;
-        
-        // Update display with interim or final results
-        setPlayerMessage(transcript);
-        
-        // If final result, auto-submit immediately (like ChatGPT)
-        if (result.isFinal && transcript.trim()) {
-          console.log('Final speech result, auto-submitting:', transcript);
-          setIsListening(false);
-          handleSendMessage(transcript.trim());
-        }
-      };
-      
-      recognition.onerror = (event: any) => {
-        console.error('Speech recognition error:', event.error);
-        setIsListening(false);
-        
-        if (event.error === 'not-allowed') {
-          setSpeechSupported(false);
-          alert('Microphone access is required for voice conversation. Please click "Allow" when your browser asks for microphone permission, then refresh the page.');
-        } else if (event.error === 'no-speech') {
-          // Immediately restart listening for seamless experience
-          setTimeout(() => {
-            if (sceneActive && speechSupported && !isListening) {
-              console.log('Auto-restarting listening after no-speech timeout');
-              startListening();
-            }
-          }, 100);
-        } else {
-          // For other errors, restart immediately
-          setTimeout(() => {
-            if (sceneActive && speechSupported && !isListening) {
-              console.log('Auto-restarting listening after error:', event.error);
-              startListening();
-            }
-          }, 500);
-        }
-      };
-      
-      recognition.onend = () => {
-        console.log('Speech recognition ended');
-        setIsListening(false);
-        // Don't auto-restart here since it's handled by the character response flow
-      };
-      
-      recognitionRef.current = recognition;
-    }
-  }, []);
-
-  // Auto-start voice listening when scene becomes active
-  useEffect(() => {
-    if (sceneActive && speechSupported && !isListening && !continueConversationMutation.isPending && !currentlyPlaying) {
-      console.log('Scene is active, starting voice detection');
-      setTimeout(() => {
-        startListening();
-      }, 2000); // Give time for character to finish speaking
-    }
-  }, [sceneActive, speechSupported, isListening, continueConversationMutation.isPending, currentlyPlaying]);
-
   const playAudio = (audioUrl: string) => {
-    if (audioUrl && audioRef.current) {
-      try {
-        audioRef.current.src = audioUrl;
-        audioRef.current.onloadeddata = () => {
-          // Stop listening when audio starts to prevent feedback
-          if (isListening) {
-            stopListening();
-          }
-          audioRef.current?.play();
-          setCurrentlyPlaying(audioUrl);
-        };
+    if (audioRef.current) {
+      audioRef.current.src = audioUrl;
+      audioRef.current.volume = 0.8;
+      setCurrentlyPlaying(audioUrl);
+
+      if (!isListening) {
         audioRef.current.onended = () => {
           setCurrentlyPlaying(null);
+          // Auto-restart listening after character speaks
+          if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
+            setTimeout(() => {
+              console.log('Auto-restarting listening after character speaks');
+              startListening();
+            }, 500);
+          }
         };
+
         audioRef.current.onerror = (e) => {
           console.error('Audio playback error:', e);
           setCurrentlyPlaying(null);
         };
-      } catch (error) {
+      }
+
+      audioRef.current.play().catch(error => {
         console.error('Audio setup error:', error);
         setCurrentlyPlaying(null);
-      }
+      });
     }
   };
 
-  const speakText = (text: string, character?: string) => {
+  // Enhanced text-to-speech with character-specific voices
+  const speakText = (text: string, characterName?: string) => {
     if ('speechSynthesis' in window) {
-      // Cancel any ongoing speech
+      // Stop any current speech
       window.speechSynthesis.cancel();
       
-      const utterance = new SpeechSynthesisUtterance(text);
+      // Clean text from performance cues for natural speech
+      const cleanText = text
+        .replace(/\([^)]*\)/g, '') // Remove parenthetical directions
+        .replace(/\[[^\]]*\]/g, '') // Remove square bracket actions
+        .replace(/\*[^*]*\*/g, '')  // Remove asterisk actions
+        .replace(/\s+/g, ' ')       // Clean up multiple spaces
+        .trim();
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
       
       // Character-specific voice settings
-      if (character && character.toLowerCase() === 'scar') {
-        utterance.rate = 0.75; // Much slower, more dramatic
-        utterance.pitch = 0.6; // Much lower pitch for villain voice
-        utterance.volume = 0.9; // Stronger presence
-        
-        // Try to find a more suitable voice for Scar (villainous, dramatic)
-        const voices = speechSynthesis.getVoices();
-        const preferredVoice = voices.find(voice => 
-          voice.name.toLowerCase().includes('microsoft david') ||
-          voice.name.toLowerCase().includes('google uk english male') ||
-          voice.name.toLowerCase().includes('microsoft mark') ||
-          voice.name.toLowerCase().includes('daniel') ||
-          voice.lang.includes('en-GB') && voice.name.toLowerCase().includes('male')
+      if (characterName === "Scar") {
+        // Find a suitable British/dramatic voice for Scar
+        const voices = window.speechSynthesis.getVoices();
+        const britishVoice = voices.find(v => 
+          v.lang.includes('en-GB') || 
+          v.name.includes('British') || 
+          v.name.includes('UK') ||
+          v.name.includes('Daniel') ||
+          v.name.includes('Male')
         );
-        if (preferredVoice) {
-          utterance.voice = preferredVoice;
-          console.log('Using voice for Scar:', preferredVoice.name);
+        
+        if (britishVoice) {
+          utterance.voice = britishVoice;
         }
+        
+        utterance.pitch = 0.6;  // Much lower pitch for dramatic effect
+        utterance.rate = 0.75;  // Slower, more menacing delivery
       } else {
-        utterance.rate = 0.9;
         utterance.pitch = 0.8;
-        utterance.volume = 0.8;
+        utterance.rate = 0.9;
       }
-      
-      utterance.onstart = () => {
-        setCurrentlyPlaying(text);
-        // Stop listening when character starts speaking to prevent feedback
-        if (isListening) {
-          stopListening();
-        }
-      };
+
+      utterance.volume = 0.9;
+      setCurrentlyPlaying(text);
+
       utterance.onend = () => {
         setCurrentlyPlaying(null);
-        // Auto-start listening after TTS finishes
-        setTimeout(() => {
-          if (speechSupported && sceneActive && !isListening) {
-            console.log('Auto-starting listening after TTS');
+        // Auto-restart listening after TTS
+        if (sceneActive && speechSupported && !isListening) {
+          setTimeout(() => {
+            console.log('Auto-restarting listening after TTS');
             startListening();
-          }
-        }, 500); // Slightly longer delay to avoid feedback
+          }, 800);
+        }
       };
-      
-      window.speechSynthesis.speak(utterance);
-    }
-  };
 
-  const startListening = async () => {
-    if (!recognitionRef.current || isListening) {
-      console.log('Cannot start listening:', { hasRecognition: !!recognitionRef.current, isListening });
-      return;
-    }
-    
-    try {
-      console.log('Starting speech recognition...');
-      setPlayerMessage("");
-      recognitionRef.current.start();
-      console.log('Speech recognition started successfully');
-    } catch (error) {
-      console.error('Error starting speech recognition:', error);
-      setIsListening(false);
-      
-      // If it's a permission error, show helpful message
-      if (error instanceof DOMException && error.name === 'NotAllowedError') {
-        alert('Microphone access is required for voice input. Please allow microphone access and try again.');
+      utterance.onerror = () => {
+        setCurrentlyPlaying(null);
+      };
+
+      // Stop speech recognition while speaking to avoid feedback
+      if (isListening && recognitionRef.current) {
+        recognitionRef.current.stop();
+        setIsListening(false);
+        console.log('Stopped listening to prevent audio feedback');
       }
+
+      // Speak with delay to ensure recognition is stopped
+      setTimeout(() => {
+        window.speechSynthesis.speak(utterance);
+      }, 100);
     }
   };
 
+  // Speech recognition functions
   const requestMicrophoneAccess = async () => {
     try {
       await navigator.mediaDevices.getUserMedia({ audio: true });
-      setSpeechSupported(true);
-      // Start listening immediately after permission is granted
-      setTimeout(() => {
-        if (sceneActive) {
-          startListening();
-        }
-      }, 500);
+      console.log('Microphone access granted - checking speech recognition support');
+      
+      // Check for speech recognition support after permission granted
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        setSpeechSupported(true);
+        console.log('Speech recognition supported - voice input ready');
+      } else {
+        console.log('Speech recognition not supported in this browser');
+        setSpeechSupported(false);
+      }
     } catch (error) {
       console.error('Microphone access denied:', error);
-      alert('Microphone access was denied. Please check your browser settings and allow microphone access for this site.');
+      setSpeechSupported(false);
+    }
+  };
+
+  const initializeSpeechRecognition = () => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        console.log('Speech recognized:', transcript);
+        setPlayerMessage(transcript);
+        
+        // Auto-submit the recognized speech
+        if (recognitionRef.current) {
+          recognitionRef.current = null;
+        }
+        setIsListening(false);
+        
+        // Submit the message automatically
+        setTimeout(() => {
+          submitPlayerMessage(transcript);
+        }, 100);
+      };
+
+      recognition.onerror = (event: any) => {
+        console.log('Speech recognition error:', event.error);
+        setIsListening(false);
+        
+        // Auto-restart on certain errors if scene is still active
+        if (sceneActive && speechSupported && !isListening) {
+          const errorType = event.error;
+          if (errorType === 'no-speech') {
+            console.log('Auto-restarting listening after no-speech timeout');
+            setTimeout(() => {
+              startListening();
+            }, 100);
+          } else if (errorType === 'aborted') {
+            console.log('Auto-restarting listening after error:', errorType);
+            setTimeout(() => {
+              startListening();
+            }, 500);
+          } else {
+            console.log('Speech recognition error, trying again:', errorType);
+            setTimeout(() => {
+              startListening();
+            }, 1000);
+          }
+        }
+      };
+
+      recognition.onend = () => {
+        console.log('Speech recognition ended');
+        setIsListening(false);
+        
+        // Auto-restart if scene is active and no current playback
+        if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
+          console.log('Scene is active, starting voice detection');
+          setTimeout(() => {
+            startListening();
+          }, 100);
+        }
+      };
+
+      recognitionRef.current = recognition;
+    }
+  };
+
+  const startListening = () => {
+    if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
+      try {
+        console.log('Starting speech recognition...');
+        if (!recognitionRef.current) {
+          initializeSpeechRecognition();
+        }
+        
+        if (recognitionRef.current) {
+          recognitionRef.current.start();
+          setIsListening(true);
+          console.log('Speech recognition started successfully');
+        }
+      } catch (error) {
+        console.error('Error starting speech recognition:', error);
+        setIsListening(false);
+        
+        // Retry after short delay
+        setTimeout(() => {
+          console.log('Scene is active, starting voice detection');
+          if (sceneActive && speechSupported && !isListening) {
+            startListening();
+          }
+        }, 1000);
+      }
     }
   };
 
   const stopListening = () => {
-    if (recognitionRef.current) {
+    if (recognitionRef.current && isListening) {
       recognitionRef.current.stop();
+      setIsListening(false);
+      console.log('Speech recognition stopped manually');
     }
-    setIsListening(false);
   };
 
-  const handleStartVoiceScene = () => {
-    if (!character.trim() || !topic.trim()) return;
-    
-    startVoiceSceneMutation.mutate({
-      character: character.trim(),
-      topic: topic.trim(),
-      conversationHistory: []
-    });
+  // Auto-submit message functionality
+  const submitPlayerMessage = (message?: string) => {
+    const messageToSend = message || playerMessage;
+    if (messageToSend.trim() && sceneActive) {
+      console.log('Submitting player message:', messageToSend);
+      
+      // Add player message to conversation
+      const newPlayerMessage: VoiceSceneMessage = {
+        id: `player-${Date.now()}`,
+        type: "player",
+        content: messageToSend,
+        timestamp: new Date()
+      };
+
+      setConversation(prev => [...prev, newPlayerMessage]);
+
+      // Continue conversation
+      continueConversationMutation.mutate({
+        character,
+        topic,
+        playerMessage: messageToSend,
+        conversationHistory: conversation
+      });
+
+      setPlayerMessage("");
+    }
   };
 
-  const handleSendMessage = (messageText?: string) => {
-    const textToSend = messageText || playerMessage.trim();
-    if (!textToSend || !sceneActive) return;
-
-    const playerMsg: VoiceSceneMessage = {
-      id: `player-${Date.now()}`,
-      type: "player",
-      content: textToSend,
-      timestamp: new Date()
-    };
-
-    setConversation(prev => [...prev, playerMsg]);
-    
-    continueConversationMutation.mutate({
-      character,
-      topic,
-      playerMessage: textToSend,
-      conversationHistory: [...conversation, playerMsg]
-    });
-
-    setPlayerMessage("");
-  };
-
-  // Auto-submit text input after typing stops (no Enter needed)
+  // Auto-submit timer for typed messages
   useEffect(() => {
-    if (!playerMessage.trim()) return;
-    
-    const timer = setTimeout(() => {
-      if (playerMessage.trim() && sceneActive && !continueConversationMutation.isPending) {
-        console.log('Auto-submitting typed message:', playerMessage);
-        handleSendMessage();
-      }
-    }, 2000); // Auto-submit after 2 seconds of no typing
-    
-    return () => clearTimeout(timer);
+    if (playerMessage.trim() && sceneActive) {
+      const timer = setTimeout(() => {
+        submitPlayerMessage();
+      }, 2000); // Auto-submit after 2 seconds of typing inactivity
+
+      return () => clearTimeout(timer);
+    }
   }, [playerMessage, sceneActive]);
 
+  // Handle Enter key press
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey && playerMessage.trim()) {
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSendMessage();
+      submitPlayerMessage();
     }
   };
 
-  const handleQuickStart = (charName: string) => {
-    setCharacter(charName);
-  };
-
+  // Recording functions
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-      
-      const audioChunks: BlobPart[] = [];
+      const audioChunks: Blob[] = [];
+
       mediaRecorder.ondataavailable = (event) => {
         audioChunks.push(event.data);
       };
-      
+
       mediaRecorder.onstop = () => {
         const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
-        // TODO: Implement speech-to-text conversion
         console.log("Audio recorded", audioBlob);
       };
-      
+
       mediaRecorder.start();
+      mediaRecorderRef.current = mediaRecorder;
       setIsRecording(true);
     } catch (error) {
       console.error("Error starting recording:", error);
@@ -662,268 +484,138 @@ export default function VoiceScene() {
     }
   };
 
+  // Check for speech recognition support and request microphone access
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.onended = () => {
-        setCurrentlyPlaying(null);
-      };
-    }
-    
-    // Initialize ambient audio manager
-    ambientAudioManager.initialize();
+    const checkSpeechSupport = async () => {
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        console.log('Speech recognition API detected - requesting microphone access');
+        await requestMicrophoneAccess();
+      } else {
+        console.log('Speech recognition not supported in this browser');
+        setSpeechSupported(false);
+      }
+    };
+
+    checkSpeechSupport();
   }, []);
 
-  // Setup ambient audio when scene becomes active
+  // Auto-start voice detection when scene becomes active
   useEffect(() => {
-    if (sceneActive && character && isAmbientEnabled) {
-      const profile = sceneAudioProfiles.find(p => p.character === character);
-      if (profile) {
-        setCurrentAudioProfile(profile);
-        // Start ambient sounds for the character's location
-        profile.ambientSounds.forEach(sound => {
-          ambientAudioManager.playAmbient(sound);
-        });
-        console.log(`[AMBIENT_AUDIO] Started ambient for ${character} in ${profile.location}`);
-        console.log(`[AMBIENT_AUDIO] User should now hear: ${profile.ambientSounds.map(s => s.name).join(', ')}`);
-      }
-    } else if (!sceneActive) {
-      // Stop all ambient when scene ends
-      ambientAudioManager.stopAllAmbient();
-      setCurrentAudioProfile(null);
-      console.log('[AMBIENT_AUDIO] All ambient audio stopped');
+    if (sceneActive && speechSupported && !isListening) {
+      console.log('Scene is active, starting voice detection');
+      setTimeout(() => {
+        startListening();
+      }, 1000);
     }
-  }, [sceneActive, character, isAmbientEnabled]);
-
-  // Trigger emotional cues based on conversation content
-  const triggerEmotionalCue = (emotion: string) => {
-    if (!currentAudioProfile || !isAmbientEnabled) return;
-    
-    const emotionalCues = currentAudioProfile.emotionalCues[emotion];
-    if (emotionalCues && emotionalCues.length > 0) {
-      // Play a random emotional cue
-      const randomCue = emotionalCues[Math.floor(Math.random() * emotionalCues.length)];
-      ambientAudioManager.playAmbient(randomCue);
-      console.log(`[AMBIENT_AUDIO] Triggered emotional cue: ${emotion}`);
-    }
-  };
-
-  // Analyze character dialogue for emotional content and trigger appropriate audio cues
+  }, [sceneActive, speechSupported]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cinema-black via-gray-900 to-cinema-black">
-      <div className="container mx-auto px-4 py-12">
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-6">
-            <Volume2 className="h-12 w-12 text-cinema-gold mr-4" />
-            <Camera className="h-16 w-16 text-cinema-gold" />
-            <Users className="h-12 w-12 text-cinema-gold ml-4" />
-          </div>
-          <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-cinema-gold to-yellow-300 bg-clip-text text-transparent">
-            VoiceScene Mode
-          </h1>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            Initiate cinematic conversations with iconic film characters using natural voice and 
-            performance-based dialogue powered by ElevenLabs voice synthesis.
+    <div className="min-h-screen bg-gradient-to-br from-cinema-black via-cinema-charcoal to-cinema-black text-white p-4 sm:p-6">
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-4">
+          <h1 className="text-3xl sm:text-4xl font-bold text-cinema-gold font-serif">VoiceScene</h1>
+          <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+            Engage in authentic conversations with iconic movie characters through AI-generated dialogue and voice synthesis
           </p>
         </div>
 
         {!sceneActive ? (
-          /* Scene Setup */
-          <div className="max-w-4xl mx-auto space-y-8">
-            <Card className="bg-gray-800/50 border-cinema-gold/20">
-              <CardHeader>
-                <CardTitle className="text-2xl text-cinema-gold flex items-center">
-                  <MessageSquare className="h-6 w-6 mr-2" />
-                  Start a VoiceScene
-                </CardTitle>
-                <CardDescription className="text-gray-400">
-                  Choose a character and topic to begin your cinematic conversation
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-300">Character</label>
-                    <Input
-                      type="text"
-                      placeholder="e.g., Tyler Durden, Anton Chigurh, Hannibal Lecter..."
-                      value={character}
-                      onChange={(e) => setCharacter(e.target.value)}
-                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-300">Topic/Scene</label>
-                    <Input
-                      type="text"
-                      placeholder="e.g., the gas station scene, philosophy of chaos..."
-                      value={topic}
-                      onChange={(e) => setTopic(e.target.value)}
-                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
-                    />
-                  </div>
-                </div>
-
-                <Button
-                  onClick={handleStartVoiceScene}
-                  disabled={!character.trim() || !topic.trim() || startVoiceSceneMutation.isPending}
-                  className="w-full bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black font-bold py-3"
-                >
-                  {startVoiceSceneMutation.isPending ? "Starting Scene..." : "Begin VoiceScene"}
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Popular Characters */}
+          <div className="space-y-6">
+            {/* Character Selection */}
             <Card className="bg-gray-800/50 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-xl text-gray-200">Popular Characters</CardTitle>
-                <CardDescription className="text-gray-400">
-                  Quick-start with these iconic film characters
-                </CardDescription>
+                <CardTitle className="text-cinema-gold flex items-center gap-2">
+                  <Users className="h-5 w-5" />
+                  Choose Your Character
+                </CardTitle>
+                <CardDescription>Select an iconic character to have a conversation with</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {popularCharacters.map((char) => (
-                    <div
+                    <Button
                       key={char.name}
-                      onClick={() => handleQuickStart(char.name)}
-                      className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg cursor-pointer hover:border-cinema-gold/50 hover:bg-gray-900/80 transition-all"
+                      variant={character === char.name ? "default" : "outline"}
+                      onClick={() => setCharacter(char.name)}
+                      className="h-auto p-4 text-left justify-start space-y-2 bg-gray-900/50 hover:bg-gray-800/70 border-gray-600"
                     >
-                      <h4 className="font-semibold text-cinema-gold mb-1">{char.name}</h4>
-                      <p className="text-xs text-gray-400 mb-2">{char.movie}</p>
-                      <p className="text-sm text-gray-300">{char.description}</p>
-                    </div>
+                      <div className="flex items-center gap-3">
+                        {getCharacterHeadshot(char.name)}
+                        <div>
+                          <div className="font-semibold text-white">{char.name}</div>
+                          <div className="text-xs text-gray-400">{char.movie}</div>
+                          <div className="text-xs text-gray-500 mt-1">{char.description}</div>
+                        </div>
+                      </div>
+                    </Button>
                   ))}
                 </div>
               </CardContent>
             </Card>
 
-            {/* Cinematic Enhancement Features */}
+            {/* Conversation Topic */}
             <Card className="bg-gray-800/50 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-xl text-gray-200">Cinematic Enhancement Features</CardTitle>
-                <CardDescription className="text-gray-400">
-                  Advanced features for immersive character interactions
-                </CardDescription>
+                <CardTitle className="text-cinema-gold flex items-center gap-2">
+                  <MessageSquare className="h-5 w-5" />
+                  Conversation Topic
+                </CardTitle>
+                <CardDescription>What would you like to discuss with {character || "your chosen character"}?</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
-                    <h4 className="font-semibold text-cinema-gold mb-2">Smooth page transition animations with character emotion-based color gradients</h4>
-                    <p className="text-sm text-gray-300">Interface colors shift dynamically based on the character's emotional state during conversations, creating immersive visual feedback that matches the dialogue tone.</p>
-                  </div>
-                  
-                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
-                    <h4 className="font-semibold text-cinema-gold mb-2">Interactive hover effects that reveal character backstory snippets</h4>
-                    <p className="text-sm text-gray-300">Hover over character elements to discover hidden memories, motivations, and film moments that add depth to conversations and reveal authentic character insights.</p>
-                  </div>
-                  
-                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
-                    <h4 className="font-semibold text-cinema-gold mb-2">Adaptive font sizing and style based on narrative intensity</h4>
-                    <p className="text-sm text-gray-300">Text presentation adjusts automatically to match dramatic moments - whispered secrets appear smaller, shouted dialogue grows larger, creating visual rhythm that mirrors speech patterns.</p>
-                  </div>
-                  
-                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
-                    <h4 className="font-semibold text-cinema-gold mb-2">Personalized loading screens with character-specific quotes</h4>
-                    <p className="text-sm text-gray-300">Each character displays their iconic quotes during scene transitions, maintaining immersion and building anticipation for the next dialogue exchange.</p>
-                  </div>
-                  
-                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
-                    <h4 className="font-semibold text-cinema-gold mb-2">Contextual sound effect library for narrative moments</h4>
-                    <p className="text-sm text-gray-300">Ambient sounds and audio cues that match conversation settings - prison cells echo, forest scenes include wind, battle moments have distant sounds, enhancing emotional presence.</p>
-                  </div>
-                </div>
+                <Textarea
+                  placeholder="e.g., 'Your philosophy on life', 'What drives you?', 'Tell me about your past'"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
+                  rows={3}
+                />
               </CardContent>
             </Card>
+
+            {/* Start Scene Button */}
+            <div className="flex justify-center">
+              <Button
+                onClick={() => startVoiceSceneMutation.mutate({ character, topic, conversationHistory: [] })}
+                disabled={!character || !topic || startVoiceSceneMutation.isPending}
+                className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black font-semibold px-8 py-3 text-lg"
+              >
+                {startVoiceSceneMutation.isPending ? "Starting Scene..." : "Begin Conversation"}
+              </Button>
+            </div>
           </div>
         ) : (
-          /* Active Conversation */
-          <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6 px-2 sm:px-0">
-            {/* Conversation History */}
-            <Card className="bg-gray-800/50 border-gray-700 min-h-[400px] sm:min-h-[500px]">
-              <CardHeader className="pb-3 sm:pb-6">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-3 sm:space-y-0">
-                  <div className="flex items-center w-full sm:w-auto">
-                    {getCharacterHeadshot(character)}
-                    <div className="ml-3 flex-1 sm:flex-none">
-                      <CardTitle className="text-lg sm:text-xl text-cinema-gold">
-                        VoiceScene with {character}
-                      </CardTitle>
-                      <p className="text-xs sm:text-sm text-gray-400 mt-1">
-                        {popularCharacters.find(c => c.name === character)?.movie || "Interactive Conversation"}
-                        {isAmbientEnabled && (
-                          <span className="ml-2 text-xs" style={{ color: '#DAA520' }}>
-                            • Elephant Graveyard 🎵 (20% volume - subtle)
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setIsAmbientEnabled(!isAmbientEnabled)}
-                        style={{
-                          background: isAmbientEnabled ? '#DAA520' : '#374151',
-                          border: isAmbientEnabled ? '1px solid #FFD700' : '1px solid #6B7280',
-                          color: isAmbientEnabled ? '#000000' : '#E5E7EB',
-                          padding: '6px 10px',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '6px'
-                        }}
-                      >
-                        {isAmbientEnabled ? <Volume2 className="h-3 w-3 sm:h-4 sm:w-4" /> : <VolumeX className="h-3 w-3 sm:h-4 sm:w-4" />}
-                        <span className="hidden sm:inline">
-                          {isAmbientEnabled ? 'Ambient On' : 'Ambient Off'}
-                        </span>
-                      </button>
-                      
-                      <button
-                        onClick={() => {
-                          const testSound = {
-                            id: "test_sound",
-                            name: "Audio Test",
-                            url: "",
-                            volume: 0.8,
-                            loop: false,
-                            fadeInDuration: 0.1,
-                            fadeOutDuration: 0.1
-                          };
-                          ambientAudioManager.playAmbient(testSound);
-                        }}
-                        style={{
-                          background: '#4B5563',
-                          border: '1px solid #6B7280',
-                          color: '#E5E7EB',
-                          padding: '8px 12px',
-                          borderRadius: '6px',
-                          fontSize: '12px'
-                        }}
-                      >
-                        Test Audio
-                      </button>
-                    </div>
-                    <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
-                      Scene Active
-                    </Badge>
-                  </div>
+          <div className="space-y-6">
+            {/* Character Badge */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-gray-800/30 rounded-lg border border-gray-700">
+              <div className="flex items-center gap-3">
+                {getCharacterHeadshot(character)}
+                <div>
+                  <h2 className="text-xl font-semibold text-cinema-gold">{character}</h2>
+                  <p className="text-gray-400">{popularCharacters.find(c => c.name === character)?.movie}</p>
                 </div>
+              </div>
+            </div>
+
+            {/* Conversation Display */}
+            <Card className="bg-gray-800/50 border-gray-700 min-h-[400px]">
+              <CardHeader>
+                <CardTitle className="text-cinema-gold flex items-center gap-2">
+                  <Camera className="h-5 w-5" />
+                  Live Conversation
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4 max-h-[400px] overflow-y-auto">
+              <CardContent className="space-y-4 max-h-[500px] overflow-y-auto">
                 {conversation.map((message) => (
-                  <div key={message.id} className="space-y-2">
+                  <div key={message.id} className="space-y-3">
                     {message.type === "scene" && (
-                      <div className="bg-gray-900/70 p-4 rounded-lg border-l-4 border-blue-500">
+                      <div className="bg-blue-900/20 p-3 sm:p-4 rounded-lg border-l-4 border-blue-500">
                         <div className="flex items-center mb-2">
                           <Camera className="h-4 w-4 text-blue-400 mr-2" />
-                          <span className="text-blue-400 font-semibold text-sm">Scene Setup</span>
+                          <span className="text-blue-400 font-semibold text-sm">Scene Setting</span>
                         </div>
-                        <p className="text-gray-300 italic">{message.content}</p>
+                        <p className="text-gray-300 italic text-sm sm:text-base">{message.content}</p>
                       </div>
                     )}
                     
@@ -993,17 +685,12 @@ export default function VoiceScene() {
 
             {/* Player Input */}
             <Card className="bg-gray-800/50 border-gray-700">
-              <CardContent className="p-4">
-                {isListening && (
-                  <div className="mb-4 p-4 bg-cinema-gold/20 border border-cinema-gold rounded-lg animate-pulse">
-                    <div className="flex items-center justify-center gap-3">
-                      <div className="flex space-x-1">
-                        <div className="w-2 h-2 bg-cinema-gold rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-cinema-gold rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
-                        <div className="w-2 h-2 bg-cinema-gold rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
-                      </div>
-                      <span className="text-lg font-medium text-cinema-gold">Listening... Speak now</span>
-                      <Mic className="h-5 w-5 text-cinema-gold" />
+              <CardContent className="p-4 sm:p-6">
+                {continueConversationMutation.isPending && (
+                  <div className="text-center mb-4">
+                    <div className="flex items-center justify-center gap-2 text-cinema-gold">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cinema-gold"></div>
+                      <span className="text-sm">Character is responding...</span>
                     </div>
                   </div>
                 )}
@@ -1067,7 +754,7 @@ export default function VoiceScene() {
                       value={playerMessage}
                       onChange={(e) => setPlayerMessage(e.target.value)}
                       onKeyDown={handleKeyPress}
-                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 resize-none"
+                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 resize-none mobile-scroll"
                       rows={2}
                     />
                     {playerMessage.trim() && (

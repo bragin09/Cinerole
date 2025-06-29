@@ -14,7 +14,7 @@ import ApiIntegration from "@/pages/api-integration";
 import EnhancedNarrativeEngine from "@/pages/enhanced-narrative-engine";
 import CustomMovie from "@/pages/custom-movie";
 import MoodDemo from "@/pages/mood-demo";
-import AudioDemo from "@/pages/audio-demo";
+
 import SubscriptionRedirect from "@/pages/subscription-redirect";
 import CreditsPage from "@/pages/credits";
 import Login from "@/pages/login";
@@ -35,7 +35,7 @@ function Router() {
       <Route path="/stories/:id" component={StoryPage} />
       <Route path="/custom-movie" component={CustomMovie} />
       <Route path="/mood-demo" component={MoodDemo} />
-      <Route path="/audio-demo" component={AudioDemo} />
+
       <Route path="/subscription" component={SubscriptionRedirect} />
       <Route path="/credits" component={CreditsPage} />
       <Route path="/login" component={Login} />
