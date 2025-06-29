@@ -43,10 +43,13 @@ export default function VoiceScene() {
   const [playerMessage, setPlayerMessage] = useState("");
   const [conversation, setConversation] = useState<VoiceSceneMessage[]>([]);
   const [isRecording, setIsRecording] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const [currentlyPlaying, setCurrentlyPlaying] = useState<string | null>(null);
   const [sceneActive, setSceneActive] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   const startVoiceSceneMutation = useMutation({
     mutationFn: async (request: VoiceSceneRequest) => {
@@ -81,6 +84,9 @@ export default function VoiceScene() {
       // Auto-play character dialogue
       if (data.audioUrl) {
         playAudio(data.audioUrl);
+      } else {
+        // Use text-to-speech as fallback
+        speakText(data.dialogue);
       }
     }
   });
@@ -110,16 +116,85 @@ export default function VoiceScene() {
       // Auto-play character dialogue
       if (data.audioUrl) {
         playAudio(data.audioUrl);
+      } else {
+        // Use text-to-speech as fallback
+        speakText(data.dialogue);
       }
     }
   });
 
-  const playAudio = (audioUrl: string) => {
-    if (audioRef.current) {
-      audioRef.current.src = audioUrl;
-      audioRef.current.play();
-      setCurrentlyPlaying(audioUrl);
+  // Initialize speech recognition and text-to-speech
+  useEffect(() => {
+    // Check for Web Speech API support
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      setSpeechSupported(true);
+      
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+      
+      recognition.onstart = () => {
+        setIsListening(true);
+      };
+      
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setPlayerMessage(transcript);
+        setIsListening(false);
+      };
+      
+      recognition.onerror = () => {
+        setIsListening(false);
+      };
+      
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+      
+      recognitionRef.current = recognition;
     }
+  }, []);
+
+  const playAudio = (audioUrl: string) => {
+    if (audioUrl) {
+      if (audioRef.current) {
+        audioRef.current.src = audioUrl;
+        audioRef.current.play();
+        setCurrentlyPlaying(audioUrl);
+      }
+    }
+  };
+
+  const speakText = (text: string) => {
+    if ('speechSynthesis' in window) {
+      // Cancel any ongoing speech
+      window.speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 0.8;
+      utterance.volume = 0.8;
+      
+      utterance.onstart = () => setCurrentlyPlaying(text);
+      utterance.onend = () => setCurrentlyPlaying(null);
+      
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  const startListening = () => {
+    if (recognitionRef.current && speechSupported) {
+      recognitionRef.current.start();
+    }
+  };
+
+  const stopListening = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+    setIsListening(false);
   };
 
   const handleStartVoiceScene = () => {
@@ -322,17 +397,31 @@ export default function VoiceScene() {
                           <div className="flex items-center">
                             <Users className="h-4 w-4 text-cinema-gold mr-2" />
                             <span className="text-cinema-gold font-semibold">{message.character}</span>
+                            {currentlyPlaying === message.content && (
+                              <span className="ml-2 text-xs text-cinema-gold animate-pulse">🔊 Speaking...</span>
+                            )}
                           </div>
-                          {message.audioUrl && (
+                          <div className="flex gap-2">
+                            {message.audioUrl && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => playAudio(message.audioUrl!)}
+                                className="border-cinema-gold/30 hover:border-cinema-gold"
+                              >
+                                <Volume2 className="h-3 w-3" />
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => playAudio(message.audioUrl!)}
+                              onClick={() => speakText(message.content)}
+                              disabled={currentlyPlaying === message.content}
                               className="border-cinema-gold/30 hover:border-cinema-gold"
                             >
-                              <Volume2 className="h-3 w-3" />
+                              {currentlyPlaying === message.content ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                             </Button>
-                          )}
+                          </div>
                         </div>
                         <p className="text-gray-200">{message.content}</p>
                       </div>
@@ -355,10 +444,18 @@ export default function VoiceScene() {
             {/* Player Input */}
             <Card className="bg-gray-800/50 border-gray-700">
               <CardContent className="p-4">
+                {isListening && (
+                  <div className="mb-4 p-3 bg-blue-500/20 border border-blue-500/50 rounded-lg">
+                    <div className="flex items-center text-blue-400">
+                      <Mic className="h-4 w-4 mr-2 animate-pulse" />
+                      <span className="text-sm font-medium">Listening... Speak now</span>
+                    </div>
+                  </div>
+                )}
                 <div className="flex gap-4">
                   <div className="flex-1">
                     <Textarea
-                      placeholder="Type your response or question..."
+                      placeholder={speechSupported ? "Type your response or use the microphone..." : "Type your response or question..."}
                       value={playerMessage}
                       onChange={(e) => setPlayerMessage(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), handleSendMessage())}
@@ -377,10 +474,12 @@ export default function VoiceScene() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={isRecording ? stopRecording : startRecording}
-                      className="border-gray-600 hover:border-cinema-gold"
+                      onClick={isListening ? stopListening : startListening}
+                      disabled={!speechSupported}
+                      className={`border-gray-600 hover:border-cinema-gold ${isListening ? 'bg-red-500/20 border-red-500' : ''}`}
+                      title={speechSupported ? (isListening ? 'Stop listening' : 'Start voice input') : 'Voice input not supported'}
                     >
-                      {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                      {isListening ? <MicOff className="h-4 w-4 text-red-400" /> : <Mic className="h-4 w-4" />}
                     </Button>
                   </div>
                 </div>
