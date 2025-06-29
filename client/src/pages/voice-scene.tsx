@@ -171,6 +171,7 @@ export default function VoiceScene() {
       recognition.lang = 'en-US';
       
       recognition.onstart = () => {
+        console.log('Speech recognition started');
         setIsListening(true);
       };
       
@@ -316,21 +317,24 @@ export default function VoiceScene() {
   };
 
   const startListening = async () => {
-    if (!recognitionRef.current) return;
+    if (!recognitionRef.current || isListening) {
+      console.log('Cannot start listening:', { hasRecognition: !!recognitionRef.current, isListening });
+      return;
+    }
     
     try {
-      // Request microphone permission first
-      await navigator.mediaDevices.getUserMedia({ audio: true });
-      setSpeechSupported(true);
-      
-      // Clear any existing text and start listening
+      console.log('Starting speech recognition...');
       setPlayerMessage("");
       recognitionRef.current.start();
-      
+      console.log('Speech recognition started successfully');
     } catch (error) {
-      console.error('Microphone permission denied:', error);
-      setSpeechSupported(false);
-      alert('Microphone access is required for voice input. Please allow microphone access and try again.');
+      console.error('Error starting speech recognition:', error);
+      setIsListening(false);
+      
+      // If it's a permission error, show helpful message
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        alert('Microphone access is required for voice input. Please allow microphone access and try again.');
+      }
     }
   };
 
