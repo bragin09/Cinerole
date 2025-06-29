@@ -98,14 +98,7 @@ export default function VoiceScene() {
         }
       } else {
         // Use text-to-speech as fallback
-        speakText(data.dialogue);
-        // Auto-start listening after opening TTS finishes
-        setTimeout(() => {
-          if (speechSupported && !isListening) {
-            console.log('Auto-starting listening after opening TTS');
-            startListening();
-          }
-        }, data.dialogue.length * 30 + 200);
+        speakText(data.dialogue, character);
       }
     }
   });
@@ -149,14 +142,7 @@ export default function VoiceScene() {
         }
       } else {
         // Use text-to-speech as fallback
-        speakText(data.dialogue);
-        // Auto-start listening after speech ends
-        setTimeout(() => {
-          if (speechSupported && sceneActive && !isListening) {
-            console.log('Auto-starting listening after TTS');
-            startListening();
-          }
-        }, data.dialogue.length * 30 + 200); // Much faster timing for seamless flow
+        speakText(data.dialogue, character);
       }
     }
   });
@@ -271,18 +257,35 @@ export default function VoiceScene() {
     }
   };
 
-  const speakText = (text: string) => {
+  const speakText = (text: string, character?: string) => {
     if ('speechSynthesis' in window) {
       // Cancel any ongoing speech
       window.speechSynthesis.cancel();
       
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.9;
-      utterance.pitch = 0.8;
-      utterance.volume = 0.8;
+      
+      // Character-specific voice settings
+      if (character && character.toLowerCase() === 'scar') {
+        utterance.rate = 0.85; // Slower, more dramatic
+        utterance.pitch = 0.7; // Lower pitch for villain voice
+        utterance.volume = 0.9; // Stronger presence
+      } else {
+        utterance.rate = 0.9;
+        utterance.pitch = 0.8;
+        utterance.volume = 0.8;
+      }
       
       utterance.onstart = () => setCurrentlyPlaying(text);
-      utterance.onend = () => setCurrentlyPlaying(null);
+      utterance.onend = () => {
+        setCurrentlyPlaying(null);
+        // Auto-start listening after TTS finishes
+        setTimeout(() => {
+          if (speechSupported && sceneActive && !isListening) {
+            console.log('Auto-starting listening after TTS');
+            startListening();
+          }
+        }, 200);
+      };
       
       window.speechSynthesis.speak(utterance);
     }

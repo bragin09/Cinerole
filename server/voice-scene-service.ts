@@ -245,7 +245,7 @@ Respond in this exact JSON format:
         sceneSetup: parsedResponse.sceneSetup,
         dialogue: cleanDialogue,
         character: profile.name,
-        audioUrl
+        audioUrl: audioUrl || undefined // Only include if generation succeeded
       };
     } catch (error) {
       console.error('VoiceScene generation error:', error);
@@ -341,7 +341,7 @@ CRITICAL: Respond with ONLY spoken words. NO stage directions. Speak as if this 
       return {
         dialogue: cleanDialogue,
         character: profile.name,
-        audioUrl
+        audioUrl: audioUrl || undefined // Only include if generation succeeded
       };
     } catch (error) {
       console.error('Conversation continuation error:', error);
