@@ -6,8 +6,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Volume2, Mic, MicOff, Play, Pause, MessageSquare, Camera, Users } from "lucide-react";
+import { Volume2, Mic, MicOff, Play, Pause, MessageSquare, Camera, Users, VolumeX } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { ambientAudioManager, sceneAudioProfiles, type SceneAudioProfile } from "@/lib/ambient-audio";
 
 interface VoiceSceneMessage {
   id: string;
@@ -292,6 +293,8 @@ export default function VoiceScene() {
   const [currentlyPlaying, setCurrentlyPlaying] = useState<string | null>(null);
   const [sceneActive, setSceneActive] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
+  const [isAmbientEnabled, setIsAmbientEnabled] = useState(true);
+  const [currentAudioProfile, setCurrentAudioProfile] = useState<SceneAudioProfile | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<any>(null);
@@ -348,6 +351,67 @@ export default function VoiceScene() {
     }
   });
 
+  // Analyze character dialogue for emotional content and trigger appropriate audio cues
+  const analyzeDialogueForEmotionalCues = (dialogue: string) => {
+    if (!currentAudioProfile || !isAmbientEnabled) return;
+
+    const lowerDialogue = dialogue.toLowerCase();
+    
+    // Define emotional keywords and their corresponding cues
+    const emotionalPatterns = {
+      bitter: [
+        'betrayal', 'abandoned', 'alone', 'forgotten', 'cast aside', 'rejected',
+        'used', 'disappointed', 'failed', 'worthless', 'nobody', 'nothing',
+        'life\'s not fair', 'never loved', 'second choice', 'overlooked'
+      ],
+      nostalgic: [
+        'remember', 'back then', 'once upon', 'in the past', 'used to be',
+        'those days', 'when we were', 'long ago', 'before', 'memory',
+        'reminds me', 'take me back', 'simpler times', 'childhood'
+      ],
+      cold: [
+        'enough', 'silence', 'finished', 'done with', 'no more',
+        'meaningless', 'pathetic', 'waste', 'foolish', 'ridiculous',
+        'insignificant', 'boring', 'tedious', 'irrelevant'
+      ],
+      menacing: [
+        'power', 'control', 'fear', 'suffer', 'pain', 'regret',
+        'destroy', 'crush', 'break', 'eliminate', 'punish',
+        'consequences', 'price to pay', 'learn the hard way'
+      ],
+      chaos: [
+        'madness', 'chaos', 'unpredictable', 'random', 'insane',
+        'crazy', 'wild', 'uncontrolled', 'mayhem', 'anarchy'
+      ]
+    };
+
+    // Check for emotional patterns and trigger appropriate cues
+    for (const [emotion, keywords] of Object.entries(emotionalPatterns)) {
+      const matchCount = keywords.filter(keyword => lowerDialogue.includes(keyword)).length;
+      
+      if (matchCount > 0) {
+        // Trigger cue with slight delay to not overlap with dialogue start
+        setTimeout(() => {
+          triggerEmotionalCue(emotion);
+        }, Math.random() * 2000 + 1000); // Random delay between 1-3 seconds
+        
+        console.log(`[AMBIENT_AUDIO] Detected ${emotion} emotion in dialogue (${matchCount} matches)`);
+        break; // Only trigger one emotional cue per dialogue
+      }
+    }
+
+    // Special case: trigger revelation cue for dramatic moments
+    const revelationKeywords = ['truth is', 'secret', 'never told', 'confess', 'admit', 'revelation'];
+    if (revelationKeywords.some(keyword => lowerDialogue.includes(keyword))) {
+      setTimeout(() => {
+        if (currentAudioProfile.actionCues.revelation) {
+          ambientAudioManager.playAmbient(currentAudioProfile.actionCues.revelation);
+          console.log('[AMBIENT_AUDIO] Triggered revelation action cue');
+        }
+      }, 2000);
+    }
+  };
+
   const continueConversationMutation = useMutation({
     mutationFn: async (request: VoiceSceneRequest) => {
       const response = await fetch("/api/voice-scene/continue", {
@@ -369,6 +433,9 @@ export default function VoiceScene() {
       };
 
       setConversation(prev => [...prev, characterMessage]);
+      
+      // Analyze character dialogue for emotional cues
+      analyzeDialogueForEmotionalCues(data.dialogue);
       
       // Auto-play character dialogue
       if (data.audioUrl) {
@@ -701,7 +768,44 @@ export default function VoiceScene() {
         setCurrentlyPlaying(null);
       };
     }
+    
+    // Initialize ambient audio manager
+    ambientAudioManager.initialize();
   }, []);
+
+  // Setup ambient audio when scene becomes active
+  useEffect(() => {
+    if (sceneActive && character && isAmbientEnabled) {
+      const profile = sceneAudioProfiles.find(p => p.character === character);
+      if (profile) {
+        setCurrentAudioProfile(profile);
+        // Start ambient sounds for the character's location
+        profile.ambientSounds.forEach(sound => {
+          ambientAudioManager.playAmbient(sound);
+        });
+        console.log(`[AMBIENT_AUDIO] Started ambient for ${character} in ${profile.location}`);
+      }
+    } else if (!sceneActive) {
+      // Stop all ambient when scene ends
+      ambientAudioManager.stopAllAmbient();
+      setCurrentAudioProfile(null);
+    }
+  }, [sceneActive, character, isAmbientEnabled]);
+
+  // Trigger emotional cues based on conversation content
+  const triggerEmotionalCue = (emotion: string) => {
+    if (!currentAudioProfile || !isAmbientEnabled) return;
+    
+    const emotionalCues = currentAudioProfile.emotionalCues[emotion];
+    if (emotionalCues && emotionalCues.length > 0) {
+      // Play a random emotional cue
+      const randomCue = emotionalCues[Math.floor(Math.random() * emotionalCues.length)];
+      ambientAudioManager.playAmbient(randomCue);
+      console.log(`[AMBIENT_AUDIO] Triggered emotional cue: ${emotion}`);
+    }
+  };
+
+  // Analyze character dialogue for emotional content and trigger appropriate audio cues
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cinema-black via-gray-900 to-cinema-black">
@@ -847,12 +951,33 @@ export default function VoiceScene() {
                       </CardTitle>
                       <p className="text-sm text-gray-400 mt-1">
                         {popularCharacters.find(c => c.name === character)?.movie || "Interactive Conversation"}
+                        {currentAudioProfile && (
+                          <span className="ml-2 text-xs text-cinema-gold/70">
+                            • {currentAudioProfile.location}
+                          </span>
+                        )}
                       </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
-                    Scene Active
-                  </Badge>
+                  <div className="flex items-center space-x-3">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsAmbientEnabled(!isAmbientEnabled)}
+                      className={`border ${isAmbientEnabled 
+                        ? 'border-cinema-gold/50 text-cinema-gold hover:bg-cinema-gold/10' 
+                        : 'border-gray-600 text-gray-400 hover:bg-gray-700'
+                      }`}
+                    >
+                      {isAmbientEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                      <span className="ml-2 hidden sm:inline">
+                        {isAmbientEnabled ? 'Ambient On' : 'Ambient Off'}
+                      </span>
+                    </Button>
+                    <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
+                      Scene Active
+                    </Badge>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4 max-h-[400px] overflow-y-auto">
