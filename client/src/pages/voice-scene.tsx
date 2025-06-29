@@ -853,9 +853,9 @@ export default function VoiceScene() {
                       </CardTitle>
                       <p className="text-sm text-gray-400 mt-1">
                         {popularCharacters.find(c => c.name === character)?.movie || "Interactive Conversation"}
-                        {currentAudioProfile && isAmbientEnabled && (
+                        {isAmbientEnabled && (
                           <span className="ml-2 text-xs text-cinema-gold/70">
-                            • {currentAudioProfile.location} 🎵
+                            • Elephant Graveyard 🎵
                           </span>
                         )}
                       </p>
@@ -863,16 +863,16 @@ export default function VoiceScene() {
                   </div>
                   <div className="flex items-center space-x-3">
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
                       onClick={() => setIsAmbientEnabled(!isAmbientEnabled)}
                       className={`border ${isAmbientEnabled 
-                        ? 'border-cinema-gold/50 text-cinema-gold hover:bg-cinema-gold/10' 
-                        : 'border-gray-600 text-gray-400 hover:bg-gray-700'
+                        ? 'bg-cinema-gold/20 border-cinema-gold/50 text-cinema-gold hover:bg-cinema-gold/30' 
+                        : 'bg-gray-700/50 border-gray-600 text-gray-300 hover:bg-gray-600'
                       }`}
                     >
                       {isAmbientEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                      <span className="ml-2 hidden sm:inline">
+                      <span className="ml-2 hidden sm:inline text-inherit">
                         {isAmbientEnabled ? 'Ambient On' : 'Ambient Off'}
                       </span>
                     </Button>
@@ -911,21 +911,21 @@ export default function VoiceScene() {
                             {message.audioUrl && (
                               <Button
                                 size="sm"
-                                variant="outline"
+                                variant="ghost"
                                 onClick={() => playAudio(message.audioUrl!)}
-                                className="border-cinema-gold/30 hover:border-cinema-gold text-cinema-gold hover:text-cinema-gold"
+                                className="bg-cinema-gold/20 border border-cinema-gold/50 text-cinema-gold hover:bg-cinema-gold/30 hover:text-yellow-300"
                               >
                                 <Volume2 className="h-3 w-3" />
                               </Button>
                             )}
                             <Button
                               size="sm"
-                              variant="outline"
+                              variant="ghost"
                               onClick={() => speakText(message.content)}
                               disabled={currentlyPlaying === message.content}
-                              className="border-cinema-gold/30 hover:border-cinema-gold text-cinema-gold hover:text-cinema-gold"
+                              className="bg-cinema-gold/20 border border-cinema-gold/50 text-cinema-gold hover:bg-cinema-gold/30 hover:text-yellow-300"
                             >
-                              {currentlyPlaying === message.content ? <Pause className="h-3 w-3 text-cinema-gold" /> : <Play className="h-3 w-3 text-cinema-gold" />}
+                              {currentlyPlaying === message.content ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                             </Button>
                           </div>
                         </div>
