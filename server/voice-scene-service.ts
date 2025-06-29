@@ -173,9 +173,32 @@ const characterProfiles: Record<string, CharacterProfile> = {
 };
 
 export class VoiceSceneService {
+  // Track recent quote usage to prevent repetition
+  private recentQuotes: Map<string, string[]> = new Map();
+
   private getCharacterProfile(characterName: string): CharacterProfile | null {
     const normalizedName = characterName.toLowerCase().trim();
     return characterProfiles[normalizedName] || null;
+  }
+
+  private trackQuoteUsage(characterName: string, quote: string) {
+    const normalizedName = characterName.toLowerCase();
+    if (!this.recentQuotes.has(normalizedName)) {
+      this.recentQuotes.set(normalizedName, []);
+    }
+    const quotes = this.recentQuotes.get(normalizedName)!;
+    quotes.push(quote);
+    // Keep only last 5 quotes to track recent usage
+    if (quotes.length > 5) {
+      quotes.shift();
+    }
+  }
+
+  private getAvailableQuotes(characterName: string, allQuotes: any[]): any[] {
+    const normalizedName = characterName.toLowerCase();
+    const recentQuotes = this.recentQuotes.get(normalizedName) || [];
+    // Filter out recently used quotes
+    return allQuotes.filter(q => !recentQuotes.includes(q.original));
   }
 
   private analyzePlayerTone(message: string): string {
@@ -378,7 +401,7 @@ CONVERSATION TOPIC: ${request.topic}
    - VARIED SPEECH PATTERNS: NEVER start with "Ah," - use diverse openings (statements, questions, commands, observations)
    - AUTHENTIC VOICE: Speak in ${profile.name}'s exact rhythm and style from ${profile.movie}
    - MOVIE MEMORY: Reference a scene, moment, or emotion from ${profile.movie}
-   - ICONIC PHRASE: Include or remix a famous quote from their film
+   - ORIGINAL DIALOGUE: Create fresh dialogue in character voice - avoid overusing famous quotes
    - PHILOSOPHICAL DEPTH: Reflect their worldview about the topic
    - ENGAGING HOOK: Draw the user into conversation with subtext
 
@@ -468,7 +491,8 @@ Respond in this exact JSON format:
     const playerTone = this.analyzePlayerTone(request.playerMessage || "");
 
     // Get character's enhanced features if available
-    const quotes = profile.iconicQuotes || [];
+    const allQuotes = profile.iconicQuotes || [];
+    const availableQuotes = this.getAvailableQuotes(request.character, allQuotes);
     const memories = profile.memoryMoments || [];
     
     const prompt = `🎭 ENHANCED VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
@@ -486,15 +510,16 @@ ${conversationContext}
 PLAYER'S LATEST MESSAGE: "${request.playerMessage || ""}"
 DETECTED PLAYER TONE: ${playerTone}
 
-🎬 FILM BUFF ENHANCEMENT - CREATIVE QUOTE REMIXING:
-${quotes.length > 0 ? `Use these iconic quotes creatively:
-${quotes.map(q => `- "${q.original}" (${q.context}) - Weight: ${q.emotionalWeight}`).join('\n')}
+🎬 FILM BUFF ENHANCEMENT - STRATEGIC QUOTE USAGE:
+${availableQuotes.length > 0 ? `Available fresh quotes (not recently used):
+${availableQuotes.map(q => `- "${q.original}" (${q.context}) - Weight: ${q.emotionalWeight}`).join('\n')}
 
-QUOTE STYLES:
-- exact: Use verbatim in new context
-- remixed: Modify for current conversation ("Life's still not fair, is it?")
-- flipped: Twist meaning ("Life's fair... when you make it so")
-- implied: Reference without quoting ("Remember what I said about fairness...")` : 'No specific quotes defined - use character knowledge from the movie'}
+QUOTE USAGE RULES:
+- Use quotes RARELY - only 1 in every 4-5 responses maximum
+- Only when the quote fits perfectly and naturally
+- Create ORIGINAL dialogue that captures ${profile.name}'s voice and personality
+- When using quotes, vary the style: exact, remixed, flipped, or implied
+- Prioritize character depth over quote recognition` : 'No quotes available - focus on original dialogue in character voice'}
 
 🧠 NARRATIVE DESIGN - SMOOTH EMOTIONAL TRANSITIONS:
 ${memories.length > 0 ? `Weave in these memory moments with bridging transitions:
@@ -524,7 +549,7 @@ Include emotional metadata:
 
 ENHANCED DIALOGUE REQUIREMENTS:
 1. VARIED SPEECH PATTERNS (NO "Ah," "Oh," "Well,")
-2. CREATIVE QUOTE INTEGRATION (remix iconic lines)
+2. ORIGINAL DIALOGUE PRIORITY - quotes only when perfect fit
 3. SMOOTH EMOTIONAL TRANSITIONS between past and present
 4. SUBTLE PERFORMANCE CUES for voice timing
 5. NATURAL QUESTIONING after revelations
@@ -559,6 +584,14 @@ CRITICAL OUTPUT REQUIREMENTS:
 
       // Extract enhanced metadata first
       const enhanced = this.extractEnhancedMetadata(dialogue);
+      
+      // Track quote usage if any famous quotes are detected
+      allQuotes.forEach(quote => {
+        if (enhanced.dialogue.includes(quote.original) || 
+            enhanced.dialogue.toLowerCase().includes(quote.original.toLowerCase())) {
+          this.trackQuoteUsage(request.character, quote.original);
+        }
+      });
       
       // Clean any stage directions and repetitive openings
       let cleanDialogue = this.cleanStageDirections(enhanced.dialogue);
