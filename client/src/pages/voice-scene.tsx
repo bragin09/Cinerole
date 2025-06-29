@@ -84,9 +84,28 @@ export default function VoiceScene() {
       // Auto-play character dialogue
       if (data.audioUrl) {
         playAudio(data.audioUrl);
+        // Auto-start listening after opening audio finishes
+        if (audioRef.current) {
+          audioRef.current.onended = () => {
+            setCurrentlyPlaying(null);
+            setTimeout(() => {
+              if (speechSupported && !isListening) {
+                console.log('Auto-starting listening after opening scene');
+                startListening();
+              }
+            }, 200);
+          };
+        }
       } else {
         // Use text-to-speech as fallback
         speakText(data.dialogue);
+        // Auto-start listening after opening TTS finishes
+        setTimeout(() => {
+          if (speechSupported && !isListening) {
+            console.log('Auto-starting listening after opening TTS');
+            startListening();
+          }
+        }, data.dialogue.length * 30 + 200);
       }
     }
   });
@@ -119,12 +138,13 @@ export default function VoiceScene() {
         // Auto-start listening after audio finishes (ChatGPT-style)
         if (audioRef.current) {
           audioRef.current.onended = () => {
+            setCurrentlyPlaying(null);
             setTimeout(() => {
-              if (speechSupported && sceneActive) {
+              if (speechSupported && sceneActive && !isListening) {
                 console.log('Auto-starting listening after character response');
                 startListening();
               }
-            }, 500); // Shorter delay for smoother flow
+            }, 200); // Very short delay for immediate response
           };
         }
       } else {
@@ -132,11 +152,11 @@ export default function VoiceScene() {
         speakText(data.dialogue);
         // Auto-start listening after speech ends
         setTimeout(() => {
-          if (speechSupported && sceneActive) {
+          if (speechSupported && sceneActive && !isListening) {
             console.log('Auto-starting listening after TTS');
             startListening();
           }
-        }, data.dialogue.length * 40 + 500); // Faster estimate + shorter delay
+        }, data.dialogue.length * 30 + 200); // Much faster timing for seamless flow
       }
     }
   });
@@ -188,15 +208,28 @@ export default function VoiceScene() {
         if (event.error === 'not-allowed') {
           alert('Microphone access denied. Please allow microphone access and try again.');
         } else if (event.error === 'no-speech') {
-          alert('No speech detected. Please try again.');
+          // Silently restart listening for seamless experience
+          setTimeout(() => {
+            if (sceneActive && speechSupported && !isListening) {
+              console.log('Auto-restarting listening after no-speech timeout');
+              startListening();
+            }
+          }, 1000);
         } else {
-          console.log('Speech recognition error:', event.error);
+          // For other errors, also try to restart after a short delay
+          setTimeout(() => {
+            if (sceneActive && speechSupported && !isListening) {
+              console.log('Auto-restarting listening after error:', event.error);
+              startListening();
+            }
+          }, 2000);
         }
       };
       
       recognition.onend = () => {
         console.log('Speech recognition ended');
         setIsListening(false);
+        // Don't auto-restart here since it's handled by the character response flow
       };
       
       recognitionRef.current = recognition;
@@ -535,31 +568,24 @@ export default function VoiceScene() {
                   </div>
                 )}
                 <div className="space-y-3">
-                  {/* Voice Input Button - Primary Action */}
+                  {/* Automatic Voice Status - No buttons needed */}
                   {speechSupported && (
-                    <div className="flex justify-center">
-                      <Button
-                        onClick={isListening ? stopListening : startListening}
-                        disabled={!speechSupported || continueConversationMutation.isPending}
-                        className={`px-8 py-6 text-lg font-medium transition-all duration-200 ${
-                          isListening 
-                            ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse' 
-                            : 'bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black'
-                        }`}
-                        title={isListening ? 'Stop listening' : 'Start voice input'}
-                      >
-                        {isListening ? (
-                          <>
-                            <MicOff className="h-5 w-5 mr-2" />
-                            Listening... Speak now
-                          </>
-                        ) : (
-                          <>
-                            <Mic className="h-5 w-5 mr-2" />
-                            Tap to speak
-                          </>
-                        )}
-                      </Button>
+                    <div className="text-center">
+                      {isListening ? (
+                        <div className="flex items-center justify-center gap-2 text-cinema-gold">
+                          <Mic className="h-5 w-5" />
+                          <span className="text-lg font-medium">Listening automatically... Just speak naturally</span>
+                        </div>
+                      ) : continueConversationMutation.isPending ? (
+                        <div className="flex items-center justify-center gap-2 text-gray-400">
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cinema-gold"></div>
+                          <span className="text-sm">Character is responding...</span>
+                        </div>
+                      ) : (
+                        <div className="text-gray-400 text-sm">
+                          Voice conversation active - speak when ready
+                        </div>
+                      )}
                     </div>
                   )}
                   
