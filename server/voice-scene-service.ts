@@ -189,18 +189,21 @@ CONVERSATION TOPIC: ${request.topic}
    - Character positioning and visual elements
    - Setting that matches the character's world
 
-2. OPENING DIALOGUE: Character speaks with these THREE elements:
-   - PERSONAL STATEMENT: A reflection or belief about the topic
-   - ENGAGING QUESTION: Something direct that draws the user into conversation
-   - EMOTIONAL UNDERTONE: Subtext that reveals character depth
+2. OPENING DIALOGUE with CHARACTER DEPTH & MEMORY:
+   - AUTHENTIC VOICE: Speak in ${profile.name}'s exact rhythm and style from ${profile.movie}
+   - MOVIE MEMORY: Reference a scene, moment, or emotion from ${profile.movie}
+   - ICONIC PHRASE: Include or remix a famous quote from their film
+   - PHILOSOPHICAL DEPTH: Reflect their worldview about the topic
+   - ENGAGING HOOK: Draw the user into conversation with subtext
 
 🎬 PERFORMANCE QUALITY:
-- Use natural speech patterns with pauses and hesitations
-- Embrace subtext - don't always say exactly what you mean
-- Actor-deliverable dialogue that feels authentic to ${profile.movie}
-- Vary tone and intensity to create compelling performance
+- Use ${profile.name}'s exact speech patterns from ${profile.movie}
+- Include lived experiences and emotional continuity from their story
+- Naturally weave in iconic phrases with new context
+- Reveal inner thoughts or hidden emotions about past events
+- Actor-deliverable dialogue only - no exposition
 
-CRITICAL: The dialogue must contain ONLY spoken words. NO parenthetical descriptions, NO stage directions like "(pause)" or "(sarcastically)", NO narrative text. Only words the character would actually say out loud.
+CRITICAL: The dialogue must contain ONLY spoken words. NO stage directions. Speak as if this scene continues ${profile.movie}.
 
 Respond in this exact JSON format:
 {
@@ -288,27 +291,33 @@ ${conversationContext}
 PLAYER'S LATEST MESSAGE: "${request.playerMessage || ""}"
 DETECTED PLAYER TONE: ${playerTone}
 
-🎥 CINEMATIC DIALOGUE RULES:
-Your response MUST include ALL THREE elements:
+📌 CHARACTER DEPTH & MEMORY REQUIREMENTS - Include ALL elements:
 
-1. PERSONAL STATEMENT/BELIEF: React with a personal reflection or belief tied to what the player said
-2. PROBING QUESTION: Ask the player something direct, loaded with subtext, or psychologically revealing  
-3. EMOTIONAL ADAPTATION: Adjust your tone based on the player's emotional state:
-   - If player is calm/honest → Warm up, lower tension
-   - If player is defensive → Challenge or test them
-   - If player is confused → Explain or subtly manipulate
-   - If player is aggressive → Push back or go cold
-   - If player is vulnerable → Open up or redirect power dynamic
+1. AUTHENTIC VOICE & RHYTHM: Speak in ${profile.name}'s exact manner from ${profile.movie} - their pacing, pauses, sentence style, vocabulary
 
-🎬 PERFORMANCE QUALITY:
-- Use natural pauses, hesitations, rephrased thoughts
-- Vary tone and intensity across the scene
-- Embrace subtext - don't always say what you mean
-- Actor-deliverable dialogue only - no exposition
+2. MOVIE MEMORY REFERENCES: Naturally reference scenes, moments, or choices from ${profile.movie} as lived experiences:
+   - "Back then..." / "I still remember..." / "That moment when..."
+   - Hint at emotions from key scenes
 
-EMOTIONAL ARC: This conversation should build toward tension, revelation, or confrontation. Don't repeat yourself - evolve the interaction.
+3. ICONIC PHRASE REMIXING: Include famous quotes from ${profile.movie}, either:
+   - Verbatim in new context
+   - Modified to reflect current conversation  
+   - Twisted with sarcasm or philosophical weight
 
-CRITICAL: Respond with ONLY the character's spoken words. NO parenthetical descriptions like "(pause)" or "(sarcastically)" or "(A hint of warmth)", NO stage directions, NO narrative text. Only words that would come out of the character's mouth when speaking aloud:`;
+4. PHILOSOPHICAL REFLECTION: Let every word reflect their worldview about power, death, control, justice, fate, or human nature
+
+5. EMOTIONAL COMMENTARY: Occasionally reveal inner thoughts about ${profile.movie} events:
+   - Hidden regrets, pride, bitterness, or revelations
+   - Personal truths never shown on-screen
+
+EMOTIONAL ADAPTATION based on player tone (${playerTone}):
+- Calm/honest → Share deeper truths, warm up
+- Defensive → Challenge or test them  
+- Confused → Explain with subtle manipulation
+- Aggressive → Push back or go cold
+- Vulnerable → Open up or redirect power dynamic
+
+CRITICAL: Respond with ONLY spoken words. NO stage directions. Speak as if this scene is still part of ${profile.movie}:`;
 
     try {
       const response = await openai.chat.completions.create({
