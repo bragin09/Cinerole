@@ -854,7 +854,7 @@ export default function VoiceScene() {
                       <p className="text-sm text-gray-400 mt-1">
                         {popularCharacters.find(c => c.name === character)?.movie || "Interactive Conversation"}
                         {isAmbientEnabled && (
-                          <span className="ml-2 text-xs text-cinema-gold/70">
+                          <span className="ml-2 text-xs" style={{ color: '#DAA520' }}>
                             • Elephant Graveyard 🎵
                           </span>
                         )}
@@ -862,20 +862,25 @@ export default function VoiceScene() {
                     </div>
                   </div>
                   <div className="flex items-center space-x-3">
-                    <Button
-                      variant="ghost"
-                      size="sm"
+                    <button
                       onClick={() => setIsAmbientEnabled(!isAmbientEnabled)}
-                      className={`border ${isAmbientEnabled 
-                        ? 'bg-cinema-gold/20 border-cinema-gold/50 text-cinema-gold hover:bg-cinema-gold/30' 
-                        : 'bg-gray-700/50 border-gray-600 text-gray-300 hover:bg-gray-600'
-                      }`}
+                      style={{
+                        background: isAmbientEnabled ? '#DAA520' : '#374151',
+                        border: isAmbientEnabled ? '1px solid #FFD700' : '1px solid #6B7280',
+                        color: isAmbientEnabled ? '#000000' : '#E5E7EB',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        fontSize: '14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }}
                     >
                       {isAmbientEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                      <span className="ml-2 hidden sm:inline text-inherit">
+                      <span className="hidden sm:inline">
                         {isAmbientEnabled ? 'Ambient On' : 'Ambient Off'}
                       </span>
-                    </Button>
+                    </button>
                     <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
                       Scene Active
                     </Badge>
@@ -909,24 +914,34 @@ export default function VoiceScene() {
                           </div>
                           <div className="flex gap-2">
                             {message.audioUrl && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
+                              <button
                                 onClick={() => playAudio(message.audioUrl!)}
-                                className="bg-cinema-gold/20 border border-cinema-gold/50 text-cinema-gold hover:bg-cinema-gold/30 hover:text-yellow-300"
+                                style={{
+                                  background: '#DAA520',
+                                  border: '1px solid #FFD700',
+                                  color: '#000000',
+                                  padding: '6px 8px',
+                                  borderRadius: '4px',
+                                  fontSize: '12px'
+                                }}
                               >
                                 <Volume2 className="h-3 w-3" />
-                              </Button>
+                              </button>
                             )}
-                            <Button
-                              size="sm"
-                              variant="ghost"
+                            <button
                               onClick={() => speakText(message.content)}
                               disabled={currentlyPlaying === message.content}
-                              className="bg-cinema-gold/20 border border-cinema-gold/50 text-cinema-gold hover:bg-cinema-gold/30 hover:text-yellow-300"
+                              style={{
+                                background: '#DAA520',
+                                border: '1px solid #FFD700',
+                                color: '#000000',
+                                padding: '6px 8px',
+                                borderRadius: '4px',
+                                fontSize: '12px'
+                              }}
                             >
                               {currentlyPlaying === message.content ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-                            </Button>
+                            </button>
                           </div>
                         </div>
                         <p className="text-gray-200">{message.content}</p>
