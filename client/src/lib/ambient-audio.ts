@@ -35,8 +35,15 @@ class AmbientAudioManager {
     
     try {
       this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      
+      // Resume audio context if it's suspended (required by browser policies)
+      if (this.audioContext.state === 'suspended') {
+        await this.audioContext.resume();
+        console.log('[AMBIENT_AUDIO] Audio context resumed from suspended state');
+      }
+      
       this.isInitialized = true;
-      console.log('[AMBIENT_AUDIO] Audio context initialized');
+      console.log(`[AMBIENT_AUDIO] Audio context initialized - State: ${this.audioContext.state}, Sample Rate: ${this.audioContext.sampleRate}`);
     } catch (error) {
       console.error('[AMBIENT_AUDIO] Failed to initialize audio context:', error);
     }
@@ -89,6 +96,13 @@ class AmbientAudioManager {
           break;
         case 'heartbeat':
           this.generateHeartbeat(channelData, sampleRate);
+          break;
+        case 'test_sound':
+          // Simple test tone for audio verification
+          for (let i = 0; i < channelData.length; i++) {
+            const time = i / sampleRate;
+            channelData[i] = Math.sin(time * 440 * 2 * Math.PI) * 0.8;
+          }
           break;
         default:
           // Default gentle ambient
@@ -325,15 +339,32 @@ class AmbientAudioManager {
   async playAmbient(config: AmbientAudioConfig): Promise<void> {
     if (!this.audioContext) {
       await this.initialize();
-      if (!this.audioContext) return;
+      if (!this.audioContext) {
+        console.error('[AMBIENT_AUDIO] Audio context initialization failed');
+        return;
+      }
+    }
+
+    // Ensure audio context is running
+    if (this.audioContext.state === 'suspended') {
+      try {
+        await this.audioContext.resume();
+        console.log('[AMBIENT_AUDIO] Audio context resumed during playback');
+      } catch (error) {
+        console.error('[AMBIENT_AUDIO] Failed to resume audio context:', error);
+        return;
+      }
     }
 
     try {
       // Stop existing audio with same ID
       await this.stopAmbient(config.id);
 
+      console.log(`[AMBIENT_AUDIO] Creating audio buffer for: ${config.name}`);
+      
       // Create audio buffer
       const audioBuffer = await this.createSynthesizedAmbient(config);
+      console.log(`[AMBIENT_AUDIO] Audio buffer created - Duration: ${audioBuffer.duration}s, Channels: ${audioBuffer.numberOfChannels}`);
 
       // Create gain node for volume control
       const gainNode = this.audioContext.createGain();
@@ -351,13 +382,15 @@ class AmbientAudioManager {
       sourceNode.connect(gainNode);
       sourceNode.start();
 
+      console.log(`[AMBIENT_AUDIO] Audio source started - Volume: ${config.volume}, Loop: ${config.loop}`);
+
       this.activeAudio.set(config.id, {
         audioBuffer,
         gainNode,
         sourceNode
       });
 
-      console.log(`[AMBIENT_AUDIO] Playing: ${config.name}`);
+      console.log(`[AMBIENT_AUDIO] ✓ Now playing: ${config.name} (You should hear sound now!)`);
     } catch (error) {
       console.error(`[AMBIENT_AUDIO] Failed to play ${config.name}:`, error);
     }

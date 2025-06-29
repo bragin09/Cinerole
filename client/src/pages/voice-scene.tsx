@@ -862,25 +862,52 @@ export default function VoiceScene() {
                     </div>
                   </div>
                   <div className="flex items-center space-x-3">
-                    <button
-                      onClick={() => setIsAmbientEnabled(!isAmbientEnabled)}
-                      style={{
-                        background: isAmbientEnabled ? '#DAA520' : '#374151',
-                        border: isAmbientEnabled ? '1px solid #FFD700' : '1px solid #6B7280',
-                        color: isAmbientEnabled ? '#000000' : '#E5E7EB',
-                        padding: '8px 12px',
-                        borderRadius: '6px',
-                        fontSize: '14px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '8px'
-                      }}
-                    >
-                      {isAmbientEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                      <span className="hidden sm:inline">
-                        {isAmbientEnabled ? 'Ambient On' : 'Ambient Off'}
-                      </span>
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setIsAmbientEnabled(!isAmbientEnabled)}
+                        style={{
+                          background: isAmbientEnabled ? '#DAA520' : '#374151',
+                          border: isAmbientEnabled ? '1px solid #FFD700' : '1px solid #6B7280',
+                          color: isAmbientEnabled ? '#000000' : '#E5E7EB',
+                          padding: '8px 12px',
+                          borderRadius: '6px',
+                          fontSize: '14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px'
+                        }}
+                      >
+                        {isAmbientEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                        <span className="hidden sm:inline">
+                          {isAmbientEnabled ? 'Ambient On' : 'Ambient Off'}
+                        </span>
+                      </button>
+                      
+                      <button
+                        onClick={() => {
+                          const testSound = {
+                            id: "test_sound",
+                            name: "Audio Test",
+                            url: "",
+                            volume: 0.8,
+                            loop: false,
+                            fadeInDuration: 0.1,
+                            fadeOutDuration: 0.1
+                          };
+                          ambientAudioManager.playAmbient(testSound);
+                        }}
+                        style={{
+                          background: '#4B5563',
+                          border: '1px solid #6B7280',
+                          color: '#E5E7EB',
+                          padding: '8px 12px',
+                          borderRadius: '6px',
+                          fontSize: '12px'
+                        }}
+                      >
+                        Test Audio
+                      </button>
+                    </div>
                     <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
                       Scene Active
                     </Badge>
