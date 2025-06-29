@@ -299,9 +299,8 @@ export default function VoiceScene() {
     setPlayerMessage("");
   };
 
-  const handleSendButtonClick = () => handleSendMessage();
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && playerMessage.trim()) {
       e.preventDefault();
       handleSendMessage();
     }
@@ -565,26 +564,19 @@ export default function VoiceScene() {
                   )}
                   
                   {/* Text Input - Secondary Option */}
-                  <div className="flex gap-2">
-                    <div className="flex-1">
-                      <Textarea
-                        placeholder={speechSupported ? "Or type your response..." : "Type your response..."}
-                        value={playerMessage}
-                        onChange={(e) => setPlayerMessage(e.target.value)}
-                        onKeyDown={handleKeyPress}
-                        className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 resize-none"
-                        rows={2}
-                      />
-                    </div>
-                    {/* Only show Send button if there's typed text */}
+                  <div className="space-y-2">
+                    <Textarea
+                      placeholder={speechSupported ? "Or type your response and press Enter..." : "Type your response and press Enter..."}
+                      value={playerMessage}
+                      onChange={(e) => setPlayerMessage(e.target.value)}
+                      onKeyDown={handleKeyPress}
+                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 resize-none"
+                      rows={2}
+                    />
                     {playerMessage.trim() && (
-                      <Button
-                        onClick={handleSendButtonClick}
-                        disabled={continueConversationMutation.isPending}
-                        className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black px-6"
-                      >
-                        Send
-                      </Button>
+                      <div className="text-xs text-gray-400 text-center">
+                        Press Enter to send
+                      </div>
                     )}
                   </div>
                 </div>
