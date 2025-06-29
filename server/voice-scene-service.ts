@@ -223,8 +223,8 @@ export class VoiceSceneService {
       .replace(/\s*Light choice:\s*/gi, '')
       .replace(/\s*Heavy choice:\s*/gi, '')
       .replace(/\s*Philosophical choice:\s*/gi, '')
-      // Keep performance cues as they help voice synthesis
-      // Don't remove parenthetical directions - they're useful for voice timing
+      // Remove ALL parenthetical stage directions that break immersion
+      .replace(/\([^)]*\)/g, '')
       // Remove square bracket directions
       .replace(/\[[^\]]*\]/g, '')
       // Remove asterisk actions like *pauses* or *chuckles*

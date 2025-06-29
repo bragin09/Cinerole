@@ -37,17 +37,149 @@ const popularCharacters = [
   { name: "Ellen Ripley", movie: "Alien", description: "Tough survivor fighting xenomorphs" }
 ];
 
-// Character headshot icons using styled initials and colors
+// Character headshot icons with detailed SVG representations
 const getCharacterHeadshot = (characterName: string) => {
+  // Scar - Lion King villain with green eyes, black mane, scar
+  if (characterName === "Scar") {
+    return (
+      <div className="w-10 h-10 rounded-full border-2 border-orange-500 overflow-hidden shadow-lg bg-orange-900">
+        <svg viewBox="0 0 40 40" className="w-full h-full">
+          {/* Lion face base */}
+          <circle cx="20" cy="20" r="18" fill="#D2691E" />
+          {/* Black mane */}
+          <path d="M 2,10 Q 20,2 38,10 Q 35,25 20,28 Q 5,25 2,10" fill="#2F2F2F" />
+          {/* Face */}
+          <ellipse cx="20" cy="22" rx="12" ry="10" fill="#CD853F" />
+          {/* Eyes - distinctive green */}
+          <ellipse cx="16" cy="18" rx="2.5" ry="3" fill="#00FF00" />
+          <ellipse cx="24" cy="18" rx="2.5" ry="3" fill="#00FF00" />
+          {/* Pupils */}
+          <ellipse cx="16" cy="18" rx="1" ry="1.5" fill="#000" />
+          <ellipse cx="24" cy="18" rx="1" ry="1.5" fill="#000" />
+          {/* Scar over left eye */}
+          <path d="M 13,14 L 18,22" stroke="#654321" strokeWidth="2" />
+          {/* Nose */}
+          <ellipse cx="20" cy="24" rx="2" ry="1.5" fill="#8B4513" />
+          {/* Mouth hint */}
+          <path d="M 18,26 Q 20,28 22,26" stroke="#654321" strokeWidth="1" fill="none" />
+        </svg>
+      </div>
+    );
+  }
+
+  // Tyler Durden - Fight Club anarchist
+  if (characterName === "Tyler Durden") {
+    return (
+      <div className="w-10 h-10 rounded-full border-2 border-red-500 overflow-hidden shadow-lg bg-red-900">
+        <svg viewBox="0 0 40 40" className="w-full h-full">
+          {/* Face */}
+          <circle cx="20" cy="20" r="18" fill="#FDBCB4" />
+          {/* Hair - messy blonde */}
+          <path d="M 5,15 Q 20,3 35,15 Q 30,20 20,18 Q 10,20 5,15" fill="#DAA520" />
+          {/* Eyes */}
+          <circle cx="15" cy="18" r="2" fill="#4169E1" />
+          <circle cx="25" cy="18" r="2" fill="#4169E1" />
+          {/* Pupils */}
+          <circle cx="15" cy="18" r="1" fill="#000" />
+          <circle cx="25" cy="18" r="1" fill="#000" />
+          {/* Nose */}
+          <ellipse cx="20" cy="22" rx="1.5" ry="2" fill="#F5DEB3" />
+          {/* Smirk */}
+          <path d="M 18,26 Q 21,28 24,26" stroke="#8B4513" strokeWidth="1.5" fill="none" />
+          {/* Stubble */}
+          <circle cx="16" cy="28" r="0.3" fill="#8B4513" opacity="0.7" />
+          <circle cx="20" cy="29" r="0.3" fill="#8B4513" opacity="0.7" />
+          <circle cx="24" cy="28" r="0.3" fill="#8B4513" opacity="0.7" />
+        </svg>
+      </div>
+    );
+  }
+
+  // The Joker - Green hair, pale face, red smile
+  if (characterName === "The Joker") {
+    return (
+      <div className="w-10 h-10 rounded-full border-2 border-green-500 overflow-hidden shadow-lg bg-green-900">
+        <svg viewBox="0 0 40 40" className="w-full h-full">
+          {/* Pale white face */}
+          <circle cx="20" cy="20" r="18" fill="#F8F8FF" />
+          {/* Green hair */}
+          <path d="M 3,12 Q 20,0 37,12 Q 35,18 20,16 Q 5,18 3,12" fill="#228B22" />
+          {/* Eyes - dark and menacing */}
+          <circle cx="15" cy="17" r="2.5" fill="#000" />
+          <circle cx="25" cy="17" r="2.5" fill="#000" />
+          {/* White eye highlights */}
+          <circle cx="15.5" cy="16.5" r="0.8" fill="#FFF" />
+          <circle cx="25.5" cy="16.5" r="0.8" fill="#FFF" />
+          {/* Nose */}
+          <ellipse cx="20" cy="21" rx="1" ry="1.5" fill="#DDD" />
+          {/* Iconic red smile - exaggerated */}
+          <path d="M 12,24 Q 20,32 28,24 Q 20,30 12,24" fill="#DC143C" />
+          {/* Smile outline */}
+          <path d="M 12,24 Q 20,32 28,24" stroke="#8B0000" strokeWidth="1" fill="none" />
+        </svg>
+      </div>
+    );
+  }
+
+  // Darth Vader - Black helmet
+  if (characterName === "Darth Vader") {
+    return (
+      <div className="w-10 h-10 rounded-full border-2 border-red-600 overflow-hidden shadow-lg bg-black">
+        <svg viewBox="0 0 40 40" className="w-full h-full">
+          {/* Helmet base */}
+          <circle cx="20" cy="20" r="18" fill="#1C1C1C" />
+          {/* Helmet top curve */}
+          <path d="M 5,15 Q 20,5 35,15 L 35,25 Q 20,35 5,25 Z" fill="#000" />
+          {/* Eye lenses - red */}
+          <circle cx="15" cy="18" r="3" fill="#8B0000" />
+          <circle cx="25" cy="18" r="3" fill="#8B0000" />
+          {/* Eye lens highlights */}
+          <circle cx="15" cy="17" r="1" fill="#FF0000" />
+          <circle cx="25" cy="17" r="1" fill="#FF0000" />
+          {/* Breathing apparatus */}
+          <rect x="18" y="24" width="4" height="8" fill="#2F2F2F" />
+          <rect x="17" y="26" width="6" height="1" fill="#555" />
+          <rect x="17" y="28" width="6" height="1" fill="#555" />
+          <rect x="17" y="30" width="6" height="1" fill="#555" />
+          {/* Helmet details */}
+          <path d="M 12,12 Q 20,8 28,12" stroke="#333" strokeWidth="1" fill="none" />
+        </svg>
+      </div>
+    );
+  }
+
+  // Hannibal Lecter - Sophisticated, pale, intense eyes
+  if (characterName === "Hannibal Lecter") {
+    return (
+      <div className="w-10 h-10 rounded-full border-2 border-purple-500 overflow-hidden shadow-lg bg-purple-900">
+        <svg viewBox="0 0 40 40" className="w-full h-full">
+          {/* Pale face */}
+          <circle cx="20" cy="20" r="18" fill="#F5F5DC" />
+          {/* Slicked back hair */}
+          <path d="M 6,14 Q 20,6 34,14 Q 32,18 20,16 Q 8,18 6,14" fill="#708090" />
+          {/* Intense eyes */}
+          <ellipse cx="15" cy="17" rx="2" ry="2.5" fill="#8B4513" />
+          <ellipse cx="25" cy="17" rx="2" ry="2.5" fill="#8B4513" />
+          {/* Pupils - piercing */}
+          <circle cx="15" cy="17" r="1.2" fill="#000" />
+          <circle cx="25" cy="17" r="1.2" fill="#000" />
+          {/* Nose */}
+          <ellipse cx="20" cy="21" rx="1.5" ry="2" fill="#E6E6FA" />
+          {/* Slight smile - unsettling */}
+          <path d="M 17,25 Q 20,27 23,25" stroke="#8B4513" strokeWidth="1.2" fill="none" />
+          {/* Eyebrows */}
+          <path d="M 12,14 Q 15,13 18,14" stroke="#708090" strokeWidth="1" />
+          <path d="M 22,14 Q 25,13 28,14" stroke="#708090" strokeWidth="1" />
+        </svg>
+      </div>
+    );
+  }
+
+  // Default fallback for other characters
   const characterStyles: { [key: string]: { initials: string; bg: string; text: string; border: string } } = {
-    "Tyler Durden": { initials: "TD", bg: "bg-red-900", text: "text-red-100", border: "border-red-500" },
     "Anton Chigurh": { initials: "AC", bg: "bg-gray-900", text: "text-gray-100", border: "border-gray-500" },
-    "Hannibal Lecter": { initials: "HL", bg: "bg-purple-900", text: "text-purple-100", border: "border-purple-500" },
-    "The Joker": { initials: "J", bg: "bg-green-900", text: "text-green-100", border: "border-green-500" },
-    "Scar": { initials: "S", bg: "bg-orange-900", text: "text-orange-100", border: "border-orange-500" },
     "Vito Corleone": { initials: "VC", bg: "bg-amber-900", text: "text-amber-100", border: "border-amber-500" },
     "Morpheus": { initials: "M", bg: "bg-blue-900", text: "text-blue-100", border: "border-blue-500" },
-    "Darth Vader": { initials: "DV", bg: "bg-black", text: "text-red-400", border: "border-red-600" },
     "Ellen Ripley": { initials: "ER", bg: "bg-teal-900", text: "text-teal-100", border: "border-teal-500" }
   };
 
