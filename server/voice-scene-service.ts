@@ -159,6 +159,43 @@ export class VoiceSceneService {
     return cleaned;
   }
 
+  private removeRepetitiveOpenings(dialogue: string): string {
+    // Remove repetitive "Ah," openings and replace with varied alternatives
+    const scarAlternatives = [
+      "The shadows know",
+      "Life's not fair, is it?",
+      "Do you see",
+      "I remember when Mufasa",
+      "Power corrupts",
+      "The pride lands whisper",
+      "Such foolishness",
+      "Tell me",
+      "You speak of",
+      "Indeed"
+    ];
+    
+    console.log(`[SPEECH_VARIED] Original: "${dialogue.substring(0, 50)}..."`);
+    
+    // Pattern to match "Ah," at the beginning
+    if (dialogue.match(/^Ah,?\s*/i)) {
+      const randomAlternative = scarAlternatives[Math.floor(Math.random() * scarAlternatives.length)];
+      const newDialogue = dialogue.replace(/^Ah,?\s*/i, randomAlternative + ", ");
+      console.log(`[SPEECH_VARIED] Replaced "Ah," with "${randomAlternative}"`);
+      return newDialogue;
+    }
+    
+    // Also handle "Oh," starts
+    if (dialogue.match(/^Oh,?\s*/i)) {
+      const randomAlternative = scarAlternatives[Math.floor(Math.random() * scarAlternatives.length)];
+      const newDialogue = dialogue.replace(/^Oh,?\s*/i, randomAlternative + ", ");
+      console.log(`[SPEECH_VARIED] Replaced "Oh," with "${randomAlternative}"`);
+      return newDialogue;
+    }
+    
+    console.log(`[SPEECH_VARIED] No replacement needed`);
+    return dialogue;
+  }
+
   async startVoiceScene(request: VoiceSceneRequest): Promise<{
     sceneSetup: string;
     dialogue: string;
@@ -190,6 +227,7 @@ CONVERSATION TOPIC: ${request.topic}
    - Setting that matches the character's world
 
 2. OPENING DIALOGUE with CHARACTER DEPTH & MEMORY:
+   - VARIED SPEECH PATTERNS: NEVER start with "Ah," - use diverse openings (statements, questions, commands, observations)
    - AUTHENTIC VOICE: Speak in ${profile.name}'s exact rhythm and style from ${profile.movie}
    - MOVIE MEMORY: Reference a scene, moment, or emotion from ${profile.movie}
    - ICONIC PHRASE: Include or remix a famous quote from their film
@@ -235,8 +273,9 @@ Respond in this exact JSON format:
         throw new Error("Invalid response format from AI");
       }
 
-      // Clean any stage directions from the dialogue
-      const cleanDialogue = this.cleanStageDirections(parsedResponse.dialogue);
+      // Clean any stage directions and repetitive openings from the dialogue
+      let cleanDialogue = this.cleanStageDirections(parsedResponse.dialogue);
+      cleanDialogue = this.removeRepetitiveOpenings(cleanDialogue);
 
       // Generate audio using ElevenLabs
       const audioUrl = await this.generateAudio(cleanDialogue, profile.voiceId);
@@ -291,37 +330,39 @@ ${conversationContext}
 PLAYER'S LATEST MESSAGE: "${request.playerMessage || ""}"
 DETECTED PLAYER TONE: ${playerTone}
 
-📌 CHARACTER DEPTH & MEMORY REQUIREMENTS - Include ALL elements:
+📌 AUTHENTIC DIALOGUE REQUIREMENTS:
 
-1. AUTHENTIC VOICE & RHYTHM: Speak in ${profile.name}'s exact manner from ${profile.movie} - their pacing, pauses, sentence style, vocabulary
+1. VARIED SPEECH PATTERNS: 
+   ❌ FORBIDDEN: Never start with "Ah," "Oh," "Well," or any filler words
+   ✅ USE INSTEAD: Diverse, engaging openings:
+   - Direct statements: "The shadows whisper secrets..."
+   - Sharp questions: "Do you truly believe that?"
+   - Movie quotes: "Life's not fair, is it?"
+   - Cold observations: "I see you've learned nothing."
+   - Commands: "Come closer, if you dare."
+   - Philosophical: "Power corrupts even the purest..."
 
-2. MOVIE MEMORY REFERENCES: Naturally reference scenes, moments, or choices from ${profile.movie} as lived experiences:
-   - "Back then..." / "I still remember..." / "That moment when..."
-   - Hint at emotions from key scenes
+2. MOVIE MEMORY INTEGRATION: Reference ${profile.movie} events as personal experiences:
+   - "When Mufasa fell..." / "That day on Pride Rock..."
+   - Use specific movie moments naturally in conversation
 
-3. ICONIC PHRASE REMIXING: Include famous quotes from ${profile.movie}, either:
-   - Verbatim in new context
-   - Modified to reflect current conversation  
-   - Twisted with sarcasm or philosophical weight
+3. CHARACTER-SPECIFIC VOCABULARY: Use ${profile.name}'s exact words and phrases from ${profile.movie}
 
-4. PHILOSOPHICAL REFLECTION: Let every word reflect their worldview about power, death, control, justice, fate, or human nature
-
-5. EMOTIONAL COMMENTARY: Occasionally reveal inner thoughts about ${profile.movie} events:
-   - Hidden regrets, pride, bitterness, or revelations
-   - Personal truths never shown on-screen
+4. EMOTIONAL DEPTH: Reveal ${profile.name}'s true thoughts about power, betrayal, family, destiny
 
 EMOTIONAL ADAPTATION based on player tone (${playerTone}):
-- Calm/honest → Share deeper truths, warm up
-- Defensive → Challenge or test them  
-- Confused → Explain with subtle manipulation
-- Aggressive → Push back or go cold
-- Vulnerable → Open up or redirect power dynamic
+- Calm/honest → Share deeper truths, philosophical insights
+- Defensive → Challenge with sharp wit  
+- Confused → Explain with cunning manipulation
+- Aggressive → Respond with cold authority
+- Vulnerable → Show rare glimpses of hidden pain
 
-CRITICAL: 
-- Respond with ONLY spoken words. NO stage directions. 
-- Keep responses to 2-3 sentences maximum for natural voice synthesis
-- Speak as if this scene is still part of ${profile.movie}
-- End thoughts completely - no cut-off sentences`;
+CRITICAL RULES: 
+- NEVER start responses with "Ah," - use varied, natural openings
+- Respond with ONLY spoken words, NO stage directions
+- Keep to 2-3 sentences maximum 
+- End thoughts completely - no cut-off sentences
+- Speak as if this scene continues ${profile.movie}`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -336,8 +377,9 @@ CRITICAL:
         throw new Error("No response from AI");
       }
 
-      // Clean any stage directions that might slip through
-      const cleanDialogue = this.cleanStageDirections(dialogue);
+      // Clean any stage directions and repetitive openings that might slip through
+      let cleanDialogue = this.cleanStageDirections(dialogue);
+      cleanDialogue = this.removeRepetitiveOpenings(cleanDialogue);
 
       // Generate audio using ElevenLabs
       const audioUrl = await this.generateAudio(cleanDialogue, profile.voiceId);
