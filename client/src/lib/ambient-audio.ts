@@ -341,6 +341,56 @@ class AmbientAudioManager {
   }
 
   async playAmbient(config: AmbientAudioConfig): Promise<void> {
+    try {
+      // Stop existing audio with same ID
+      await this.stopAmbient(config.id);
+
+      console.log(`[AMBIENT_AUDIO] Playing real audio file for: ${config.name}`);
+      
+      // Use HTML5 Audio for real ambient sounds
+      const audio = new Audio();
+      
+      // Set audio source based on config ID
+      switch (config.id) {
+        case 'graveyard_wind':
+          // Use a public domain wind sound from freesound.org
+          audio.src = 'https://freesound.org/data/previews/316/316847_4921277-lq.mp3';
+          break;
+        case 'test_sound':
+          // Keep synthesized test tone
+          return this.playSynthesizedAmbient(config);
+        default:
+          // Fallback to synthesized for other sounds
+          return this.playSynthesizedAmbient(config);
+      }
+      
+      audio.volume = config.volume;
+      audio.loop = config.loop;
+      
+      // Store reference for stopping later
+      this.activeAudio.set(config.id, {
+        audioBuffer: null as any,
+        gainNode: null as any,
+        sourceNode: audio as any
+      });
+      
+      audio.onloadstart = () => console.log(`[AMBIENT_AUDIO] Loading ${config.name}...`);
+      audio.oncanplay = () => console.log(`[AMBIENT_AUDIO] Ready to play ${config.name}`);
+      audio.onerror = (e) => {
+        console.error(`[AMBIENT_AUDIO] Failed to load ${config.name}, falling back to synthesized`);
+        this.playSynthesizedAmbient(config);
+      };
+      
+      await audio.play();
+      console.log(`[AMBIENT_AUDIO] ✓ Now playing real audio: ${config.name}`);
+      
+    } catch (error) {
+      console.error(`[AMBIENT_AUDIO] Failed to play real audio, falling back to synthesized:`, error);
+      return this.playSynthesizedAmbient(config);
+    }
+  }
+
+  private async playSynthesizedAmbient(config: AmbientAudioConfig): Promise<void> {
     if (!this.audioContext) {
       await this.initialize();
       if (!this.audioContext) {
@@ -364,7 +414,7 @@ class AmbientAudioManager {
       // Stop existing audio with same ID
       await this.stopAmbient(config.id);
 
-      console.log(`[AMBIENT_AUDIO] Creating audio buffer for: ${config.name}`);
+      console.log(`[AMBIENT_AUDIO] Creating synthesized audio buffer for: ${config.name}`);
       
       // Create audio buffer
       const audioBuffer = await this.createSynthesizedAmbient(config);
@@ -386,7 +436,7 @@ class AmbientAudioManager {
       sourceNode.connect(gainNode);
       sourceNode.start();
 
-      console.log(`[AMBIENT_AUDIO] Audio source started - Volume: ${config.volume}, Loop: ${config.loop}`);
+      console.log(`[AMBIENT_AUDIO] Synthesized audio source started - Volume: ${config.volume}, Loop: ${config.loop}`);
 
       this.activeAudio.set(config.id, {
         audioBuffer,
@@ -394,34 +444,45 @@ class AmbientAudioManager {
         sourceNode
       });
 
-      console.log(`[AMBIENT_AUDIO] ✓ Now playing: ${config.name} (You should hear sound now!)`);
+      console.log(`[AMBIENT_AUDIO] ✓ Now playing synthesized: ${config.name}`);
     } catch (error) {
-      console.error(`[AMBIENT_AUDIO] Failed to play ${config.name}:`, error);
+      console.error(`[AMBIENT_AUDIO] Failed to play synthesized ${config.name}:`, error);
     }
   }
 
   async stopAmbient(audioId: string): Promise<void> {
     const audio = this.activeAudio.get(audioId);
-    if (!audio || !this.audioContext) return;
+    if (!audio) return;
 
     try {
-      // Fade out
-      audio.gainNode.gain.linearRampToValueAtTime(
-        0,
-        this.audioContext.currentTime + 0.5
-      );
-
-      // Stop after fade
-      setTimeout(() => {
-        if (audio.sourceNode) {
-          audio.sourceNode.stop();
+      // Check if it's an HTML5 Audio element
+      if (audio.sourceNode instanceof HTMLAudioElement) {
+        audio.sourceNode.pause();
+        audio.sourceNode.currentTime = 0;
+        console.log(`[AMBIENT_AUDIO] Stopped HTML5 audio: ${audioId}`);
+      } else if (audio.sourceNode && this.audioContext) {
+        // Web Audio API source
+        if (audio.gainNode) {
+          audio.gainNode.gain.linearRampToValueAtTime(
+            0,
+            this.audioContext.currentTime + 0.5
+          );
         }
-      }, 500);
+
+        // Stop after fade
+        setTimeout(() => {
+          if (audio.sourceNode && 'stop' in audio.sourceNode) {
+            audio.sourceNode.stop();
+          }
+        }, 500);
+        
+        console.log(`[AMBIENT_AUDIO] Stopped Web Audio: ${audioId}`);
+      }
 
       this.activeAudio.delete(audioId);
-      console.log(`[AMBIENT_AUDIO] Stopped: ${audioId}`);
     } catch (error) {
-      console.error(`[AMBIENT_AUDIO] Failed to stop ${audioId}:`, error);
+      console.error(`[AMBIENT_AUDIO] Error stopping ${audioId}:`, error);
+      this.activeAudio.delete(audioId);
     }
   }
 
