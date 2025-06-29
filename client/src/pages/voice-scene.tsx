@@ -580,6 +580,44 @@ export default function VoiceScene() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Cinematic Enhancement Features */}
+            <Card className="bg-gray-800/50 border-gray-700">
+              <CardHeader>
+                <CardTitle className="text-xl text-gray-200">Cinematic Enhancement Features</CardTitle>
+                <CardDescription className="text-gray-400">
+                  Advanced features for immersive character interactions
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
+                    <h4 className="font-semibold text-cinema-gold mb-2">Smooth page transition animations with character emotion-based color gradients</h4>
+                    <p className="text-sm text-gray-300">Interface colors shift dynamically based on the character's emotional state during conversations, creating immersive visual feedback that matches the dialogue tone.</p>
+                  </div>
+                  
+                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
+                    <h4 className="font-semibold text-cinema-gold mb-2">Interactive hover effects that reveal character backstory snippets</h4>
+                    <p className="text-sm text-gray-300">Hover over character elements to discover hidden memories, motivations, and film moments that add depth to conversations and reveal authentic character insights.</p>
+                  </div>
+                  
+                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
+                    <h4 className="font-semibold text-cinema-gold mb-2">Adaptive font sizing and style based on narrative intensity</h4>
+                    <p className="text-sm text-gray-300">Text presentation adjusts automatically to match dramatic moments - whispered secrets appear smaller, shouted dialogue grows larger, creating visual rhythm that mirrors speech patterns.</p>
+                  </div>
+                  
+                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
+                    <h4 className="font-semibold text-cinema-gold mb-2">Personalized loading screens with character-specific quotes</h4>
+                    <p className="text-sm text-gray-300">Each character displays their iconic quotes during scene transitions, maintaining immersion and building anticipation for the next dialogue exchange.</p>
+                  </div>
+                  
+                  <div className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg">
+                    <h4 className="font-semibold text-cinema-gold mb-2">Contextual sound effect library for narrative moments</h4>
+                    <p className="text-sm text-gray-300">Ambient sounds and audio cues that match conversation settings - prison cells echo, forest scenes include wind, battle moments have distant sounds, enhancing emotional presence.</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         ) : (
           /* Active Conversation */
