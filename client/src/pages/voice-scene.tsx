@@ -168,13 +168,15 @@ export default function VoiceScene() {
     if (SpeechRecognition) {
       setSpeechSupported(true);
       
-      // Check microphone permission on load and start listening immediately
+      // Check microphone permission on load
       navigator.mediaDevices.getUserMedia({ audio: true })
         .then(() => {
           console.log('Microphone access granted - ready for automatic voice detection');
+          setSpeechSupported(true);
         })
-        .catch(() => {
-          console.log('Microphone access not yet granted');
+        .catch((error) => {
+          console.log('Microphone access not yet granted:', error);
+          setSpeechSupported(false);
         });
       
       const recognition = new SpeechRecognition();
@@ -206,7 +208,8 @@ export default function VoiceScene() {
         setIsListening(false);
         
         if (event.error === 'not-allowed') {
-          alert('Microphone access denied. Please allow microphone access and try again.');
+          setSpeechSupported(false);
+          alert('Microphone access is required for voice conversation. Please click "Allow" when your browser asks for microphone permission, then refresh the page.');
         } else if (event.error === 'no-speech') {
           // Immediately restart listening for seamless experience
           setTimeout(() => {
@@ -286,11 +289,12 @@ export default function VoiceScene() {
   };
 
   const startListening = async () => {
-    if (!recognitionRef.current || !speechSupported) return;
+    if (!recognitionRef.current) return;
     
     try {
       // Request microphone permission first
       await navigator.mediaDevices.getUserMedia({ audio: true });
+      setSpeechSupported(true);
       
       // Clear any existing text and start listening
       setPlayerMessage("");
@@ -298,7 +302,24 @@ export default function VoiceScene() {
       
     } catch (error) {
       console.error('Microphone permission denied:', error);
+      setSpeechSupported(false);
       alert('Microphone access is required for voice input. Please allow microphone access and try again.');
+    }
+  };
+
+  const requestMicrophoneAccess = async () => {
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      setSpeechSupported(true);
+      // Start listening immediately after permission is granted
+      setTimeout(() => {
+        if (sceneActive) {
+          startListening();
+        }
+      }, 500);
+    } catch (error) {
+      console.error('Microphone access denied:', error);
+      alert('Microphone access was denied. Please check your browser settings and allow microphone access for this site.');
     }
   };
 
@@ -592,26 +613,42 @@ export default function VoiceScene() {
                   </div>
                 )}
                 <div className="space-y-3">
-                  {/* Automatic Voice Status - No buttons needed */}
-                  {speechSupported && (
-                    <div className="text-center">
-                      {isListening ? (
-                        <div className="flex items-center justify-center gap-2 text-cinema-gold">
+                  {/* Voice Status and Instructions */}
+                  <div className="text-center">
+                    {!speechSupported ? (
+                      <div className="bg-yellow-900/20 border border-yellow-600 rounded-lg p-4 mb-4">
+                        <div className="flex items-center justify-center gap-2 text-yellow-400 mb-2">
                           <Mic className="h-5 w-5" />
-                          <span className="text-lg font-medium">Listening automatically... Just speak naturally</span>
+                          <span className="font-medium">Microphone Access Required</span>
                         </div>
-                      ) : continueConversationMutation.isPending ? (
-                        <div className="flex items-center justify-center gap-2 text-gray-400">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cinema-gold"></div>
-                          <span className="text-sm">Character is responding...</span>
-                        </div>
-                      ) : (
-                        <div className="text-gray-400 text-sm">
-                          Voice conversation active - speak when ready
-                        </div>
-                      )}
-                    </div>
-                  )}
+                        <p className="text-sm text-yellow-300 mb-3">
+                          To enable voice conversation, please allow microphone access when your browser asks. 
+                          Look for the microphone permission popup and click "Allow".
+                        </p>
+                        <Button
+                          onClick={requestMicrophoneAccess}
+                          className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black px-4 py-2"
+                        >
+                          <Mic className="h-4 w-4 mr-2" />
+                          Enable Voice Input
+                        </Button>
+                      </div>
+                    ) : isListening ? (
+                      <div className="flex items-center justify-center gap-2 text-cinema-gold">
+                        <Mic className="h-5 w-5" />
+                        <span className="text-lg font-medium">Listening automatically... Just speak naturally</span>
+                      </div>
+                    ) : continueConversationMutation.isPending ? (
+                      <div className="flex items-center justify-center gap-2 text-gray-400">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cinema-gold"></div>
+                        <span className="text-sm">Character is responding...</span>
+                      </div>
+                    ) : (
+                      <div className="text-gray-400 text-sm">
+                        Voice conversation active - speak when ready
+                      </div>
+                    )}
+                  </div>
                   
                   {/* Text Input - Auto-submit backup */}
                   <div className="space-y-2">
