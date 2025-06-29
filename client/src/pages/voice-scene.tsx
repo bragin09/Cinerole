@@ -616,7 +616,7 @@ export default function VoiceScene() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cinema-black via-cinema-charcoal to-cinema-black text-white p-4 sm:p-6">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-4">
           <h1 className="text-3xl sm:text-4xl font-bold text-cinema-gold font-serif">VoiceScene</h1>
@@ -711,80 +711,70 @@ export default function VoiceScene() {
                   Live Conversation
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4 max-h-[500px] overflow-y-auto">
-                {conversation.map((message) => (
-                  <div key={message.id} className="space-y-3">
-                    {message.type === "scene" && (
-                      <div className="bg-blue-900/20 p-3 sm:p-4 rounded-lg border-l-4 border-blue-500">
-                        <div className="flex items-center mb-2">
-                          <Camera className="h-4 w-4 text-blue-400 mr-2" />
-                          <span className="text-blue-400 font-semibold text-sm">Scene Setting</span>
+              <CardContent className="space-y-6 max-h-[600px] overflow-y-auto p-6">
+                <div className="space-y-6">
+                  {conversation.map((message) => (
+                    <div key={message.id}>
+                      {message.type === "scene" && (
+                        <div className="bg-blue-900/20 p-4 rounded-lg border-l-4 border-blue-500 max-w-4xl mx-auto">
+                          <div className="flex items-center mb-2">
+                            <Camera className="h-4 w-4 text-blue-400 mr-2" />
+                            <span className="text-blue-400 font-semibold text-sm">Scene Setting</span>
+                          </div>
+                          <p className="text-gray-300 italic text-sm leading-relaxed">{message.content}</p>
                         </div>
-                        <p className="text-gray-300 italic text-sm sm:text-base">{message.content}</p>
-                      </div>
-                    )}
-                    
-                    {message.type === "character" && (
-                      <div className="bg-cinema-gold/10 p-3 sm:p-4 rounded-lg border-l-4 border-cinema-gold">
-                        <div className="flex items-start justify-between mb-3 space-x-2">
-                          <div className="flex items-center flex-1 min-w-0">
-                            {getCharacterHeadshot(message.character || character)}
-                            <div className="ml-2 sm:ml-3">
-                              <span className="text-cinema-gold font-semibold text-sm sm:text-base">{message.character}</span>
-                              {currentlyPlaying === message.content && (
-                                <span className="ml-2 text-xs text-cinema-gold animate-pulse block sm:inline">🔊 Speaking...</span>
+                      )}
+                      
+                      {message.type === "character" && (
+                        <div className="bg-cinema-gold/10 p-4 rounded-lg border-l-4 border-cinema-gold max-w-4xl mr-8">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-center flex-1 min-w-0">
+                              {getCharacterHeadshot(message.character || character)}
+                              <div className="ml-3">
+                                <span className="text-cinema-gold font-semibold text-sm">{message.character}</span>
+                                {currentlyPlaying === message.content && (
+                                  <span className="ml-2 text-xs text-cinema-gold animate-pulse">🔊 Speaking...</span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex gap-2 flex-shrink-0 ml-4">
+                              {message.audioUrl && (
+                                <button
+                                  onClick={() => playAudio(message.audioUrl!)}
+                                  className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black p-1.5 rounded transition-colors"
+                                >
+                                  <Volume2 className="h-3 w-3" />
+                                </button>
                               )}
+                              <button
+                                onClick={() => speakText(message.content)}
+                                disabled={currentlyPlaying === message.content}
+                                className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black p-1.5 rounded transition-colors disabled:opacity-50"
+                              >
+                                {currentlyPlaying === message.content ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                              </button>
                             </div>
                           </div>
-                          <div className="flex gap-1 sm:gap-2 flex-shrink-0">
-                            {message.audioUrl && (
-                              <button
-                                onClick={() => playAudio(message.audioUrl!)}
-                                style={{
-                                  background: '#DAA520',
-                                  border: '1px solid #FFD700',
-                                  color: '#000000',
-                                  padding: '4px 6px',
-                                  borderRadius: '4px',
-                                  fontSize: '10px'
-                                }}
-                              >
-                                <Volume2 className="h-3 w-3" />
-                              </button>
-                            )}
-                            <button
-                              onClick={() => speakText(message.content)}
-                              disabled={currentlyPlaying === message.content}
-                              style={{
-                                background: '#DAA520',
-                                border: '1px solid #FFD700',
-                                color: '#000000',
-                                padding: '4px 6px',
-                                borderRadius: '4px',
-                                fontSize: '10px'
-                              }}
-                            >
-                              {currentlyPlaying === message.content ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-                            </button>
+                          <div className="pr-8">
+                            <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
                           </div>
                         </div>
-                        <p className="text-gray-200 text-sm sm:text-base leading-relaxed">{message.content}</p>
-                      </div>
-                    )}
-                    
-                    {message.type === "player" && (
-                      <div className="bg-gray-700/50 p-3 sm:p-4 rounded-lg border-l-4 border-gray-500 ml-4 sm:ml-8">
-                        <div className="flex items-center mb-3">
-                          {getPlayerHeadshot()}
-                          <div className="ml-2 sm:ml-3">
-                            <span className="text-gray-300 font-semibold text-sm">You</span>
+                      )}
+                      
+                      {message.type === "player" && (
+                        <div className="bg-gray-700/50 p-4 rounded-lg border-l-4 border-gray-500 max-w-3xl ml-auto">
+                          <div className="flex items-center mb-3">
+                            {getPlayerHeadshot()}
+                            <div className="ml-3">
+                              <span className="text-gray-300 font-semibold text-sm">You</span>
+                            </div>
                           </div>
+                          <p className="text-gray-200 text-sm leading-relaxed break-words">{message.content}</p>
                         </div>
-                        <p className="text-gray-200 text-sm sm:text-base leading-relaxed">{message.content}</p>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                      )}
+                    </div>
+                  ))}
+                </div>
               </CardContent>
             </Card>
 
