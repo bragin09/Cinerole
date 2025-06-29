@@ -211,14 +211,32 @@ export class VoiceSceneService {
   }
 
   private cleanStageDirections(dialogue: string): string {
-    // Remove parenthetical stage directions
-    let cleaned = dialogue.replace(/\([^)]*\)/g, '');
-    
-    // Remove square bracket directions
-    cleaned = cleaned.replace(/\[[^\]]*\]/g, '');
-    
-    // Remove asterisk actions like *pauses* or *chuckles*
-    cleaned = cleaned.replace(/\*[^*]*\*/g, '');
+    // Remove unwanted UI phrases and character prefixes
+    let cleaned = dialogue
+      // Remove character name prefixes like "Scar:" at the beginning
+      .replace(/^[A-Za-z]+:\s*"?/, '')
+      // Remove choice indicators that break immersion
+      .replace(/\s*-\s*Light choice:\s*/gi, '')
+      .replace(/\s*-\s*Heavy choice:\s*/gi, '')
+      .replace(/\s*-\s*Philosophical choice:\s*/gi, '')
+      // Remove any remaining choice text patterns
+      .replace(/\s*Light choice:\s*/gi, '')
+      .replace(/\s*Heavy choice:\s*/gi, '')
+      .replace(/\s*Philosophical choice:\s*/gi, '')
+      // Keep performance cues as they help voice synthesis
+      // Don't remove parenthetical directions - they're useful for voice timing
+      // Remove square bracket directions
+      .replace(/\[[^\]]*\]/g, '')
+      // Remove asterisk actions like *pauses* or *chuckles*
+      .replace(/\*[^*]*\*/g, '');
+
+    // Clean up quotes if they're unmatched due to removal
+    if (cleaned.startsWith('"') && !cleaned.endsWith('"') && !cleaned.includes('"', 1)) {
+      cleaned = cleaned.substring(1);
+    }
+    if (!cleaned.startsWith('"') && cleaned.endsWith('"') && cleaned.lastIndexOf('"') === cleaned.length - 1) {
+      cleaned = cleaned.substring(0, cleaned.length - 1);
+    }
     
     // Clean up multiple spaces and trim
     cleaned = cleaned.replace(/\s+/g, ' ').trim();
@@ -493,10 +511,11 @@ Add subtle performance direction in parentheses:
 - (reminiscing), (sharp), (whispered), (theatrical), (matter-of-fact)
 
 🎮 GAMER ENHANCEMENT - CHOICE BRANCHING:
-After emotional revelations or memory recalls, offer 2-3 philosophical responses:
-- Light choice: Simple emotional reaction
-- Heavy choice: Deep philosophical challenge  
-- Philosophical choice: Existential question
+After emotional revelations, offer subtle response prompts embedded naturally in dialogue:
+- Simple emotional questions ("Does that trouble you?")
+- Philosophical challenges ("Would you have done differently?")  
+- Existential questions ("What defines a true king?")
+DO NOT use labels like "Light choice:" or "Heavy choice:" - integrate naturally
 
 🧪 AI ENGINEER METADATA:
 Include emotional metadata:
@@ -508,17 +527,22 @@ ENHANCED DIALOGUE REQUIREMENTS:
 2. CREATIVE QUOTE INTEGRATION (remix iconic lines)
 3. SMOOTH EMOTIONAL TRANSITIONS between past and present
 4. SUBTLE PERFORMANCE CUES for voice timing
-5. LIGHT CHOICE BRANCHING after revelations
+5. NATURAL QUESTIONING after revelations
 
 EMOTIONAL ADAPTATION (${playerTone}):
 - Calm/honest → Share deeper truths with memory bridges
 - Defensive → Challenge with remixed quotes
 - Confused → Explain with performance cues  
-- Aggressive → Respond with cold authority and choices
+- Aggressive → Respond with cold authority and questions
 - Vulnerable → Show hidden pain with nostalgic transitions
 
-FORMAT: Return dialogue with performance cues, followed by optional choices if appropriate.
-CRITICAL: Keep 2-3 sentences maximum, complete thoughts, authentic ${profile.name} voice.`;
+CRITICAL OUTPUT REQUIREMENTS:
+- NO character name prefixes (never start with "${profile.name}:")
+- NO choice labels ("Light choice:", "Heavy choice:", "Philosophical choice:")
+- Return ONLY spoken dialogue with natural performance cues
+- Keep 2-3 sentences maximum, complete thoughts
+- End with natural questions if appropriate, not labeled choices
+- Authentic ${profile.name} voice throughout`;
 
     try {
       const response = await openai.chat.completions.create({
