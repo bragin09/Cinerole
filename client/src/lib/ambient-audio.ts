@@ -152,24 +152,28 @@ class AmbientAudioManager {
   }
 
   private generateGraveyardWind(data: Float32Array, sampleRate: number) {
-    // Eerie wind for Scar's elephant graveyard
+    // Eerie wind for Scar's elephant graveyard - much more audible
     for (let i = 0; i < data.length; i++) {
       const time = i / sampleRate;
       let sample = 0;
       
-      // Low frequency wind
-      sample += Math.sin(time * 0.5) * 0.6;
-      sample += Math.sin(time * 0.7) * 0.4;
+      // More prominent wind frequencies
+      sample += Math.sin(time * 2 * Math.PI * 60) * 0.4;  // 60Hz low rumble
+      sample += Math.sin(time * 2 * Math.PI * 120) * 0.3; // 120Hz wind
+      sample += Math.sin(time * 2 * Math.PI * 200) * 0.2; // 200Hz whistle
       
-      // Eerie howling
-      sample += Math.sin(time * 1.2) * 0.3 * Math.sin(time * 0.1);
+      // Eerie howling - more noticeable
+      sample += Math.sin(time * 2 * Math.PI * 80) * 0.5 * Math.sin(time * 0.3);
       
-      // Random creaking
-      if (Math.random() < 0.0001) {
-        sample += Math.sin(time * sampleRate * 0.005) * 0.4;
+      // White noise wind component
+      sample += (Math.random() - 0.5) * 0.3;
+      
+      // Occasional creaking - more frequent
+      if (Math.random() < 0.001) {
+        sample += Math.sin(time * 2 * Math.PI * 300) * 0.6 * Math.exp(-((time % 0.5) * 10));
       }
       
-      data[i] = sample * 0.8;
+      data[i] = sample * 0.9;
     }
   }
 
