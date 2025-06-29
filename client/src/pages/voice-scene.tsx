@@ -840,18 +840,18 @@ export default function VoiceScene() {
           </div>
         ) : (
           /* Active Conversation */
-          <div className="max-w-4xl mx-auto space-y-6">
+          <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6 px-2 sm:px-0">
             {/* Conversation History */}
-            <Card className="bg-gray-800/50 border-gray-700 min-h-[500px]">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
+            <Card className="bg-gray-800/50 border-gray-700 min-h-[400px] sm:min-h-[500px]">
+              <CardHeader className="pb-3 sm:pb-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-3 sm:space-y-0">
+                  <div className="flex items-center w-full sm:w-auto">
                     {getCharacterHeadshot(character)}
-                    <div className="ml-3">
-                      <CardTitle className="text-xl text-cinema-gold">
+                    <div className="ml-3 flex-1 sm:flex-none">
+                      <CardTitle className="text-lg sm:text-xl text-cinema-gold">
                         VoiceScene with {character}
                       </CardTitle>
-                      <p className="text-sm text-gray-400 mt-1">
+                      <p className="text-xs sm:text-sm text-gray-400 mt-1">
                         {popularCharacters.find(c => c.name === character)?.movie || "Interactive Conversation"}
                         {isAmbientEnabled && (
                           <span className="ml-2 text-xs" style={{ color: '#DAA520' }}>
@@ -861,7 +861,7 @@ export default function VoiceScene() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
                     <div className="flex gap-2">
                       <button
                         onClick={() => setIsAmbientEnabled(!isAmbientEnabled)}
@@ -869,15 +869,15 @@ export default function VoiceScene() {
                           background: isAmbientEnabled ? '#DAA520' : '#374151',
                           border: isAmbientEnabled ? '1px solid #FFD700' : '1px solid #6B7280',
                           color: isAmbientEnabled ? '#000000' : '#E5E7EB',
-                          padding: '8px 12px',
+                          padding: '6px 10px',
                           borderRadius: '6px',
-                          fontSize: '14px',
+                          fontSize: '12px',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '8px'
+                          gap: '6px'
                         }}
                       >
-                        {isAmbientEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                        {isAmbientEnabled ? <Volume2 className="h-3 w-3 sm:h-4 sm:w-4" /> : <VolumeX className="h-3 w-3 sm:h-4 sm:w-4" />}
                         <span className="hidden sm:inline">
                           {isAmbientEnabled ? 'Ambient On' : 'Ambient Off'}
                         </span>
@@ -928,18 +928,18 @@ export default function VoiceScene() {
                     )}
                     
                     {message.type === "character" && (
-                      <div className="bg-cinema-gold/10 p-4 rounded-lg border-l-4 border-cinema-gold">
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center">
+                      <div className="bg-cinema-gold/10 p-3 sm:p-4 rounded-lg border-l-4 border-cinema-gold">
+                        <div className="flex items-start justify-between mb-3 space-x-2">
+                          <div className="flex items-center flex-1 min-w-0">
                             {getCharacterHeadshot(message.character || character)}
-                            <div className="ml-3">
-                              <span className="text-cinema-gold font-semibold">{message.character}</span>
+                            <div className="ml-2 sm:ml-3">
+                              <span className="text-cinema-gold font-semibold text-sm sm:text-base">{message.character}</span>
                               {currentlyPlaying === message.content && (
-                                <span className="ml-2 text-xs text-cinema-gold animate-pulse">🔊 Speaking...</span>
+                                <span className="ml-2 text-xs text-cinema-gold animate-pulse block sm:inline">🔊 Speaking...</span>
                               )}
                             </div>
                           </div>
-                          <div className="flex gap-2">
+                          <div className="flex gap-1 sm:gap-2 flex-shrink-0">
                             {message.audioUrl && (
                               <button
                                 onClick={() => playAudio(message.audioUrl!)}
@@ -947,9 +947,9 @@ export default function VoiceScene() {
                                   background: '#DAA520',
                                   border: '1px solid #FFD700',
                                   color: '#000000',
-                                  padding: '6px 8px',
+                                  padding: '4px 6px',
                                   borderRadius: '4px',
-                                  fontSize: '12px'
+                                  fontSize: '10px'
                                 }}
                               >
                                 <Volume2 className="h-3 w-3" />
@@ -962,28 +962,28 @@ export default function VoiceScene() {
                                 background: '#DAA520',
                                 border: '1px solid #FFD700',
                                 color: '#000000',
-                                padding: '6px 8px',
+                                padding: '4px 6px',
                                 borderRadius: '4px',
-                                fontSize: '12px'
+                                fontSize: '10px'
                               }}
                             >
                               {currentlyPlaying === message.content ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                             </button>
                           </div>
                         </div>
-                        <p className="text-gray-200">{message.content}</p>
+                        <p className="text-gray-200 text-sm sm:text-base leading-relaxed">{message.content}</p>
                       </div>
                     )}
                     
                     {message.type === "player" && (
-                      <div className="bg-gray-700/50 p-4 rounded-lg border-l-4 border-gray-500 ml-8">
+                      <div className="bg-gray-700/50 p-3 sm:p-4 rounded-lg border-l-4 border-gray-500 ml-4 sm:ml-8">
                         <div className="flex items-center mb-3">
                           {getPlayerHeadshot()}
-                          <div className="ml-3">
+                          <div className="ml-2 sm:ml-3">
                             <span className="text-gray-300 font-semibold text-sm">You</span>
                           </div>
                         </div>
-                        <p className="text-gray-200">{message.content}</p>
+                        <p className="text-gray-200 text-sm sm:text-base leading-relaxed">{message.content}</p>
                       </div>
                     )}
                   </div>
@@ -1011,18 +1011,18 @@ export default function VoiceScene() {
                   {/* Voice Status and Instructions */}
                   <div className="text-center space-y-3">
                     {!speechSupported ? (
-                      <div className="bg-yellow-900/20 border border-yellow-600 rounded-lg p-4">
-                        <div className="flex items-center justify-center gap-2 text-yellow-400 mb-2">
-                          <Mic className="h-5 w-5" />
-                          <span className="font-medium">Microphone Access Required</span>
+                      <div className="bg-yellow-900/20 border border-yellow-600 rounded-lg p-3 sm:p-4">
+                        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-yellow-400 mb-2">
+                          <Mic className="h-4 w-4 sm:h-5 sm:w-5" />
+                          <span className="font-medium text-sm sm:text-base">Microphone Access Required</span>
                         </div>
-                        <p className="text-sm text-yellow-300 mb-3">
+                        <p className="text-xs sm:text-sm text-yellow-300 mb-3 px-2">
                           To enable voice conversation, please allow microphone access when your browser asks. 
                           Look for the microphone permission popup and click "Allow".
                         </p>
                         <Button
                           onClick={requestMicrophoneAccess}
-                          className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black px-4 py-2"
+                          className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black px-3 py-2 text-sm"
                         >
                           <Mic className="h-4 w-4 mr-2" />
                           Enable Voice Input
@@ -1030,28 +1030,28 @@ export default function VoiceScene() {
                       </div>
                     ) : isListening ? (
                       <div className="space-y-2">
-                        <div className="flex items-center justify-center gap-2 text-cinema-gold">
-                          <Mic className="h-5 w-5" />
-                          <span className="text-lg font-medium">Listening... Speak now</span>
+                        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-cinema-gold">
+                          <Mic className="h-4 w-4 sm:h-5 sm:w-5" />
+                          <span className="text-base sm:text-lg font-medium">Listening... Speak now</span>
                         </div>
                         <Button
                           onClick={stopListening}
-                          className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 text-sm"
+                          className="bg-red-500 hover:bg-red-600 text-white px-3 py-2 text-sm"
                         >
                           Stop Listening
                         </Button>
                       </div>
                     ) : continueConversationMutation.isPending ? (
-                      <div className="flex items-center justify-center gap-2 text-gray-400">
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-gray-400">
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cinema-gold"></div>
                         <span className="text-sm">Character is responding...</span>
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <div className="text-gray-400 text-sm">Voice conversation ready</div>
+                        <div className="text-gray-400 text-xs sm:text-sm">Voice conversation ready</div>
                         <Button
                           onClick={startListening}
-                          className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black px-4 py-2"
+                          className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black px-3 py-2 text-sm"
                         >
                           <Mic className="h-4 w-4 mr-2" />
                           Start Speaking
