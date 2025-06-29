@@ -39,29 +39,64 @@ const popularCharacters = [
 
 // Character headshot icons with detailed SVG representations
 const getCharacterHeadshot = (characterName: string) => {
-  // Scar - Lion King villain with green eyes, black mane, scar
+  // Scar - Lion King villain with authentic Disney design
   if (characterName === "Scar") {
     return (
-      <div className="w-10 h-10 rounded-full border-2 border-orange-500 overflow-hidden shadow-lg bg-orange-900">
+      <div className="w-10 h-10 rounded-full border-2 border-orange-500 overflow-hidden shadow-lg bg-gradient-to-b from-orange-800 to-orange-900">
         <svg viewBox="0 0 40 40" className="w-full h-full">
-          {/* Lion face base */}
-          <circle cx="20" cy="20" r="18" fill="#D2691E" />
-          {/* Black mane */}
-          <path d="M 2,10 Q 20,2 38,10 Q 35,25 20,28 Q 5,25 2,10" fill="#2F2F2F" />
-          {/* Face */}
-          <ellipse cx="20" cy="22" rx="12" ry="10" fill="#CD853F" />
-          {/* Eyes - distinctive green */}
-          <ellipse cx="16" cy="18" rx="2.5" ry="3" fill="#00FF00" />
-          <ellipse cx="24" cy="18" rx="2.5" ry="3" fill="#00FF00" />
-          {/* Pupils */}
-          <ellipse cx="16" cy="18" rx="1" ry="1.5" fill="#000" />
-          <ellipse cx="24" cy="18" rx="1" ry="1.5" fill="#000" />
-          {/* Scar over left eye */}
-          <path d="M 13,14 L 18,22" stroke="#654321" strokeWidth="2" />
-          {/* Nose */}
-          <ellipse cx="20" cy="24" rx="2" ry="1.5" fill="#8B4513" />
-          {/* Mouth hint */}
-          <path d="M 18,26 Q 20,28 22,26" stroke="#654321" strokeWidth="1" fill="none" />
+          {/* Background gradient */}
+          <defs>
+            <radialGradient id="scarFace" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stopColor="#CD853F" />
+              <stop offset="100%" stopColor="#A0522D" />
+            </radialGradient>
+            <linearGradient id="scarMane" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2F2F2F" />
+              <stop offset="50%" stopColor="#1A1A1A" />
+              <stop offset="100%" stopColor="#000000" />
+            </linearGradient>
+          </defs>
+          
+          {/* Black scraggly mane - more accurate to Disney design */}
+          <path d="M 3,8 Q 8,3 15,5 Q 20,2 25,5 Q 32,3 37,8 Q 38,15 35,20 Q 30,25 25,22 Q 20,24 15,22 Q 10,25 5,20 Q 2,15 3,8 Z" fill="url(#scarMane)" />
+          
+          {/* Lion face with proper proportions */}
+          <ellipse cx="20" cy="22" rx="13" ry="12" fill="url(#scarFace)" />
+          
+          {/* Distinctive almond-shaped green eyes */}
+          <ellipse cx="16" cy="18" rx="3" ry="2.5" fill="#32CD32" transform="rotate(-15 16 18)" />
+          <ellipse cx="24" cy="18" rx="3" ry="2.5" fill="#32CD32" transform="rotate(15 24 18)" />
+          
+          {/* Eye highlights */}
+          <ellipse cx="15.5" cy="17.5" rx="1" ry="0.8" fill="#90EE90" />
+          <ellipse cx="24.5" cy="17.5" rx="1" ry="0.8" fill="#90EE90" />
+          
+          {/* Pupils - narrow and calculating */}
+          <ellipse cx="16" cy="18.2" rx="1.2" ry="1.8" fill="#000" />
+          <ellipse cx="24" cy="18.2" rx="1.2" ry="1.8" fill="#000" />
+          
+          {/* Signature scar over left eye - more prominent */}
+          <path d="M 12,13 L 14,16 L 16,19 L 18,22" stroke="#654321" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M 11.5,12.5 L 13.5,15.5 L 15.5,18.5 L 17.5,21.5" stroke="#8B4513" strokeWidth="1.5" strokeLinecap="round" />
+          
+          {/* Snout area */}
+          <ellipse cx="20" cy="26" rx="3.5" ry="3" fill="#B8860B" />
+          
+          {/* Nose - black and defined */}
+          <ellipse cx="20" cy="25" rx="1.8" ry="1.2" fill="#2F2F2F" />
+          
+          {/* Mouth - slight sneer characteristic of Scar */}
+          <path d="M 17,28 Q 19,30 21,29 Q 22,29 23,28" stroke="#654321" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          
+          {/* Cheek definition */}
+          <ellipse cx="14" cy="24" rx="2" ry="1.5" fill="#A0522D" opacity="0.6" />
+          <ellipse cx="26" cy="24" rx="2" ry="1.5" fill="#A0522D" opacity="0.6" />
+          
+          {/* Whisker marks */}
+          <circle cx="13" cy="25" r="0.8" fill="#8B4513" opacity="0.7" />
+          <circle cx="27" cy="25" r="0.8" fill="#8B4513" opacity="0.7" />
+          <circle cx="12" cy="27" r="0.6" fill="#8B4513" opacity="0.5" />
+          <circle cx="28" cy="27" r="0.6" fill="#8B4513" opacity="0.5" />
         </svg>
       </div>
     );
