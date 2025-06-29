@@ -152,21 +152,28 @@ class AmbientAudioManager {
   }
 
   private generateGraveyardWind(data: Float32Array, sampleRate: number) {
-    // Simple, clearly audible wind sound - similar to test tone approach
+    // Realistic wind sound using filtered white noise
     for (let i = 0; i < data.length; i++) {
       const time = i / sampleRate;
       let sample = 0;
       
-      // Clear wind tone - similar to test audio but varying
-      sample += Math.sin(time * 2 * Math.PI * 220) * 0.6 * (0.8 + 0.2 * Math.sin(time * 0.5)); // A3 note with slow variation
+      // White noise base for wind texture
+      let noise = (Math.random() - 0.5) * 2;
       
-      // Secondary harmonic for richness
-      sample += Math.sin(time * 2 * Math.PI * 110) * 0.4 * (0.9 + 0.1 * Math.sin(time * 0.3)); // A2 note
+      // Low-pass filter simulation for wind character
+      // Apply multiple noise layers with different frequencies
+      sample += noise * 0.8;
+      sample += noise * Math.sin(time * 0.1) * 0.6; // Slow wind gusts
+      sample += noise * Math.sin(time * 0.3) * 0.4; // Medium gusts
       
-      // Gentle oscillation for wind effect
-      sample += Math.sin(time * 2 * Math.PI * 330) * 0.3 * Math.abs(Math.sin(time * 0.7));
+      // Add some periodic gusting
+      const gustStrength = 0.5 + 0.5 * Math.sin(time * 0.2) * Math.sin(time * 0.07);
+      sample *= gustStrength;
       
-      data[i] = sample * 0.7;
+      // Gentle high-frequency whistle for eerie effect
+      sample += Math.sin(time * 2 * Math.PI * 800) * 0.15 * Math.abs(Math.sin(time * 0.4));
+      
+      data[i] = sample * 0.6;
     }
   }
 
