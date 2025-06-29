@@ -130,6 +130,15 @@ export default function VoiceScene() {
     if (SpeechRecognition) {
       setSpeechSupported(true);
       
+      // Check microphone permission on load
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(() => {
+          console.log('Microphone access granted');
+        })
+        .catch(() => {
+          console.log('Microphone access not yet granted');
+        });
+      
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = false;
@@ -141,15 +150,26 @@ export default function VoiceScene() {
       
       recognition.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
+        console.log('Speech recognition result:', transcript);
         setPlayerMessage(transcript);
         setIsListening(false);
       };
       
-      recognition.onerror = () => {
+      recognition.onerror = (event: any) => {
+        console.error('Speech recognition error:', event.error);
         setIsListening(false);
+        
+        if (event.error === 'not-allowed') {
+          alert('Microphone access denied. Please allow microphone access and try again.');
+        } else if (event.error === 'no-speech') {
+          alert('No speech detected. Please try again.');
+        } else {
+          console.log('Speech recognition error:', event.error);
+        }
       };
       
       recognition.onend = () => {
+        console.log('Speech recognition ended');
         setIsListening(false);
       };
       
@@ -158,11 +178,23 @@ export default function VoiceScene() {
   }, []);
 
   const playAudio = (audioUrl: string) => {
-    if (audioUrl) {
-      if (audioRef.current) {
+    if (audioUrl && audioRef.current) {
+      try {
         audioRef.current.src = audioUrl;
-        audioRef.current.play();
-        setCurrentlyPlaying(audioUrl);
+        audioRef.current.onloadeddata = () => {
+          audioRef.current?.play();
+          setCurrentlyPlaying(audioUrl);
+        };
+        audioRef.current.onended = () => {
+          setCurrentlyPlaying(null);
+        };
+        audioRef.current.onerror = (e) => {
+          console.error('Audio playback error:', e);
+          setCurrentlyPlaying(null);
+        };
+      } catch (error) {
+        console.error('Audio setup error:', error);
+        setCurrentlyPlaying(null);
       }
     }
   };
@@ -184,9 +216,20 @@ export default function VoiceScene() {
     }
   };
 
-  const startListening = () => {
-    if (recognitionRef.current && speechSupported) {
+  const startListening = async () => {
+    if (!recognitionRef.current || !speechSupported) return;
+    
+    try {
+      // Request microphone permission first
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // Clear any existing text and start listening
+      setPlayerMessage("");
       recognitionRef.current.start();
+      
+    } catch (error) {
+      console.error('Microphone permission denied:', error);
+      alert('Microphone access is required for voice input. Please allow microphone access and try again.');
     }
   };
 

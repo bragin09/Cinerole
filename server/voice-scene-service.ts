@@ -265,18 +265,50 @@ Respond with only the character's dialogue (no quotes, no stage directions, just
   }
 
   private async generateAudio(text: string, voiceId?: string): Promise<string | undefined> {
-    // Placeholder for ElevenLabs API integration
-    // In a real implementation, this would:
-    // 1. Send text to ElevenLabs TTS API with the character's voice ID
-    // 2. Receive audio file
-    // 3. Store audio file (S3, local storage, etc.)
-    // 4. Return public URL to audio file
-    
-    console.log(`[AUDIO PLACEHOLDER] Would generate audio for: "${text}" using voice: ${voiceId}`);
-    
-    // For now, return undefined to indicate no audio
-    // When ElevenLabs is integrated, this would return the actual audio URL
-    return undefined;
+    if (!process.env.ELEVENLABS_API_KEY || !voiceId) {
+      console.log(`[AUDIO PLACEHOLDER] Would generate audio for: "${text}" using voice: ${voiceId}`);
+      return undefined;
+    }
+
+    try {
+      console.log(`[ELEVENLABS] Generating audio for: "${text}" using voice: ${voiceId}`);
+      
+      const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'audio/mpeg',
+          'Content-Type': 'application/json',
+          'xi-api-key': process.env.ELEVENLABS_API_KEY
+        },
+        body: JSON.stringify({
+          text: text,
+          model_id: 'eleven_monolingual_v1',
+          voice_settings: {
+            stability: 0.5,
+            similarity_boost: 0.5
+          }
+        })
+      });
+
+      if (!response.ok) {
+        console.error('ElevenLabs API error:', response.status, response.statusText);
+        return undefined;
+      }
+
+      // Get audio data as buffer
+      const audioBuffer = await response.arrayBuffer();
+      
+      // Convert to base64 data URL for immediate playback
+      const base64Audio = Buffer.from(audioBuffer).toString('base64');
+      const audioDataUrl = `data:audio/mpeg;base64,${base64Audio}`;
+      
+      console.log(`[ELEVENLABS] Audio generated successfully for voice: ${voiceId}`);
+      return audioDataUrl;
+      
+    } catch (error) {
+      console.error('ElevenLabs audio generation error:', error);
+      return undefined;
+    }
   }
 }
 
