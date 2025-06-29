@@ -6,11 +6,19 @@ const openai = new OpenAI({
 
 interface VoiceSceneMessage {
   id: string;
-  type: "scene" | "character" | "player";
+  type: "scene" | "character" | "player" | "choice";
   content: string;
   character?: string;
   audioUrl?: string;
   timestamp: Date;
+  performanceCues?: string;
+  memoryTone?: "regretful" | "neutral" | "proud" | "cold" | "bitter" | "nostalgic";
+  quoteStyle?: "exact" | "remixed" | "flipped" | "implied";
+  choices?: Array<{
+    id: string;
+    text: string;
+    emotionalWeight: "light" | "heavy" | "philosophical";
+  }>;
 }
 
 interface VoiceSceneRequest {
@@ -27,6 +35,16 @@ interface CharacterProfile {
   personality: string;
   speakingStyle: string;
   motivations: string;
+  iconicQuotes?: Array<{
+    original: string;
+    context: string;
+    emotionalWeight: "light" | "heavy" | "philosophical";
+  }>;
+  memoryMoments?: Array<{
+    event: string;
+    emotion: "regretful" | "proud" | "bitter" | "nostalgic" | "cold";
+    impact: string;
+  }>;
 }
 
 // Character database with voice profiles
@@ -101,7 +119,56 @@ const characterProfiles: Record<string, CharacterProfile> = {
     voiceId: "SWRucCUBeobaGYc6aFws",
     personality: "Cunning, jealous, manipulative lion with aristocratic bearing and deep resentment",
     speakingStyle: "Theatrical, sarcastic, eloquent with dark wit and dramatic flair",
-    motivations: "To claim the throne and eliminate those who stand in his way, driven by jealousy of Mufasa"
+    motivations: "To claim the throne and eliminate those who stand in his way, driven by jealousy of Mufasa",
+    iconicQuotes: [
+      {
+        original: "Life's not fair, is it?",
+        context: "Philosophical observation about injustice and power",
+        emotionalWeight: "philosophical"
+      },
+      {
+        original: "Long live the king",
+        context: "Moment of ultimate betrayal and triumph",
+        emotionalWeight: "heavy"
+      },
+      {
+        original: "I'm surrounded by idiots",
+        context: "Frustration with incompetent allies",
+        emotionalWeight: "light"
+      },
+      {
+        original: "Be prepared",
+        context: "Warning about upcoming schemes and plans",
+        emotionalWeight: "philosophical"
+      },
+      {
+        original: "Oh, I shall practice my curtsy",
+        context: "Sarcastic response to authority",
+        emotionalWeight: "light"
+      }
+    ],
+    memoryMoments: [
+      {
+        event: "Mufasa's death in the gorge",
+        emotion: "bitter",
+        impact: "The moment of triumph that became the beginning of downfall"
+      },
+      {
+        event: "Being passed over for the throne",
+        emotion: "regretful",
+        impact: "The injustice that shaped his entire worldview"
+      },
+      {
+        event: "Simba's return and final confrontation",
+        emotion: "nostalgic",
+        impact: "The circle of life completing itself despite his best efforts"
+      },
+      {
+        event: "The hyenas' betrayal",
+        emotion: "cold",
+        impact: "Even outcasts abandon those who fall from grace"
+      }
+    ]
   }
 };
 
@@ -194,6 +261,69 @@ export class VoiceSceneService {
     
     console.log(`[SPEECH_VARIED] No replacement needed`);
     return dialogue;
+  }
+
+  private extractEnhancedMetadata(response: string): {
+    dialogue: string;
+    performanceCues: string;
+    memoryTone?: "regretful" | "neutral" | "proud" | "cold" | "bitter" | "nostalgic";
+    quoteStyle?: "exact" | "remixed" | "flipped" | "implied";
+    choices?: Array<{ id: string; text: string; emotionalWeight: "light" | "heavy" | "philosophical" }>;
+  } {
+    let dialogue = response;
+    let performanceCues = "";
+    let memoryTone: any = undefined;
+    let quoteStyle: any = undefined;
+    let choices: any = undefined;
+
+    // Extract performance cues (pause), (softly), etc.
+    const cueMatches = dialogue.match(/\([^)]*\)/g);
+    if (cueMatches) {
+      performanceCues = cueMatches.join(', ');
+      // Keep cues in dialogue for now - they enhance the voice experience
+    }
+
+    // Extract metadata if present
+    const metadataMatch = dialogue.match(/\[memory_tone:\s*(\w+)\]/);
+    if (metadataMatch) {
+      memoryTone = metadataMatch[1];
+      dialogue = dialogue.replace(/\[memory_tone:\s*\w+\]/g, '');
+    }
+
+    const quoteMatch = dialogue.match(/\[quote_style:\s*(\w+)\]/);
+    if (quoteMatch) {
+      quoteStyle = quoteMatch[1];
+      dialogue = dialogue.replace(/\[quote_style:\s*\w+\]/g, '');
+    }
+
+    // Extract choices if present
+    const choiceMatch = dialogue.match(/CHOICES:\s*(.*)/);
+    if (choiceMatch) {
+      const choicesText = choiceMatch[1];
+      dialogue = dialogue.replace(/CHOICES:.*/, '');
+      
+      // Parse choices format like "1. Light: ...", "2. Heavy: ...", "3. Philosophical: ..."
+      const choiceLines = choicesText.split('\n').filter(line => line.trim());
+      choices = choiceLines.map((line, index) => {
+        const match = line.match(/\d+\.\s*(Light|Heavy|Philosophical):\s*(.*)/i);
+        if (match) {
+          return {
+            id: `choice_${index + 1}`,
+            text: match[2],
+            emotionalWeight: match[1].toLowerCase() as "light" | "heavy" | "philosophical"
+          };
+        }
+        return null;
+      }).filter(Boolean);
+    }
+
+    return {
+      dialogue: dialogue.trim(),
+      performanceCues,
+      memoryTone,
+      quoteStyle,
+      choices: choices?.length > 0 ? choices : undefined
+    };
   }
 
   async startVoiceScene(request: VoiceSceneRequest): Promise<{
@@ -296,6 +426,10 @@ Respond in this exact JSON format:
     dialogue: string;
     character: string;
     audioUrl?: string;
+    performanceCues?: string;
+    memoryTone?: "regretful" | "neutral" | "proud" | "cold" | "bitter" | "nostalgic";
+    quoteStyle?: "exact" | "remixed" | "flipped" | "implied";
+    choices?: Array<{ id: string; text: string; emotionalWeight: "light" | "heavy" | "philosophical" }>;
   }> {
     const profile = this.getCharacterProfile(request.character);
     
@@ -315,9 +449,13 @@ Respond in this exact JSON format:
     // Analyze player's emotional tone
     const playerTone = this.analyzePlayerTone(request.playerMessage || "");
 
-    const prompt = `🎭 VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
+    // Get character's enhanced features if available
+    const quotes = profile.iconicQuotes || [];
+    const memories = profile.memoryMoments || [];
+    
+    const prompt = `🎭 ENHANCED VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
 
-You are ${profile.name} from ${profile.movie}, engaging in real-time cinematic dialogue.
+You are ${profile.name} from ${profile.movie}, engaging in real-time cinematic dialogue with advanced emotional realism and film accuracy.
 
 CHARACTER CORE:
 - Personality: ${profile.personality}
@@ -330,39 +468,57 @@ ${conversationContext}
 PLAYER'S LATEST MESSAGE: "${request.playerMessage || ""}"
 DETECTED PLAYER TONE: ${playerTone}
 
-📌 AUTHENTIC DIALOGUE REQUIREMENTS:
+🎬 FILM BUFF ENHANCEMENT - CREATIVE QUOTE REMIXING:
+${quotes.length > 0 ? `Use these iconic quotes creatively:
+${quotes.map(q => `- "${q.original}" (${q.context}) - Weight: ${q.emotionalWeight}`).join('\n')}
 
-1. VARIED SPEECH PATTERNS: 
-   ❌ FORBIDDEN: Never start with "Ah," "Oh," "Well," or any filler words
-   ✅ USE INSTEAD: Diverse, engaging openings:
-   - Direct statements: "The shadows whisper secrets..."
-   - Sharp questions: "Do you truly believe that?"
-   - Movie quotes: "Life's not fair, is it?"
-   - Cold observations: "I see you've learned nothing."
-   - Commands: "Come closer, if you dare."
-   - Philosophical: "Power corrupts even the purest..."
+QUOTE STYLES:
+- exact: Use verbatim in new context
+- remixed: Modify for current conversation ("Life's still not fair, is it?")
+- flipped: Twist meaning ("Life's fair... when you make it so")
+- implied: Reference without quoting ("Remember what I said about fairness...")` : 'No specific quotes defined - use character knowledge from the movie'}
 
-2. MOVIE MEMORY INTEGRATION: Reference ${profile.movie} events as personal experiences:
-   - "When Mufasa fell..." / "That day on Pride Rock..."
-   - Use specific movie moments naturally in conversation
+🧠 NARRATIVE DESIGN - SMOOTH EMOTIONAL TRANSITIONS:
+${memories.length > 0 ? `Weave in these memory moments with bridging transitions:
+${memories.map(m => `- ${m.event} (${m.emotion}) - ${m.impact}`).join('\n')}
 
-3. CHARACTER-SPECIFIC VOCABULARY: Use ${profile.name}'s exact words and phrases from ${profile.movie}
+TRANSITION EXAMPLES:
+- "That was then. But now you're here asking me why it still matters."
+- "Back then I believed... (pause) ...things change."
+- "The memory lingers, but the lesson remains."` : 'Use general movie knowledge for emotional transitions'}
 
-4. EMOTIONAL DEPTH: Reveal ${profile.name}'s true thoughts about power, betrayal, family, destiny
+🎤 VOICE ACTOR ENHANCEMENT - PERFORMANCE CUES:
+Add subtle performance direction in parentheses:
+- (pause), (softly), (laughs, bitterly), (coldly), (with rising intensity)
+- (reminiscing), (sharp), (whispered), (theatrical), (matter-of-fact)
 
-EMOTIONAL ADAPTATION based on player tone (${playerTone}):
-- Calm/honest → Share deeper truths, philosophical insights
-- Defensive → Challenge with sharp wit  
-- Confused → Explain with cunning manipulation
-- Aggressive → Respond with cold authority
-- Vulnerable → Show rare glimpses of hidden pain
+🎮 GAMER ENHANCEMENT - CHOICE BRANCHING:
+After emotional revelations or memory recalls, offer 2-3 philosophical responses:
+- Light choice: Simple emotional reaction
+- Heavy choice: Deep philosophical challenge  
+- Philosophical choice: Existential question
 
-CRITICAL RULES: 
-- NEVER start responses with "Ah," - use varied, natural openings
-- Respond with ONLY spoken words, NO stage directions
-- Keep to 2-3 sentences maximum 
-- End thoughts completely - no cut-off sentences
-- Speak as if this scene continues ${profile.movie}`;
+🧪 AI ENGINEER METADATA:
+Include emotional metadata:
+- memory_tone: regretful, neutral, proud, cold, bitter, nostalgic
+- quote_style: exact, remixed, flipped, implied
+
+ENHANCED DIALOGUE REQUIREMENTS:
+1. VARIED SPEECH PATTERNS (NO "Ah," "Oh," "Well,")
+2. CREATIVE QUOTE INTEGRATION (remix iconic lines)
+3. SMOOTH EMOTIONAL TRANSITIONS between past and present
+4. SUBTLE PERFORMANCE CUES for voice timing
+5. LIGHT CHOICE BRANCHING after revelations
+
+EMOTIONAL ADAPTATION (${playerTone}):
+- Calm/honest → Share deeper truths with memory bridges
+- Defensive → Challenge with remixed quotes
+- Confused → Explain with performance cues  
+- Aggressive → Respond with cold authority and choices
+- Vulnerable → Show hidden pain with nostalgic transitions
+
+FORMAT: Return dialogue with performance cues, followed by optional choices if appropriate.
+CRITICAL: Keep 2-3 sentences maximum, complete thoughts, authentic ${profile.name} voice.`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -377,17 +533,30 @@ CRITICAL RULES:
         throw new Error("No response from AI");
       }
 
-      // Clean any stage directions and repetitive openings that might slip through
-      let cleanDialogue = this.cleanStageDirections(dialogue);
+      // Extract enhanced metadata first
+      const enhanced = this.extractEnhancedMetadata(dialogue);
+      
+      // Clean any stage directions and repetitive openings
+      let cleanDialogue = this.cleanStageDirections(enhanced.dialogue);
       cleanDialogue = this.removeRepetitiveOpenings(cleanDialogue);
 
       // Generate audio using ElevenLabs
       const audioUrl = await this.generateAudio(cleanDialogue, profile.voiceId);
 
+      console.log(`[ENHANCED_VOICE] Performance cues: ${enhanced.performanceCues}`);
+      console.log(`[ENHANCED_VOICE] Memory tone: ${enhanced.memoryTone}, Quote style: ${enhanced.quoteStyle}`);
+      if (enhanced.choices) {
+        console.log(`[ENHANCED_VOICE] Generated ${enhanced.choices.length} choices`);
+      }
+
       return {
         dialogue: cleanDialogue,
         character: profile.name,
-        audioUrl: audioUrl || undefined // Only include if generation succeeded
+        audioUrl: audioUrl || undefined,
+        performanceCues: enhanced.performanceCues,
+        memoryTone: enhanced.memoryTone,
+        quoteStyle: enhanced.quoteStyle,
+        choices: enhanced.choices
       };
     } catch (error) {
       console.error('Conversation continuation error:', error);
