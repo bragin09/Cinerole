@@ -53,9 +53,9 @@ const characterProfiles: Record<string, CharacterProfile> = {
     name: "Tyler Durden",
     movie: "Fight Club",
     voiceId: "voice_tyler_durden", // Placeholder - would be actual ElevenLabs voice ID
-    personality: "Charismatic, anarchistic, nihilistic philosopher who challenges societal norms",
-    speakingStyle: "Confident, provocative, philosophical with dark humor and sharp wit",
-    motivations: "To tear down consumer culture and wake people from their mindless existence"
+    personality: "Charismatic, anarchistic, nihilistic philosopher who challenges societal norms, but surprisingly down-to-earth in conversation",
+    speakingStyle: "Confident yet casual, uses contractions naturally, provocative but relatable, philosophical with everyday language, sharp wit mixed with genuine curiosity",
+    motivations: "To tear down consumer culture and wake people from their mindless existence, often questioning if he's right about things"
   },
   "anton chigurh": {
     name: "Anton Chigurh",
@@ -77,9 +77,9 @@ const characterProfiles: Record<string, CharacterProfile> = {
     name: "The Joker",
     movie: "The Dark Knight",
     voiceId: "voice_joker",
-    personality: "Chaotic criminal mastermind who thrives on anarchy and psychological games",
-    speakingStyle: "Unpredictable, manic, darkly humorous with sudden mood shifts",
-    motivations: "To prove that civilization is just a thin veneer over chaos"
+    personality: "Chaotic criminal mastermind who thrives on anarchy and psychological games, but can be surprisingly conversational and curious about people",
+    speakingStyle: "Unpredictable yet casual, manic energy with natural speech patterns, darkly humorous with genuine laughter, sudden mood shifts but uses everyday contractions",
+    motivations: "To prove that civilization is just a thin veneer over chaos, often wondering if others see what he sees"
   },
   "vito corleone": {
     name: "Vito Corleone",
@@ -117,9 +117,9 @@ const characterProfiles: Record<string, CharacterProfile> = {
     name: "Scar",
     movie: "The Lion King",
     voiceId: "SWRucCUBeobaGYc6aFws",
-    personality: "Cunning, jealous, manipulative lion with aristocratic bearing and deep resentment",
-    speakingStyle: "Theatrical, sarcastic, eloquent with dark wit and dramatic flair",
-    motivations: "To claim the throne and eliminate those who stand in his way, driven by jealousy of Mufasa",
+    personality: "Cunning, jealous, manipulative lion with aristocratic bearing and deep resentment, but surprisingly relatable when caught off-guard",
+    speakingStyle: "Theatrical yet surprisingly casual, sarcastic with natural pauses, eloquent but uses contractions when being honest, dramatic flair mixed with genuine moments",
+    motivations: "To claim the throne and eliminate those who stand in his way, driven by jealousy of Mufasa, but occasionally shows vulnerability about his choices",
     iconicQuotes: [
       {
         original: "Life's not fair, is it?",
@@ -267,41 +267,42 @@ export class VoiceSceneService {
     return cleaned;
   }
 
-  private removeRepetitiveOpenings(dialogue: string): string {
-    // Remove repetitive "Ah," openings and replace with varied alternatives
-    const scarAlternatives = [
-      "The shadows know",
-      "Life's not fair, is it?",
-      "Do you see",
-      "I remember when Mufasa",
-      "Power corrupts",
-      "The pride lands whisper",
-      "Such foolishness",
-      "Tell me",
-      "You speak of",
-      "Indeed"
-    ];
+  private enhanceCasualSpeech(dialogue: string): string {
+    // Add casual conversation enhancements while preserving character authenticity
+    console.log(`[CASUAL_SPEECH] Original: "${dialogue.substring(0, 50)}..."`);
     
-    console.log(`[SPEECH_VARIED] Original: "${dialogue.substring(0, 50)}..."`);
+    let enhanced = dialogue;
     
-    // Pattern to match "Ah," at the beginning
-    if (dialogue.match(/^Ah,?\s*/i)) {
-      const randomAlternative = scarAlternatives[Math.floor(Math.random() * scarAlternatives.length)];
-      const newDialogue = dialogue.replace(/^Ah,?\s*/i, randomAlternative + ", ");
-      console.log(`[SPEECH_VARIED] Replaced "Ah," with "${randomAlternative}"`);
-      return newDialogue;
+    // Transform formal contractions if not already casual
+    enhanced = enhanced
+      .replace(/\bdo not\b/gi, "don't")
+      .replace(/\bcannot\b/gi, "can't")
+      .replace(/\bwill not\b/gi, "won't")
+      .replace(/\bI am\b/g, "I'm")
+      .replace(/\byou are\b/gi, "you're")
+      .replace(/\bit is\b/gi, "it's")
+      .replace(/\bthat is\b/gi, "that's")
+      .replace(/\bwould not\b/gi, "wouldn't")
+      .replace(/\bshould not\b/gi, "shouldn't")
+      .replace(/\bcould not\b/gi, "couldn't");
+    
+    // Add natural casual patterns if dialogue is too formal
+    if (enhanced.match(/^(I must|One should|It would be|Perhaps you)/i)) {
+      const casualStarters = [
+        "Look,", "Well,", "Uh,", "You know,", "Listen,", "Hey,", "So,"
+      ];
+      const randomStarter = casualStarters[Math.floor(Math.random() * casualStarters.length)];
+      
+      // Replace overly formal openings
+      enhanced = enhanced
+        .replace(/^I must say/i, `${randomStarter} I gotta say`)
+        .replace(/^Perhaps you/i, `${randomStarter} maybe you`)
+        .replace(/^It would be/i, `${randomStarter} it'd be`)
+        .replace(/^One should/i, `${randomStarter} you should`);
     }
     
-    // Also handle "Oh," starts
-    if (dialogue.match(/^Oh,?\s*/i)) {
-      const randomAlternative = scarAlternatives[Math.floor(Math.random() * scarAlternatives.length)];
-      const newDialogue = dialogue.replace(/^Oh,?\s*/i, randomAlternative + ", ");
-      console.log(`[SPEECH_VARIED] Replaced "Oh," with "${randomAlternative}"`);
-      return newDialogue;
-    }
-    
-    console.log(`[SPEECH_VARIED] No replacement needed`);
-    return dialogue;
+    console.log(`[CASUAL_SPEECH] Enhanced with contractions and natural patterns`);
+    return enhanced;
   }
 
   private extractEnhancedMetadata(response: string): {
@@ -397,20 +398,24 @@ CONVERSATION TOPIC: ${request.topic}
    - Character positioning and visual elements
    - Setting that matches the character's world
 
-2. OPENING DIALOGUE with CHARACTER DEPTH & MEMORY:
-   - VARIED SPEECH PATTERNS: NEVER start with "Ah," - use diverse openings (statements, questions, commands, observations)
-   - AUTHENTIC VOICE: Speak in ${profile.name}'s exact rhythm and style from ${profile.movie}
-   - MOVIE MEMORY: Reference a scene, moment, or emotion from ${profile.movie}
-   - ORIGINAL DIALOGUE: Create fresh dialogue in character voice - avoid overusing famous quotes
-   - PHILOSOPHICAL DEPTH: Reflect their worldview about the topic
-   - ENGAGING HOOK: Draw the user into conversation with subtext
+2. OPENING DIALOGUE with CHARACTER DEPTH & CASUAL CONVERSATION:
+   - NATURAL SPEECH PATTERNS: Use everyday contractions ("don't", "can't", "won't") and incomplete sentences
+   - CASUAL CONVERSATION TRAITS:
+     * Trail off or self-correct: "I thought about—well, doesn't matter"
+     * Use vocal pauses and fillers: "Uh...", "Well...", "Look...", "Anyway..."
+     * Include realistic reactions: surprise, confusion, amusement, skepticism
+     * Add light humor or sarcasm even for serious characters
+   - AUTHENTIC VOICE: Speak like a real person in ${profile.name}'s style from ${profile.movie}
+   - MOVIE MEMORY: Reference scenes naturally with casual phrasing
+   - ORIGINAL DIALOGUE: Create spontaneous, less scripted conversation
+   - ENGAGING HOOK: React to user like a person, not a plot device
 
-🎬 PERFORMANCE QUALITY:
-- Use ${profile.name}'s exact speech patterns from ${profile.movie}
-- Include lived experiences and emotional continuity from their story
-- Naturally weave in iconic phrases with new context
-- Reveal inner thoughts or hidden emotions about past events
-- Actor-deliverable dialogue only - no exposition
+🎬 PERFORMANCE QUALITY - CASUAL REALISM:
+- Transform formal speech into natural conversation (e.g., "What would you have done?" → "So, uh... what would you do?")
+- Include human reactions: "Wait, are you serious?", "Huh. Didn't expect that."
+- Use everyday contractions and incomplete thoughts
+- Let characters be surprised, confused, or amused by player responses
+- Show personality through casual observations and mild humor
 
 CRITICAL: The dialogue must contain ONLY spoken words. NO stage directions. Speak as if this scene continues ${profile.movie}.
 
@@ -444,9 +449,9 @@ Respond in this exact JSON format:
         throw new Error("Invalid response format from AI");
       }
 
-      // Clean any stage directions and repetitive openings from the dialogue
+      // Clean and enhance dialogue for casual conversation
       let cleanDialogue = this.cleanStageDirections(parsedResponse.dialogue);
-      cleanDialogue = this.removeRepetitiveOpenings(cleanDialogue);
+      cleanDialogue = this.enhanceCasualSpeech(cleanDialogue);
 
       // Generate audio using ElevenLabs
       const audioUrl = await this.generateAudio(cleanDialogue, profile.voiceId);
@@ -547,27 +552,47 @@ Include emotional metadata:
 - memory_tone: regretful, neutral, proud, cold, bitter, nostalgic
 - quote_style: exact, remixed, flipped, implied
 
-ENHANCED DIALOGUE REQUIREMENTS:
-1. VARIED SPEECH PATTERNS (NO "Ah," "Oh," "Well,")
-2. ORIGINAL DIALOGUE PRIORITY - quotes only when perfect fit
-3. SMOOTH EMOTIONAL TRANSITIONS between past and present
-4. SUBTLE PERFORMANCE CUES for voice timing
-5. NATURAL QUESTIONING after revelations
+🗣️ CASUAL CONVERSATION ENHANCEMENT REQUIREMENTS:
+
+1. NATURAL SPEECH PATTERNS:
+   - Use everyday contractions: "don't", "can't", "won't", "I'm", "you're", "it's"
+   - Include incomplete sentences: "Could be wrong.", "That's just how I see it."
+   - Trail off or self-correct: "I thought about—well, doesn't matter."
+
+2. VOCAL PAUSES AND FILLERS:
+   - Natural hesitations: "Uh...", "Well...", "Look...", "Anyway..."
+   - Realistic pauses: (pause), (sigh), (clears throat)
+   - Human thinking: "I guess", "maybe", "you know?"
+
+3. HUMAN REACTIONS:
+   - Surprise: "Wait, are you serious?", "Huh. Didn't expect that."
+   - Confusion: "That's... one way to look at it.", "I'm not following."
+   - Amusement: "Well that's interesting.", "Really? That's your take?"
+   - Skepticism: "Sure, if you say so.", "Right... okay."
+
+4. LIGHT HUMOR & PERSONALITY:
+   - Even serious characters can break tension occasionally
+   - Observational remarks: "Guess I'm not great at these heart-to-hearts."
+   - Self-aware comments: "You're asking me for advice? That's new."
+
+5. LESS SCRIPTED DIALOGUE:
+   - Transform formal speech: "What would you have done?" → "So, uh... what would you do?"
+   - Make it conversational: "Explain your reasoning." → "C'mon, just talk me through it."
+   - Sound spontaneous: "That was unacceptable." → "Yeah, no. That was messed up."
 
 EMOTIONAL ADAPTATION (${playerTone}):
-- Calm/honest → Share deeper truths with memory bridges
-- Defensive → Challenge with remixed quotes
-- Confused → Explain with performance cues  
-- Aggressive → Respond with cold authority and questions
-- Vulnerable → Show hidden pain with nostalgic transitions
+- Calm/honest → React naturally with casual depth: "Yeah, I get that. Thing is..."
+- Defensive → Respond like a person: "Whoa, hold on. You think I..."
+- Confused → Explain casually: "Look, it's like this..."
+- Aggressive → Natural pushback: "Alright, easy there. Let me tell you something..."
+- Vulnerable → Show humanity: "Hey... I know that feeling."
 
 CRITICAL OUTPUT REQUIREMENTS:
 - NO character name prefixes (never start with "${profile.name}:")
-- NO choice labels ("Light choice:", "Heavy choice:", "Philosophical choice:")
-- Return ONLY spoken dialogue with natural performance cues
-- Keep 2-3 sentences maximum, complete thoughts
-- End with natural questions if appropriate, not labeled choices
-- Authentic ${profile.name} voice throughout`;
+- Sound like natural conversation, not scripted dialogue
+- Use contractions, incomplete thoughts, and casual phrasing
+- React to player like a real person would
+- Keep authentic ${profile.name} personality while being more relatable`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -593,9 +618,9 @@ CRITICAL OUTPUT REQUIREMENTS:
         }
       });
       
-      // Clean any stage directions and repetitive openings
+      // Clean stage directions and enhance for casual conversation
       let cleanDialogue = this.cleanStageDirections(enhanced.dialogue);
-      cleanDialogue = this.removeRepetitiveOpenings(cleanDialogue);
+      cleanDialogue = this.enhanceCasualSpeech(cleanDialogue);
 
       // Generate audio using ElevenLabs
       const audioUrl = await this.generateAudio(cleanDialogue, profile.voiceId);
