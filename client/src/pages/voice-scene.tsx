@@ -31,6 +31,7 @@ const popularCharacters = [
   { name: "Hannibal Lecter", movie: "The Silence of the Lambs", description: "Brilliant psychiatrist and cannibalistic serial killer" },
   { name: "The Joker", movie: "The Dark Knight", description: "Chaotic criminal mastermind" },
   { name: "Scar", movie: "The Lion King", description: "Cunning, jealous lion with theatrical flair" },
+  { name: "Scar (Russian)", movie: "The Lion King", description: "Хитрый, ревнивый лев с театральным стилем (русский)" },
   { name: "Rafiki", movie: "The Lion King", description: "Wise, eccentric mandrill shaman with playful humor" },
   { name: "Vito Corleone", movie: "The Godfather", description: "Powerful mafia don with traditional values" },
   { name: "Morpheus", movie: "The Matrix", description: "Wise mentor from the resistance" },
@@ -50,6 +51,21 @@ const getCharacterHeadshot = (characterName: string) => {
           backgroundPosition: 'center 30%'
         }}
       >
+      </div>
+    );
+  }
+
+  // Russian Scar - Same artwork with Russian-themed border
+  if (characterName === "Scar (Russian)") {
+    return (
+      <div className="w-10 h-10 rounded-full border-2 border-red-500 overflow-hidden shadow-xl bg-cover bg-center relative"
+        style={{
+          backgroundImage: `url('/attached_assets/Снимок экрана 2025-06-29 в 1.23.20 PM_1751228605072.png')`,
+          backgroundPosition: 'center 30%'
+        }}
+      >
+        {/* Russian flag corner indicator */}
+        <div className="absolute top-0 right-0 w-3 h-3 bg-gradient-to-b from-white via-blue-600 to-red-600 rounded-bl-full opacity-90"></div>
       </div>
     );
   }
@@ -93,6 +109,7 @@ const getCharacterHeadshot = (characterName: string) => {
     "Anton Chigurh": "bg-gradient-to-br from-gray-900 via-gray-800 to-black text-gray-400",
     "Hannibal Lecter": "bg-gradient-to-br from-purple-900 via-purple-800 to-purple-600 text-purple-400",
     "The Joker": "bg-gradient-to-br from-green-900 via-green-800 to-green-600 text-green-400",
+    "Scar (Russian)": "bg-gradient-to-br from-red-800 via-red-700 to-amber-600 text-red-300",
     "Rafiki": "bg-gradient-to-br from-amber-800 via-orange-700 to-red-600 text-amber-300",
     "Vito Corleone": "bg-gradient-to-br from-amber-900 via-amber-800 to-amber-600 text-amber-400",
     "Morpheus": "bg-gradient-to-br from-blue-900 via-blue-800 to-blue-600 text-blue-400",

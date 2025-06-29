@@ -170,6 +170,63 @@ const characterProfiles: Record<string, CharacterProfile> = {
       }
     ]
   },
+  "scar (russian)": {
+    name: "Scar (Russian)",
+    movie: "The Lion King",
+    voiceId: "n0mdoWy782rq4TsEXs6p",
+    personality: "Хитрый, ревнивый, манипулятивный лев с аристократическими манерами и глубокой обидой, но удивительно понятный, когда его застают врасплох",
+    speakingStyle: "Театральный, но удивительно небрежный, саркастичный с естественными паузами, красноречивый, но использует сокращения, когда честен, драматический стиль смешанный с искренними моментами",
+    motivations: "Захватить трон и устранить тех, кто стоит на его пути, движимый ревностью к Муфасе, но иногда проявляет уязвимость в отношении своих выборов",
+    iconicQuotes: [
+      {
+        original: "Жизнь несправедлива, не так ли?",
+        context: "Философское наблюдение о несправедливости и власти",
+        emotionalWeight: "philosophical"
+      },
+      {
+        original: "Да здравствует король",
+        context: "Момент окончательного предательства и триумфа",
+        emotionalWeight: "heavy"
+      },
+      {
+        original: "Меня окружают идиоты",
+        context: "Разочарование некомпетентными союзниками",
+        emotionalWeight: "light"
+      },
+      {
+        original: "Будьте готовы",
+        context: "Предупреждение о предстоящих планах и схемах",
+        emotionalWeight: "philosophical"
+      },
+      {
+        original: "О, я буду практиковать свой поклон",
+        context: "Саркастический ответ на власть",
+        emotionalWeight: "light"
+      }
+    ],
+    memoryMoments: [
+      {
+        event: "Смерть Муфасы в ущелье",
+        emotion: "bitter",
+        impact: "Момент триумфа, который стал началом падения"
+      },
+      {
+        event: "Когда его обошли стороной при наследовании трона",
+        emotion: "regretful",
+        impact: "Несправедливость, которая сформировала всё его мировоззрение"
+      },
+      {
+        event: "Возвращение Симбы и финальная конфронтация",
+        emotion: "nostalgic",
+        impact: "Круг жизни завершается, несмотря на все его усилия"
+      },
+      {
+        event: "Предательство гиен",
+        emotion: "cold",
+        impact: "Даже изгои покидают тех, кто падает с высоты"
+      }
+    ]
+  },
   "rafiki": {
     name: "Rafiki",
     movie: "The Lion King",
@@ -437,9 +494,17 @@ export class VoiceSceneService {
       throw new Error(`Character "${request.character}" not found in database`);
     }
 
+    // Detect if this is a Russian character
+    const isRussian = profile.name.toLowerCase().includes('russian');
+    const languageInstruction = isRussian ? 
+      "ВАЖНО: ВСЕ ДИАЛОГИ ДОЛЖНЫ БЫТЬ НА РУССКОМ ЯЗЫКЕ. Отвечай естественно на русском языке, как Шрам из русского дубляжа." : 
+      "";
+
     const prompt = `🎭 VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
 
 You are creating an opening scene with ${profile.name} from ${profile.movie}.
+
+${languageInstruction}
 
 CHARACTER CORE:
 - Personality: ${profile.personality}
@@ -557,9 +622,17 @@ Respond in this exact JSON format:
     const availableQuotes = this.getAvailableQuotes(request.character, allQuotes);
     const memories = profile.memoryMoments || [];
     
+    // Detect if this is a Russian character
+    const isRussian = profile.name.toLowerCase().includes('russian');
+    const languageInstruction = isRussian ? 
+      "ВАЖНО: ВСЕ ДИАЛОГИ ДОЛЖНЫ БЫТЬ НА РУССКОМ ЯЗЫКЕ. Говори естественно на русском языке, используя разговорные сокращения и паузы." : 
+      "";
+
     const prompt = `🎭 ENHANCED VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
 
 You are ${profile.name} from ${profile.movie}, engaging in real-time cinematic dialogue with advanced emotional realism and film accuracy.
+
+${languageInstruction}
 
 CHARACTER CORE:
 - Personality: ${profile.personality}
