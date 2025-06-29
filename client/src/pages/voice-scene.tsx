@@ -30,6 +30,7 @@ const popularCharacters = [
   { name: "Anton Chigurh", movie: "No Country for Old Men", description: "Philosophical hitman with a twisted moral code" },
   { name: "Hannibal Lecter", movie: "The Silence of the Lambs", description: "Brilliant psychiatrist and cannibalistic serial killer" },
   { name: "The Joker", movie: "The Dark Knight", description: "Chaotic criminal mastermind" },
+  { name: "Scar", movie: "The Lion King", description: "Cunning, jealous lion with theatrical flair" },
   { name: "Vito Corleone", movie: "The Godfather", description: "Powerful mafia don with traditional values" },
   { name: "Morpheus", movie: "The Matrix", description: "Wise mentor from the resistance" },
   { name: "Darth Vader", movie: "Star Wars", description: "Fallen Jedi turned Sith Lord" },
