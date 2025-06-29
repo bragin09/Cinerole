@@ -539,12 +539,15 @@ export class VoiceSceneService {
 - Позволяй персонажу удивляться, смущаться или забавляться ответами игрока
 - Показывай личность через непринуждённые замечания и лёгкий юмор
 
-КРИТИЧНО: Диалог должен содержать ТОЛЬКО произнесённые слова. НИКАКИХ ремарок. Говори так, будто эта сцена продолжает ${profile.movie}.
+КРИТИЧНО: 
+- Диалог должен содержать ТОЛЬКО произнесённые слова. НИКАКИХ ремарок.
+- ДИАЛОГ ДОЛЖЕН БЫТЬ КОРОТКИМ - не более 2-3 предложений для предотвращения обрезания.
+- Говори так, будто эта сцена продолжает ${profile.movie}.
 
 Отвечай в точно таком JSON формате:
 {
-  "sceneSetup": "ИНТ. [МЕСТО] - [ВРЕМЯ]. Атмосферное описание сцены с визуальными деталями",
-  "dialogue": "Открывающий диалог персонажа с личными размышлениями и захватывающим вопросом - ТОЛЬКО ПРОИЗНЕСЁННЫЕ СЛОВА"
+  "sceneSetup": "ИНТ. [МЕСТО] - [ВРЕМЯ]. Краткое атмосферное описание",
+  "dialogue": "Короткий диалог (2-3 предложения максимум) - ТОЛЬКО ПРОИЗНЕСЁННЫЕ СЛОВА"
 }`;
     } else {
       prompt = `🎭 EXPERT VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
@@ -608,7 +611,7 @@ Respond in this exact JSON format:
         model: "gpt-4o",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.8,
-        max_tokens: 200
+        max_tokens: isRussian ? 400 : 200  // Russian text needs significantly more tokens
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -766,7 +769,7 @@ OUTPUT: Natural conversation, NO character name prefixes, keep ${profile.name} p
         model: "gpt-4o",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.8,
-        max_tokens: 150
+        max_tokens: isRussian ? 300 : 150  // Russian text needs more tokens
       });
 
       const dialogue = response.choices[0]?.message?.content?.trim();
