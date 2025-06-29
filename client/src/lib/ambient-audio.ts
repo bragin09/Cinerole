@@ -144,18 +144,18 @@ class AmbientAudioManager {
       let sample = 0;
       
       // Low frequency wind
-      sample += Math.sin(time * 0.5) * 0.3;
-      sample += Math.sin(time * 0.7) * 0.2;
+      sample += Math.sin(time * 0.5) * 0.6;
+      sample += Math.sin(time * 0.7) * 0.4;
       
       // Eerie howling
-      sample += Math.sin(time * 1.2) * 0.1 * Math.sin(time * 0.1);
+      sample += Math.sin(time * 1.2) * 0.3 * Math.sin(time * 0.1);
       
       // Random creaking
       if (Math.random() < 0.0001) {
-        sample += Math.sin(time * sampleRate * 0.005) * 0.2;
+        sample += Math.sin(time * sampleRate * 0.005) * 0.4;
       }
       
-      data[i] = sample * 0.5;
+      data[i] = sample * 0.8;
     }
   }
 
@@ -411,7 +411,7 @@ export const sceneAudioProfiles: SceneAudioProfile[] = [
         id: "graveyard_wind",
         name: "Eerie Graveyard Wind",
         url: "", // Generated synthetically
-        volume: 0.3,
+        volume: 0.8,
         loop: true,
         fadeInDuration: 2,
         fadeOutDuration: 2
@@ -423,7 +423,7 @@ export const sceneAudioProfiles: SceneAudioProfile[] = [
           id: "tension_rise",
           name: "Rising Tension",
           url: "",
-          volume: 0.2,
+          volume: 0.6,
           loop: false,
           fadeInDuration: 1,
           fadeOutDuration: 1
@@ -434,7 +434,7 @@ export const sceneAudioProfiles: SceneAudioProfile[] = [
           id: "memory_echo",
           name: "Memory Echo",
           url: "",
-          volume: 0.25,
+          volume: 0.7,
           loop: true,
           fadeInDuration: 3,
           fadeOutDuration: 2
