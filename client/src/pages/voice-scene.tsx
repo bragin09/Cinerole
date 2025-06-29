@@ -266,16 +266,16 @@ export default function VoiceScene() {
       audioRef.current.onended = () => {
         console.log('Character audio ended, clearing currently playing');
         setCurrentlyPlaying(null);
-        // Set a very long cooldown period to prevent feedback
+        // Set a moderate cooldown period to prevent feedback
         setSpeechCooldown(true);
         setTimeout(() => {
           setSpeechCooldown(false);
           setAudioInProgress(false);
           if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
-            console.log('Auto-restarting listening after character audio ended (10 second delay)');
+            console.log('Auto-restarting listening after character audio ended (3 second delay)');
             startListening();
           }
-        }, 10000); // Very long delay to prevent feedback
+        }, 3000); // Reduced delay for better conversation flow
       };
 
       audioRef.current.onerror = (e) => {
@@ -342,16 +342,16 @@ export default function VoiceScene() {
       utterance.onend = () => {
         console.log('TTS ended, clearing currently playing');
         setCurrentlyPlaying(null);
-        // Set a long cooldown period to prevent feedback
+        // Set a moderate cooldown period to prevent feedback
         setSpeechCooldown(true);
         setTimeout(() => {
           setSpeechCooldown(false);
           setAudioInProgress(false);
           if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
-            console.log('Auto-restarting listening after TTS ended (10 second delay)');
+            console.log('Auto-restarting listening after TTS ended (3 second delay)');
             startListening();
           }
-        }, 10000); // Much longer delay to prevent feedback
+        }, 3000); // Reduced delay for better conversation flow
       };
 
       utterance.onerror = () => {
@@ -427,17 +427,17 @@ export default function VoiceScene() {
             console.log('Auto-restarting listening after no-speech timeout');
             setTimeout(() => {
               if (!currentlyPlaying && !speechCooldown && !audioInProgress) startListening();
-            }, 5000); // Increased delay
+            }, 2000); // Reduced delay for faster recovery
           } else if (errorType === 'aborted') {
             console.log('Auto-restarting listening after error:', errorType);
             setTimeout(() => {
               if (!currentlyPlaying && !speechCooldown && !audioInProgress) startListening();
-            }, 6000); // Increased delay
+            }, 2500); // Reduced delay for faster recovery
           } else {
             console.log('Speech recognition error, trying again:', errorType);
             setTimeout(() => {
               if (!currentlyPlaying && !speechCooldown && !audioInProgress) startListening();
-            }, 8000); // Increased delay
+            }, 3000); // Reduced delay for faster recovery
           }
         }
       };
@@ -480,7 +480,7 @@ export default function VoiceScene() {
             if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown && !audioInProgress) {
               startListening();
             }
-          }, 4000); // Longer delay for error retry
+          }, 2000); // Reduced delay for faster recovery
         }
       }
     } else {
