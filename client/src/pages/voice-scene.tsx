@@ -145,6 +145,7 @@ export default function VoiceScene() {
   const [sceneActive, setSceneActive] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [speechCooldown, setSpeechCooldown] = useState(false);
+  const [audioInProgress, setAudioInProgress] = useState(false);
   
   const audioRef = useRef<HTMLAudioElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -186,6 +187,9 @@ export default function VoiceScene() {
         conversationEndRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
 
+      // Set audio in progress flag to prevent speech recognition
+      setAudioInProgress(true);
+      
       // Play audio if available
       if (data.audioUrl) {
         playAudio(data.audioUrl);
@@ -233,6 +237,9 @@ export default function VoiceScene() {
         conversationEndRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
 
+      // Set audio in progress flag to prevent speech recognition
+      setAudioInProgress(true);
+      
       // Play character audio
       if (data.audioUrl) {
         playAudio(data.audioUrl);
@@ -259,15 +266,16 @@ export default function VoiceScene() {
       audioRef.current.onended = () => {
         console.log('Character audio ended, clearing currently playing');
         setCurrentlyPlaying(null);
-        // Set a long cooldown period to prevent feedback
+        // Set a very long cooldown period to prevent feedback
         setSpeechCooldown(true);
         setTimeout(() => {
           setSpeechCooldown(false);
+          setAudioInProgress(false);
           if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
-            console.log('Auto-restarting listening after character audio ended (5 second delay)');
+            console.log('Auto-restarting listening after character audio ended (10 second delay)');
             startListening();
           }
-        }, 5000); // Much longer delay to prevent feedback
+        }, 10000); // Very long delay to prevent feedback
       };
 
       audioRef.current.onerror = (e) => {
@@ -338,11 +346,12 @@ export default function VoiceScene() {
         setSpeechCooldown(true);
         setTimeout(() => {
           setSpeechCooldown(false);
+          setAudioInProgress(false);
           if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
-            console.log('Auto-restarting listening after TTS ended (5 second delay)');
+            console.log('Auto-restarting listening after TTS ended (10 second delay)');
             startListening();
           }
-        }, 5000); // Much longer delay to prevent feedback
+        }, 10000); // Much longer delay to prevent feedback
       };
 
       utterance.onerror = () => {
@@ -412,23 +421,23 @@ export default function VoiceScene() {
         setIsListening(false);
         
         // Auto-restart on certain errors if scene is still active and not in cooldown
-        if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown) {
+        if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown && !audioInProgress) {
           const errorType = event.error;
           if (errorType === 'no-speech') {
             console.log('Auto-restarting listening after no-speech timeout');
             setTimeout(() => {
-              if (!currentlyPlaying && !speechCooldown) startListening();
-            }, 3000); // Increased delay
+              if (!currentlyPlaying && !speechCooldown && !audioInProgress) startListening();
+            }, 5000); // Increased delay
           } else if (errorType === 'aborted') {
             console.log('Auto-restarting listening after error:', errorType);
             setTimeout(() => {
-              if (!currentlyPlaying && !speechCooldown) startListening();
-            }, 4000); // Increased delay
+              if (!currentlyPlaying && !speechCooldown && !audioInProgress) startListening();
+            }, 6000); // Increased delay
           } else {
             console.log('Speech recognition error, trying again:', errorType);
             setTimeout(() => {
-              if (!currentlyPlaying && !speechCooldown) startListening();
-            }, 5000); // Increased delay
+              if (!currentlyPlaying && !speechCooldown && !audioInProgress) startListening();
+            }, 8000); // Increased delay
           }
         }
       };
@@ -437,16 +446,9 @@ export default function VoiceScene() {
         console.log('Speech recognition ended');
         setIsListening(false);
         
-        // Only auto-restart if no audio is currently playing, scene is active, and not in cooldown
-        if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown) {
-          console.log('Scene is active, no audio playing - restarting voice detection after delay');
-          setTimeout(() => {
-            // Double-check that no audio started playing during the timeout and not in cooldown
-            if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown) {
-              startListening();
-            }
-          }, 3000); // Increased delay to prevent feedback
-        }
+        // Completely disable auto-restart to prevent feedback loops
+        // Speech recognition will only restart after character audio ends with proper cooldown
+        console.log('Speech recognition ended - waiting for manual restart after audio cooldown');
       };
 
       recognitionRef.current = recognition;
@@ -455,7 +457,7 @@ export default function VoiceScene() {
 
   const startListening = () => {
     // Enhanced checks to prevent audio feedback
-    if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown) {
+    if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown && !audioInProgress) {
       try {
         console.log('Starting speech recognition...');
         if (!recognitionRef.current) {
@@ -472,10 +474,10 @@ export default function VoiceScene() {
         setIsListening(false);
         
         // Only retry if no audio is playing, scene is still active, and not in cooldown
-        if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown) {
+        if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown && !audioInProgress) {
           setTimeout(() => {
             console.log('Retrying speech recognition after error');
-            if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown) {
+            if (sceneActive && speechSupported && !isListening && !currentlyPlaying && !speechCooldown && !audioInProgress) {
               startListening();
             }
           }, 4000); // Longer delay for error retry
