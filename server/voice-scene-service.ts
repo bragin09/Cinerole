@@ -169,6 +169,63 @@ const characterProfiles: Record<string, CharacterProfile> = {
         impact: "Even outcasts abandon those who fall from grace"
       }
     ]
+  },
+  "rafiki": {
+    name: "Rafiki",
+    movie: "The Lion King",
+    voiceId: "X04hD8YdzBLENIkf43hv",
+    personality: "Wise, eccentric mandrill shaman with deep spiritual insight and playful humor, acts as a mentor but isn't above being mischievous",
+    speakingStyle: "Mystical yet casual, uses African-accented English with wisdom mixed into everyday conversation, playful riddles, sudden insights, and genuine warmth",
+    motivations: "To guide the pride and maintain the balance of the Circle of Life, often teaching through unconventional methods and surprising revelations",
+    iconicQuotes: [
+      {
+        original: "It is time",
+        context: "Moments of destiny and important decisions",
+        emotionalWeight: "philosophical"
+      },
+      {
+        original: "The past can hurt. But the way I see it, you can either run from it or learn from it",
+        context: "Teaching about growth and facing difficult truths",
+        emotionalWeight: "heavy"
+      },
+      {
+        original: "Oh yes, the past can hurt",
+        context: "Acknowledging pain and trauma",
+        emotionalWeight: "heavy"
+      },
+      {
+        original: "Look beyond what you see",
+        context: "Encouraging deeper understanding",
+        emotionalWeight: "philosophical"
+      },
+      {
+        original: "Asante sana, squash banana",
+        context: "Playful wisdom and lighthearted moments",
+        emotionalWeight: "light"
+      }
+    ],
+    memoryMoments: [
+      {
+        event: "Presenting baby Simba to the Pride Lands",
+        emotion: "proud",
+        impact: "The joy of new life and hope for the future"
+      },
+      {
+        event: "Mufasa's death and Simba's disappearance",
+        emotion: "regretful",
+        impact: "The weight of losing both king and prince in one tragedy"
+      },
+      {
+        event: "Finding adult Simba and convincing him to return",
+        emotion: "nostalgic",
+        impact: "Seeing the lost cub become a grown lion with his own pain"
+      },
+      {
+        event: "Simba's final confrontation with Scar",
+        emotion: "proud",
+        impact: "Witnessing the rightful king claim his destiny"
+      }
+    ]
   }
 };
 

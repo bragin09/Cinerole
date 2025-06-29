@@ -31,13 +31,14 @@ const popularCharacters = [
   { name: "Hannibal Lecter", movie: "The Silence of the Lambs", description: "Brilliant psychiatrist and cannibalistic serial killer" },
   { name: "The Joker", movie: "The Dark Knight", description: "Chaotic criminal mastermind" },
   { name: "Scar", movie: "The Lion King", description: "Cunning, jealous lion with theatrical flair" },
+  { name: "Rafiki", movie: "The Lion King", description: "Wise, eccentric mandrill shaman with playful humor" },
   { name: "Vito Corleone", movie: "The Godfather", description: "Powerful mafia don with traditional values" },
   { name: "Morpheus", movie: "The Matrix", description: "Wise mentor from the resistance" },
   { name: "Darth Vader", movie: "Star Wars", description: "Fallen Jedi turned Sith Lord" },
   { name: "Ellen Ripley", movie: "Alien", description: "Tough survivor fighting xenomorphs" }
 ];
 
-// Character headshot icons with Scar using provided dramatic artwork
+// Character headshot icons with custom designs
 const getCharacterHeadshot = (characterName: string) => {
   // Scar - Using user-provided dramatic artwork
   if (characterName === "Scar") {
@@ -53,12 +54,46 @@ const getCharacterHeadshot = (characterName: string) => {
     );
   }
 
+  // Rafiki - Custom SVG design
+  if (characterName === "Rafiki") {
+    return (
+      <div className="w-10 h-10 rounded-full border-2 border-amber-400 overflow-hidden shadow-xl bg-gradient-to-br from-orange-700 to-amber-800">
+        <svg viewBox="0 0 40 40" className="w-full h-full">
+          {/* Base face */}
+          <ellipse cx="20" cy="22" rx="16" ry="18" fill="#8B4513" />
+          {/* Face highlight */}
+          <ellipse cx="20" cy="20" rx="14" ry="16" fill="#CD853F" />
+          {/* Blue face markings */}
+          <path d="M12 16 Q20 12 28 16 Q26 18 20 18 Q14 18 12 16" fill="#4169E1" />
+          <path d="M14 24 Q20 22 26 24 Q24 26 20 26 Q16 26 14 24" fill="#4169E1" />
+          {/* Eyes */}
+          <circle cx="16" cy="18" r="2" fill="white" />
+          <circle cx="24" cy="18" r="2" fill="white" />
+          <circle cx="16" cy="18" r="1.2" fill="black" />
+          <circle cx="24" cy="18" r="1.2" fill="black" />
+          <circle cx="16.5" cy="17.5" r="0.3" fill="white" />
+          <circle cx="24.5" cy="17.5" r="0.3" fill="white" />
+          {/* Nose */}
+          <ellipse cx="20" cy="22" rx="1" ry="1.5" fill="#654321" />
+          {/* Mouth */}
+          <path d="M18 25 Q20 27 22 25" stroke="#654321" strokeWidth="1" fill="none" />
+          {/* Beard/mane */}
+          <path d="M15 30 Q20 32 25 30 Q23 35 20 35 Q17 35 15 30" fill="#DEB887" />
+          {/* Staff hint */}
+          <rect x="32" y="8" width="2" height="12" fill="#8B4513" />
+          <circle cx="33" cy="6" r="2" fill="#DAA520" />
+        </svg>
+      </div>
+    );
+  }
+
   // Default character avatars with color themes
   const characterColors = {
     "Tyler Durden": "bg-gradient-to-br from-red-900 via-red-800 to-red-600 text-red-400",
     "Anton Chigurh": "bg-gradient-to-br from-gray-900 via-gray-800 to-black text-gray-400",
     "Hannibal Lecter": "bg-gradient-to-br from-purple-900 via-purple-800 to-purple-600 text-purple-400",
     "The Joker": "bg-gradient-to-br from-green-900 via-green-800 to-green-600 text-green-400",
+    "Rafiki": "bg-gradient-to-br from-amber-800 via-orange-700 to-red-600 text-amber-300",
     "Vito Corleone": "bg-gradient-to-br from-amber-900 via-amber-800 to-amber-600 text-amber-400",
     "Morpheus": "bg-gradient-to-br from-blue-900 via-blue-800 to-blue-600 text-blue-400",
     "Darth Vader": "bg-gradient-to-br from-red-950 via-black to-red-950 text-red-400",
