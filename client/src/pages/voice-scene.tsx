@@ -116,12 +116,15 @@ export default function VoiceScene() {
       // Auto-play character dialogue
       if (data.audioUrl) {
         playAudio(data.audioUrl);
-        // Auto-start listening after audio finishes
+        // Auto-start listening after audio finishes (ChatGPT-style)
         if (audioRef.current) {
           audioRef.current.onended = () => {
             setTimeout(() => {
-              if (speechSupported) startListening();
-            }, 1000);
+              if (speechSupported && sceneActive) {
+                console.log('Auto-starting listening after character response');
+                startListening();
+              }
+            }, 500); // Shorter delay for smoother flow
           };
         }
       } else {
@@ -129,8 +132,11 @@ export default function VoiceScene() {
         speakText(data.dialogue);
         // Auto-start listening after speech ends
         setTimeout(() => {
-          if (speechSupported) startListening();
-        }, data.dialogue.length * 50 + 1000); // Estimate speech time
+          if (speechSupported && sceneActive) {
+            console.log('Auto-starting listening after TTS');
+            startListening();
+          }
+        }, data.dialogue.length * 40 + 500); // Faster estimate + shorter delay
       }
     }
   });
@@ -153,7 +159,7 @@ export default function VoiceScene() {
       
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.interimResults = true;
       recognition.lang = 'en-US';
       
       recognition.onstart = () => {
@@ -161,17 +167,18 @@ export default function VoiceScene() {
       };
       
       recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        console.log('Speech recognition result:', transcript);
-        setPlayerMessage(transcript);
-        setIsListening(false);
+        const result = event.results[event.results.length - 1];
+        const transcript = result[0].transcript;
         
-        // Auto-submit the recognized speech after a short delay
-        setTimeout(() => {
-          if (transcript.trim()) {
-            handleSendMessage(transcript.trim());
-          }
-        }, 500);
+        // Update display with interim or final results
+        setPlayerMessage(transcript);
+        
+        // If final result, auto-submit immediately (like ChatGPT)
+        if (result.isFinal && transcript.trim()) {
+          console.log('Final speech result, auto-submitting:', transcript);
+          setIsListening(false);
+          handleSendMessage(transcript.trim());
+        }
       };
       
       recognition.onerror = (event: any) => {
@@ -516,42 +523,69 @@ export default function VoiceScene() {
             <Card className="bg-gray-800/50 border-gray-700">
               <CardContent className="p-4">
                 {isListening && (
-                  <div className="mb-4 p-3 bg-blue-500/20 border border-blue-500/50 rounded-lg">
-                    <div className="flex items-center text-blue-400">
-                      <Mic className="h-4 w-4 mr-2 animate-pulse" />
-                      <span className="text-sm font-medium">Listening... Speak now</span>
+                  <div className="mb-4 p-4 bg-cinema-gold/20 border border-cinema-gold rounded-lg animate-pulse">
+                    <div className="flex items-center justify-center gap-3">
+                      <div className="flex space-x-1">
+                        <div className="w-2 h-2 bg-cinema-gold rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-cinema-gold rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                        <div className="w-2 h-2 bg-cinema-gold rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                      </div>
+                      <span className="text-lg font-medium text-cinema-gold">Listening... Speak now</span>
+                      <Mic className="h-5 w-5 text-cinema-gold" />
                     </div>
                   </div>
                 )}
-                <div className="flex gap-4">
-                  <div className="flex-1">
-                    <Textarea
-                      placeholder={speechSupported ? "Type your response or use the microphone..." : "Type your response or question..."}
-                      value={playerMessage}
-                      onChange={(e) => setPlayerMessage(e.target.value)}
-                      onKeyDown={handleKeyPress}
-                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 resize-none"
-                      rows={3}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Button
-                      onClick={handleSendButtonClick}
-                      disabled={!playerMessage.trim() || continueConversationMutation.isPending}
-                      className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black"
-                    >
-                      Send
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={isListening ? stopListening : startListening}
-                      disabled={!speechSupported}
-                      className={`border-gray-600 hover:border-cinema-gold ${isListening ? 'bg-red-500/20 border-red-500' : ''}`}
-                      title={speechSupported ? (isListening ? 'Stop listening' : 'Start voice input') : 'Voice input not supported'}
-                    >
-                      {isListening ? <MicOff className="h-4 w-4 text-red-400" /> : <Mic className="h-4 w-4" />}
-                    </Button>
+                <div className="space-y-3">
+                  {/* Voice Input Button - Primary Action */}
+                  {speechSupported && (
+                    <div className="flex justify-center">
+                      <Button
+                        onClick={isListening ? stopListening : startListening}
+                        disabled={!speechSupported || continueConversationMutation.isPending}
+                        className={`px-8 py-6 text-lg font-medium transition-all duration-200 ${
+                          isListening 
+                            ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse' 
+                            : 'bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black'
+                        }`}
+                        title={isListening ? 'Stop listening' : 'Start voice input'}
+                      >
+                        {isListening ? (
+                          <>
+                            <MicOff className="h-5 w-5 mr-2" />
+                            Listening... Speak now
+                          </>
+                        ) : (
+                          <>
+                            <Mic className="h-5 w-5 mr-2" />
+                            Tap to speak
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  )}
+                  
+                  {/* Text Input - Secondary Option */}
+                  <div className="flex gap-2">
+                    <div className="flex-1">
+                      <Textarea
+                        placeholder={speechSupported ? "Or type your response..." : "Type your response..."}
+                        value={playerMessage}
+                        onChange={(e) => setPlayerMessage(e.target.value)}
+                        onKeyDown={handleKeyPress}
+                        className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 resize-none"
+                        rows={2}
+                      />
+                    </div>
+                    {/* Only show Send button if there's typed text */}
+                    {playerMessage.trim() && (
+                      <Button
+                        onClick={handleSendButtonClick}
+                        disabled={continueConversationMutation.isPending}
+                        className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black px-6"
+                      >
+                        Send
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardContent>
