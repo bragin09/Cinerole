@@ -360,7 +360,12 @@ export default function VoiceScene() {
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = false;
-      recognition.lang = 'en-US';
+      
+      // Set language based on character selection
+      const isRussianCharacter = character.toLowerCase().includes('russian');
+      recognition.lang = isRussianCharacter ? 'ru-RU' : 'en-US';
+      
+      console.log(`Speech recognition language set to: ${recognition.lang} for character: ${character}`);
 
       recognition.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
@@ -560,6 +565,27 @@ export default function VoiceScene() {
       }, 1000);
     }
   }, [sceneActive, speechSupported]);
+
+  // Reinitialize speech recognition when character changes
+  useEffect(() => {
+    if (sceneActive && character) {
+      // Stop current recognition
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+        recognitionRef.current = null;
+      }
+      setIsListening(false);
+      
+      // Reinitialize with new language setting
+      setTimeout(() => {
+        console.log(`Reinitializing speech recognition for character: ${character}`);
+        initializeSpeechRecognition();
+        if (speechSupported && !isListening) {
+          startListening();
+        }
+      }, 500);
+    }
+  }, [character]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cinema-black via-cinema-charcoal to-cinema-black text-white p-4 sm:p-6">
