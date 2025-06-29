@@ -148,6 +148,7 @@ export default function VoiceScene() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<any>(null);
+  const conversationEndRef = useRef<HTMLDivElement>(null);
 
   const startVoiceSceneMutation = useMutation({
     mutationFn: async (request: VoiceSceneRequest) => {
@@ -178,6 +179,11 @@ export default function VoiceScene() {
 
       setConversation([sceneMessage, characterMessage]);
       setSceneActive(true);
+      
+      // Auto-scroll to latest message
+      setTimeout(() => {
+        conversationEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
 
       // Play audio if available
       if (data.audioUrl) {
@@ -220,6 +226,11 @@ export default function VoiceScene() {
       };
 
       setConversation(prev => [...prev, characterMessage]);
+      
+      // Auto-scroll to latest message
+      setTimeout(() => {
+        conversationEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
 
       // Play character audio
       if (data.audioUrl) {
@@ -505,6 +516,11 @@ export default function VoiceScene() {
       };
 
       setConversation(prev => [...prev, newPlayerMessage]);
+      
+      // Auto-scroll to latest message
+      setTimeout(() => {
+        conversationEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
 
       // Continue conversation
       continueConversationMutation.mutate({
@@ -774,6 +790,8 @@ export default function VoiceScene() {
                       )}
                     </div>
                   ))}
+                  {/* Scroll target for auto-scroll functionality */}
+                  <div ref={conversationEndRef} className="h-1" />
                 </div>
               </CardContent>
             </Card>
