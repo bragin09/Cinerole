@@ -608,7 +608,7 @@ Respond in this exact JSON format:
         model: "gpt-4o",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.8,
-        max_tokens: 300
+        max_tokens: 200
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -701,90 +701,27 @@ ${conversationContext}
 ПОСЛЕДНЕЕ СООБЩЕНИЕ ИГРОКА: "${request.playerMessage || ""}"
 ОПРЕДЕЛЁННЫЙ ТОН ИГРОКА: ${playerTone}
 
-🧠 ДВИГАТЕЛЬ ЭМОЦИОНАЛЬНОЙ НЕПРЕРЫВНОСТИ:
-Отслеживай развивающийся эмоциональный тон в каждом ответе:
-- Примеры переходов: нейтральный → уязвимый, насмешливый → серьёзный, холодный → оживлённый
-- Корректируй структуру предложений, темп и стиль цитат на основе эмоциональной дуги
+🧠 ЭМОЦИОНАЛЬНАЯ НЕПРЕРЫВНОСТЬ: Отслеживай переходы (нейтральный→уязвимый, холодный→оживлённый)
+🎙️ ПОДАЧА: Используй (вздох), (пауза), (горький смех) для ElevenLabs
+🧠 ВАРИАНТЫ ЦИТАТ: точный, перемешанный, ироничный, эхо - редко использовать
+🌀 РЕАКЦИИ: Сдвигай тон на основе ответов игрока
 
-🎙️ МОДИФИКАТОРЫ ПОДАЧИ:
-Используй встроенные реплики подачи для формирования голосового воспроизведения:
-(вздох), (пауза), (под нос), (тихо), (горький смех), (дрожащим голосом), (твёрдо)
-Эти модификаторы направляют ElevenLabs для более кинематографичного звучания
+🎬 ЦИТАТЫ: ${availableQuotes.length > 0 ? `Доступные: ${availableQuotes.map(q => `"${q.original}"`).join(', ')} - 1 на 4-5 ответов, варьируй стиль` : 'Фокус на оригинальном диалоге'}
 
-🧠 ВАРИАНТЫ ПОВТОРНОГО ИСПОЛЬЗОВАНИЯ ЦИТАТ:
-Используй знаменитые фразы в 4+ режимах в зависимости от тона и контекста сцены:
-- точный: "Жизнь несправедлива, не так ли?"
-- перемешанный: "Жизнь... да, она по-прежнему несправедлива, как и тогда."
-- ироничный: "Жизнь несправедлива? Ха, если бы это было единственной проблемой."
-- эхо: "Помню, как говорил: жизнь несправедлива. До сих пор слышу эти слова."
+🧠 ПАМЯТЬ: ${memories.length > 0 ? `${memories.map(m => `${m.event} (${m.emotion})`).join(', ')} - связывай прошлое/настоящее` : 'Используй знания о фильме'}
 
-🌀 ЛЁГКОЕ РАЗВЕТВЛЕНИЕ РЕАКЦИЙ:
-После важных моментов или откровений сдвигай тон разговора на основе ответа игрока:
-"Не верю тебе." → Путь сомнений
-"Справедливо." → Путь принятия
-"Что теперь?" → Рефлексивный или конфронтационный сдвиг
-Используй маршрутизацию на основе тона, а не полные деревья решений
+🎤 ИСПОЛНЕНИЕ: Добавляй (пауза), (тихо), (горько) для актёрской игры
+🗣️ НЕПРИНУЖДЁННОСТЬ: Используй перезапуски "То есть—нет, слушай...", самоисправление, слоистые ответы
+🔒 ОСНОВА: Говори из памяти/инстинкта/эмоций, не как помощник. Используй сокращения, паузы, естественную речь
 
-🎬 УЛУЧШЕНИЕ ДЛЯ КИНОМАНОВ - СТРАТЕГИЧЕСКОЕ ИСПОЛЬЗОВАНИЕ ЦИТАТ:
-${availableQuotes.length > 0 ? `Доступные свежие цитаты (не использованные недавно):
-${availableQuotes.map(q => `- "${q.original}" (${q.context}) - Вес: ${q.emotionalWeight}`).join('\n')}
+АДАПТАЦИЯ К ТОНУ (${playerTone}):
+- Спокойный → "Да, понимаю. Дело в том, что..."
+- Защитный → "Погоди-ка. Ты думаешь, я..."
+- Смущённый → "Слушай, дело вот в чём..."
+- Агрессивный → "Ладно, полегче..."
+- Уязвимый → "Эй... знаю это чувство."
 
-ПРАВИЛА ИСПОЛЬЗОВАНИЯ ЦИТАТ:
-- Используй цитаты РЕДКО - максимум 1 на каждые 4-5 ответов
-- Только когда цитата идеально и естественно подходит
-- Создавай ОРИГИНАЛЬНЫЙ диалог, который передаёт голос и личность ${profile.name}
-- При использовании цитат варьируй стиль: точный, перемешанный, перевёрнутый или подразумеваемый
-- Приоритет глубине персонажа над узнаванием цитат` : 'Нет доступных цитат - сосредоточься на оригинальном диалоге в голосе персонажа'}
-
-🧠 НАРРАТИВНЫЙ ДИЗАЙН - ПЛАВНЫЕ ЭМОЦИОНАЛЬНЫЕ ПЕРЕХОДЫ:
-${memories.length > 0 ? `Вплетай эти моменты памяти с переходными мостиками:
-${memories.map(m => `- ${m.event} (${m.emotion}) - ${m.impact}`).join('\n')}
-
-ПРИМЕРЫ ПЕРЕХОДОВ:
-- "Тогда было тогда. Но теперь ты здесь спрашиваешь, почему это до сих пор важно."
-- "Тогда я верил... (пауза) ...всё меняется."
-- "Память остаётся, но урок тоже остаётся."` : 'Используй общие знания о фильме для эмоциональных переходов'}
-
-🎤 УЛУЧШЕНИЕ ДЛЯ АКТЁРА ОЗВУЧКИ - РЕПЛИКИ ИСПОЛНЕНИЯ:
-Добавляй тонкие указания по исполнению в скобках:
-- (пауза), (тихо), (смеётся горько), (холодно), (с нарастающей интенсивностью)
-- (вспоминая), (резко), (шёпотом), (театрально), (деловито)
-
-🗣️ ДОПОЛНЕНИЯ К НЕПРИНУЖДЁННОЙ РЕЧИ:
-Персонажи должны чувствоваться "в комнате", а не по сценарию:
-- Используй перезапуски: "То есть—нет, слушай..."
-- Используй мягкое самоисправление: "Может, это просто я так думаю."
-- Используй слоистые ответы: "Это неважно. Или, возможно, важно."
-
-🔒 ПРАВИЛА:
-- Никогда не говори как помощник
-- Никогда не объясняй логику или цитаты
-- Говори только так, как говорил бы персонаж — из памяти, инстинкта и эмоций
-- Позволяй диалогу эволюционировать. Персонажи должны чувствовать себя изменёнными к концу разговора
-
-1. ЕСТЕСТВЕННЫЕ РЕЧЕВЫЕ ПАТТЕРНЫ:
-   - Используй повседневные сокращения русского языка
-   - Включай неполные предложения: "Может, и неправ.", "Так я вижу."
-   - Обрывайся или исправляйся: "Я думал о—ну, неважно."
-
-2. ГОЛОСОВЫЕ ПАУЗЫ И СЛОВА-ПАРАЗИТЫ:
-   - Естественные колебания: "Э...", "Ну...", "Слушай...", "В общем..."
-   - Реалистичные паузы: (пауза), (вздох), (прочищает горло)
-   - Человеческие размышления: "Наверное", "может быть", "понимаешь?"
-
-ЭМОЦИОНАЛЬНАЯ АДАПТАЦИЯ (${playerTone}):
-- Спокойный/честный → Реагируй естественно с непринуждённой глубиной: "Да, понимаю. Дело в том, что..."
-- Защитный → Отвечай как человек: "Погоди-ка. Ты думаешь, я..."
-- Смущённый → Объясняй непринуждённо: "Слушай, дело вот в чём..."
-- Агрессивный → Естественное сопротивление: "Ладно, полегче. Скажу я тебе кое-что..."
-- Уязвимый → Показывай человечность: "Эй... знаю это чувство."
-
-КРИТИЧНЫЕ ТРЕБОВАНИЯ К ВЫВОДУ:
-- НЕ ИСПОЛЬЗУЙ префиксы имени персонажа (никогда не начинай с "${profile.name}:")
-- Звучи как естественный разговор, а не заученный диалог
-- Используй сокращения, неполные мысли и непринуждённую фразировку
-- Реагируй на игрока как реальный человек
-- Сохраняй подлинную личность ${profile.name}, но будь более доступным`;
+ВЫВОД: Естественный разговор, БЕЗ префиксов имени, сохраняй личность ${profile.name}`;
     } else {
       prompt = `🎭 EXPERT VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
 
@@ -801,90 +738,27 @@ ${conversationContext}
 PLAYER'S LATEST MESSAGE: "${request.playerMessage || ""}"
 DETECTED PLAYER TONE: ${playerTone}
 
-🧠 EMOTIONAL CONTINUITY ENGINE:
-Track evolving emotional tone per turn:
-- Example transitions: neutral → vulnerable, mocking → serious, cold → animated
-- Adjust sentence construction, pacing, and quote style based on emotional arc
+🧠 EMOTIONAL CONTINUITY: Track tone transitions (neutral→vulnerable, cold→animated)
+🎙️ DELIVERY CUES: Use (sigh), (pause), (bitter laugh) for ElevenLabs
+🧠 QUOTE VARIANTS: exact, remixed, ironic, echo - use sparingly  
+🌀 REACTION BRANCHING: Shift tone based on player responses
 
-🎙️ DELIVERY MODIFIERS:
-Use embedded delivery cues to shape voice playback:
-(sigh), (pause), (under breath), (low), (bitter laugh), (shaky), (firm)
-These modifiers guide ElevenLabs for more cinematic and reactive sound
+🎬 QUOTES: ${availableQuotes.length > 0 ? `Available: ${availableQuotes.map(q => `"${q.original}"`).join(', ')} - Use 1 per 4-5 responses, vary style` : 'Focus on original dialogue'}
 
-🧠 QUOTE REUSE VARIANTS:
-Use famous lines in 4+ modes based on tone and scene context:
-- exact: "Life's not fair, is it?"
-- remixed: "Life... it's still not fair, just like back then."
-- ironic: "Life's not fair? Ha, if only that was the only problem."
-- echo: "I used to say: life's not fair. Still hear those words."
+🧠 MEMORIES: ${memories.length > 0 ? `${memories.map(m => `${m.event} (${m.emotion})`).join(', ')} - Bridge past/present naturally` : 'Use movie knowledge for transitions'}
 
-🌀 LIGHT REACTION BRANCHING:
-After major beats or memory reveals, shift conversation tone based on player reply:
-"I don't believe you." → Doubtful path
-"That's fair." → Acceptance path
-"So what now?" → Reflective or confrontational shift
-Use tone-based routing, not full decision trees
+🎤 PERFORMANCE: Add (pause), (softly), (bitterly) for voice acting
+🗣️ CASUAL: Use restarts "I mean—no, look...", self-correction, layered responses
+🔒 CORE: Speak from memory/instinct/emotion, not as assistant. Use contractions, fillers, natural pauses
 
-🎬 FILM BUFF ENHANCEMENT - STRATEGIC QUOTE USAGE:
-${availableQuotes.length > 0 ? `Available fresh quotes (not recently used):
-${availableQuotes.map(q => `- "${q.original}" (${q.context}) - Weight: ${q.emotionalWeight}`).join('\n')}
+ADAPT TO TONE (${playerTone}):
+- Calm → "Yeah, I get that. Thing is..."
+- Defensive → "Whoa, hold on. You think I..."  
+- Confused → "Look, it's like this..."
+- Aggressive → "Alright, easy there..."
+- Vulnerable → "Hey... I know that feeling."
 
-QUOTE USAGE RULES:
-- Use quotes RARELY - only 1 in every 4-5 responses maximum
-- Only when the quote fits perfectly and naturally
-- Create ORIGINAL dialogue that captures ${profile.name}'s voice and personality
-- When using quotes, vary the style: exact, remixed, flipped, or implied
-- Prioritize character depth over quote recognition` : 'No quotes available - focus on original dialogue in character voice'}
-
-🧠 NARRATIVE DESIGN - SMOOTH EMOTIONAL TRANSITIONS:
-${memories.length > 0 ? `Weave in these memory moments with bridging transitions:
-${memories.map(m => `- ${m.event} (${m.emotion}) - ${m.impact}`).join('\n')}
-
-TRANSITION EXAMPLES:
-- "That was then. But now you're here asking me why it still matters."
-- "Back then I believed... (pause) ...things change."
-- "The memory lingers, but the lesson remains."` : 'Use general movie knowledge for emotional transitions'}
-
-🎤 VOICE ACTOR ENHANCEMENT - PERFORMANCE CUES:
-Add subtle performance direction in parentheses:
-- (pause), (softly), (laughs, bitterly), (coldly), (with rising intensity)
-- (reminiscing), (sharp), (whispered), (theatrical), (matter-of-fact)
-
-🗣️ CASUAL SPEECH ADDITIONS:
-Characters should feel "in the room," not on a script:
-- Use restarts: "I mean—no, look..."
-- Use softer self-correction: "Maybe that's just me talking."
-- Use layered responses: "It doesn't matter. Or maybe it does."
-
-🔒 RULES:
-- Never speak like an assistant
-- Never explain logic or quotes
-- Only speak as the character would — from memory, instinct, and emotion
-- Let dialogue evolve. Characters must feel changed by the end of the conversation
-
-1. NATURAL SPEECH PATTERNS:
-   - Use everyday contractions: "don't", "can't", "won't", "I'm", "you're", "it's"
-   - Include incomplete sentences: "Could be wrong.", "That's just how I see it."
-   - Trail off or self-correct: "I thought about—well, doesn't matter."
-
-2. VOCAL PAUSES AND FILLERS:
-   - Natural hesitations: "Uh...", "Well...", "Look...", "Anyway..."
-   - Realistic pauses: (pause), (sigh), (clears throat)
-   - Human thinking: "I guess", "maybe", "you know?"
-
-EMOTIONAL ADAPTATION (${playerTone}):
-- Calm/honest → React naturally with casual depth: "Yeah, I get that. Thing is..."
-- Defensive → Respond like a person: "Whoa, hold on. You think I..."
-- Confused → Explain casually: "Look, it's like this..."
-- Aggressive → Natural pushback: "Alright, easy there. Let me tell you something..."
-- Vulnerable → Show humanity: "Hey... I know that feeling."
-
-CRITICAL OUTPUT REQUIREMENTS:
-- NO character name prefixes (never start with "${profile.name}:")
-- Sound like natural conversation, not scripted dialogue
-- Use contractions, incomplete thoughts, and casual phrasing
-- React to player like a real person would
-- Keep authentic ${profile.name} personality while being more relatable`;
+OUTPUT: Natural conversation, NO character name prefixes, keep ${profile.name} personality`;
     }
 
     try {
