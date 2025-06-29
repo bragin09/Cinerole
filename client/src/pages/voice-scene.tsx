@@ -168,17 +168,17 @@ export default function VoiceScene() {
     if (SpeechRecognition) {
       setSpeechSupported(true);
       
-      // Check microphone permission on load
+      // Check microphone permission on load and start listening immediately
       navigator.mediaDevices.getUserMedia({ audio: true })
         .then(() => {
-          console.log('Microphone access granted');
+          console.log('Microphone access granted - ready for automatic voice detection');
         })
         .catch(() => {
           console.log('Microphone access not yet granted');
         });
       
       const recognition = new SpeechRecognition();
-      recognition.continuous = false;
+      recognition.continuous = true; // Keep listening continuously
       recognition.interimResults = true;
       recognition.lang = 'en-US';
       
@@ -208,21 +208,21 @@ export default function VoiceScene() {
         if (event.error === 'not-allowed') {
           alert('Microphone access denied. Please allow microphone access and try again.');
         } else if (event.error === 'no-speech') {
-          // Silently restart listening for seamless experience
+          // Immediately restart listening for seamless experience
           setTimeout(() => {
             if (sceneActive && speechSupported && !isListening) {
               console.log('Auto-restarting listening after no-speech timeout');
               startListening();
             }
-          }, 1000);
+          }, 100);
         } else {
-          // For other errors, also try to restart after a short delay
+          // For other errors, restart immediately
           setTimeout(() => {
             if (sceneActive && speechSupported && !isListening) {
               console.log('Auto-restarting listening after error:', event.error);
               startListening();
             }
-          }, 2000);
+          }, 500);
         }
       };
       
@@ -235,6 +235,16 @@ export default function VoiceScene() {
       recognitionRef.current = recognition;
     }
   }, []);
+
+  // Auto-start voice listening when scene becomes active
+  useEffect(() => {
+    if (sceneActive && speechSupported && !isListening && !continueConversationMutation.isPending) {
+      console.log('Scene is active, starting automatic voice detection');
+      setTimeout(() => {
+        startListening();
+      }, 1000); // Give a moment for audio to finish
+    }
+  }, [sceneActive, speechSupported, isListening, continueConversationMutation.isPending]);
 
   const playAudio = (audioUrl: string) => {
     if (audioUrl && audioRef.current) {
@@ -331,6 +341,20 @@ export default function VoiceScene() {
 
     setPlayerMessage("");
   };
+
+  // Auto-submit text input after typing stops (no Enter needed)
+  useEffect(() => {
+    if (!playerMessage.trim()) return;
+    
+    const timer = setTimeout(() => {
+      if (playerMessage.trim() && sceneActive && !continueConversationMutation.isPending) {
+        console.log('Auto-submitting typed message:', playerMessage);
+        handleSendMessage();
+      }
+    }, 2000); // Auto-submit after 2 seconds of no typing
+    
+    return () => clearTimeout(timer);
+  }, [playerMessage, sceneActive]);
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey && playerMessage.trim()) {
@@ -589,10 +613,10 @@ export default function VoiceScene() {
                     </div>
                   )}
                   
-                  {/* Text Input - Secondary Option */}
+                  {/* Text Input - Auto-submit backup */}
                   <div className="space-y-2">
                     <Textarea
-                      placeholder={speechSupported ? "Or type your response and press Enter..." : "Type your response and press Enter..."}
+                      placeholder={speechSupported ? "Or type here - sends automatically..." : "Type here - sends automatically..."}
                       value={playerMessage}
                       onChange={(e) => setPlayerMessage(e.target.value)}
                       onKeyDown={handleKeyPress}
@@ -601,7 +625,7 @@ export default function VoiceScene() {
                     />
                     {playerMessage.trim() && (
                       <div className="text-xs text-gray-400 text-center">
-                        Press Enter to send
+                        Typing detected - will send automatically...
                       </div>
                     )}
                   </div>
