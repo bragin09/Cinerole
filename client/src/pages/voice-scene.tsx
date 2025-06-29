@@ -37,6 +37,38 @@ const popularCharacters = [
   { name: "Ellen Ripley", movie: "Alien", description: "Tough survivor fighting xenomorphs" }
 ];
 
+// Character headshot icons using styled initials and colors
+const getCharacterHeadshot = (characterName: string) => {
+  const characterStyles: { [key: string]: { initials: string; bg: string; text: string; border: string } } = {
+    "Tyler Durden": { initials: "TD", bg: "bg-red-900", text: "text-red-100", border: "border-red-500" },
+    "Anton Chigurh": { initials: "AC", bg: "bg-gray-900", text: "text-gray-100", border: "border-gray-500" },
+    "Hannibal Lecter": { initials: "HL", bg: "bg-purple-900", text: "text-purple-100", border: "border-purple-500" },
+    "The Joker": { initials: "J", bg: "bg-green-900", text: "text-green-100", border: "border-green-500" },
+    "Scar": { initials: "S", bg: "bg-orange-900", text: "text-orange-100", border: "border-orange-500" },
+    "Vito Corleone": { initials: "VC", bg: "bg-amber-900", text: "text-amber-100", border: "border-amber-500" },
+    "Morpheus": { initials: "M", bg: "bg-blue-900", text: "text-blue-100", border: "border-blue-500" },
+    "Darth Vader": { initials: "DV", bg: "bg-black", text: "text-red-400", border: "border-red-600" },
+    "Ellen Ripley": { initials: "ER", bg: "bg-teal-900", text: "text-teal-100", border: "border-teal-500" }
+  };
+
+  const style = characterStyles[characterName] || { initials: characterName.slice(0, 2).toUpperCase(), bg: "bg-cinema-gold", text: "text-cinema-black", border: "border-cinema-gold" };
+  
+  return (
+    <div className={`w-10 h-10 rounded-full ${style.bg} ${style.text} border-2 ${style.border} flex items-center justify-center font-bold text-sm shadow-lg`}>
+      {style.initials}
+    </div>
+  );
+};
+
+// Player avatar (consistent styling)
+const getPlayerHeadshot = () => {
+  return (
+    <div className="w-10 h-10 rounded-full bg-gray-600 text-gray-100 border-2 border-gray-400 flex items-center justify-center font-bold text-sm shadow-lg">
+      YOU
+    </div>
+  );
+};
+
 export default function VoiceScene() {
   const [character, setCharacter] = useState("");
   const [topic, setTopic] = useState("");
@@ -556,9 +588,17 @@ export default function VoiceScene() {
             <Card className="bg-gray-800/50 border-gray-700 min-h-[500px]">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-xl text-cinema-gold">
-                    VoiceScene with {character}
-                  </CardTitle>
+                  <div className="flex items-center">
+                    {getCharacterHeadshot(character)}
+                    <div className="ml-3">
+                      <CardTitle className="text-xl text-cinema-gold">
+                        VoiceScene with {character}
+                      </CardTitle>
+                      <p className="text-sm text-gray-400 mt-1">
+                        {popularCharacters.find(c => c.name === character)?.movie || "Interactive Conversation"}
+                      </p>
+                    </div>
+                  </div>
                   <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
                     Scene Active
                   </Badge>
@@ -579,13 +619,15 @@ export default function VoiceScene() {
                     
                     {message.type === "character" && (
                       <div className="bg-cinema-gold/10 p-4 rounded-lg border-l-4 border-cinema-gold">
-                        <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center">
-                            <Users className="h-4 w-4 text-cinema-gold mr-2" />
-                            <span className="text-cinema-gold font-semibold">{message.character}</span>
-                            {currentlyPlaying === message.content && (
-                              <span className="ml-2 text-xs text-cinema-gold animate-pulse">🔊 Speaking...</span>
-                            )}
+                            {getCharacterHeadshot(message.character || character)}
+                            <div className="ml-3">
+                              <span className="text-cinema-gold font-semibold">{message.character}</span>
+                              {currentlyPlaying === message.content && (
+                                <span className="ml-2 text-xs text-cinema-gold animate-pulse">🔊 Speaking...</span>
+                              )}
+                            </div>
                           </div>
                           <div className="flex gap-2">
                             {message.audioUrl && (
@@ -615,9 +657,11 @@ export default function VoiceScene() {
                     
                     {message.type === "player" && (
                       <div className="bg-gray-700/50 p-4 rounded-lg border-l-4 border-gray-500 ml-8">
-                        <div className="flex items-center mb-2">
-                          <MessageSquare className="h-4 w-4 text-gray-400 mr-2" />
-                          <span className="text-gray-400 font-semibold text-sm">You</span>
+                        <div className="flex items-center mb-3">
+                          {getPlayerHeadshot()}
+                          <div className="ml-3">
+                            <span className="text-gray-300 font-semibold text-sm">You</span>
+                          </div>
                         </div>
                         <p className="text-gray-200">{message.content}</p>
                       </div>
