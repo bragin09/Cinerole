@@ -143,6 +143,22 @@ export class VoiceSceneService {
     return "calm/honest";
   }
 
+  private cleanStageDirections(dialogue: string): string {
+    // Remove parenthetical stage directions
+    let cleaned = dialogue.replace(/\([^)]*\)/g, '');
+    
+    // Remove square bracket directions
+    cleaned = cleaned.replace(/\[[^\]]*\]/g, '');
+    
+    // Remove asterisk actions like *pauses* or *chuckles*
+    cleaned = cleaned.replace(/\*[^*]*\*/g, '');
+    
+    // Clean up multiple spaces and trim
+    cleaned = cleaned.replace(/\s+/g, ' ').trim();
+    
+    return cleaned;
+  }
+
   async startVoiceScene(request: VoiceSceneRequest): Promise<{
     sceneSetup: string;
     dialogue: string;
@@ -184,10 +200,12 @@ CONVERSATION TOPIC: ${request.topic}
 - Actor-deliverable dialogue that feels authentic to ${profile.movie}
 - Vary tone and intensity to create compelling performance
 
+CRITICAL: The dialogue must contain ONLY spoken words. NO parenthetical descriptions, NO stage directions like "(pause)" or "(sarcastically)", NO narrative text. Only words the character would actually say out loud.
+
 Respond in this exact JSON format:
 {
   "sceneSetup": "INT. [LOCATION] - [TIME]. Atmospheric scene description with visual details",
-  "dialogue": "Character's opening dialogue with personal reflection and engaging question"
+  "dialogue": "Character's opening dialogue with personal reflection and engaging question - SPOKEN WORDS ONLY"
 }`;
 
     try {
@@ -214,12 +232,15 @@ Respond in this exact JSON format:
         throw new Error("Invalid response format from AI");
       }
 
-      // Generate audio using ElevenLabs (placeholder - would integrate with actual API)
-      const audioUrl = await this.generateAudio(parsedResponse.dialogue, profile.voiceId);
+      // Clean any stage directions from the dialogue
+      const cleanDialogue = this.cleanStageDirections(parsedResponse.dialogue);
+
+      // Generate audio using ElevenLabs
+      const audioUrl = await this.generateAudio(cleanDialogue, profile.voiceId);
 
       return {
         sceneSetup: parsedResponse.sceneSetup,
-        dialogue: parsedResponse.dialogue,
+        dialogue: cleanDialogue,
         character: profile.name,
         audioUrl
       };
@@ -283,12 +304,11 @@ Your response MUST include ALL THREE elements:
 - Use natural pauses, hesitations, rephrased thoughts
 - Vary tone and intensity across the scene
 - Embrace subtext - don't always say what you mean
-- Include implied body language or emotional shifts
 - Actor-deliverable dialogue only - no exposition
 
 EMOTIONAL ARC: This conversation should build toward tension, revelation, or confrontation. Don't repeat yourself - evolve the interaction.
 
-Respond with only the character's spoken dialogue (no stage directions, just the words they would perform):`;
+CRITICAL: Respond with ONLY the character's spoken words. NO parenthetical descriptions like "(pause)" or "(sarcastically)" or "(A hint of warmth)", NO stage directions, NO narrative text. Only words that would come out of the character's mouth when speaking aloud:`;
 
     try {
       const response = await openai.chat.completions.create({
@@ -303,11 +323,14 @@ Respond with only the character's spoken dialogue (no stage directions, just the
         throw new Error("No response from AI");
       }
 
-      // Generate audio using ElevenLabs (placeholder)
-      const audioUrl = await this.generateAudio(dialogue, profile.voiceId);
+      // Clean any stage directions that might slip through
+      const cleanDialogue = this.cleanStageDirections(dialogue);
+
+      // Generate audio using ElevenLabs
+      const audioUrl = await this.generateAudio(cleanDialogue, profile.voiceId);
 
       return {
-        dialogue,
+        dialogue: cleanDialogue,
         character: profile.name,
         audioUrl
       };

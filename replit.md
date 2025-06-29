@@ -240,6 +240,7 @@ Changelog:
 - June 28, 2025. Enhanced dialogue presentation with chat-style formatting - implemented visual dialogue bubbles with cinema-gold styling, message circle icons, and distinct formatting that separates character speech from narrative text for improved readability and immersive conversation experience
 - June 28, 2025. Implemented comprehensive VoiceScene system - created cinematic character conversation feature allowing users to interact with iconic film characters through AI-generated dialogue, scene setup, and ElevenLabs voice synthesis integration with 8 popular character profiles including Tyler Durden, Anton Chigurh, Hannibal Lecter, and more
 - June 29, 2025. Enhanced VoiceScene with advanced cinematic dialogue logic - implemented AAA-caliber conversational AI system with emotional tone analysis, three-layer dialogue requirements (personal statements, probing questions, emotional adaptation), performance quality controls with natural speech patterns and subtext, and sophisticated character interaction that builds toward tension, revelation, or confrontation across conversation arcs
+- June 29, 2025. Fixed immersion-breaking stage directions in VoiceScene conversations - eliminated parenthetical descriptions like "(pause)" and "(sarcastically)" from spoken dialogue, implemented comprehensive cleaning system to remove stage directions, square brackets, and asterisk actions, ensuring characters only speak words that would naturally come out of their mouths for maximum voice synthesis authenticity
 ```
 
 ## User Preferences
