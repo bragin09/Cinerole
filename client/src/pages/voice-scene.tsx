@@ -240,6 +240,10 @@ export default function VoiceScene() {
       try {
         audioRef.current.src = audioUrl;
         audioRef.current.onloadeddata = () => {
+          // Stop listening when audio starts to prevent feedback
+          if (isListening) {
+            stopListening();
+          }
           audioRef.current?.play();
           setCurrentlyPlaying(audioUrl);
         };
@@ -266,16 +270,36 @@ export default function VoiceScene() {
       
       // Character-specific voice settings
       if (character && character.toLowerCase() === 'scar') {
-        utterance.rate = 0.85; // Slower, more dramatic
-        utterance.pitch = 0.7; // Lower pitch for villain voice
+        utterance.rate = 0.75; // Much slower, more dramatic
+        utterance.pitch = 0.6; // Much lower pitch for villain voice
         utterance.volume = 0.9; // Stronger presence
+        
+        // Try to find a more suitable voice for Scar (villainous, dramatic)
+        const voices = speechSynthesis.getVoices();
+        const preferredVoice = voices.find(voice => 
+          voice.name.toLowerCase().includes('microsoft david') ||
+          voice.name.toLowerCase().includes('google uk english male') ||
+          voice.name.toLowerCase().includes('microsoft mark') ||
+          voice.name.toLowerCase().includes('daniel') ||
+          voice.lang.includes('en-GB') && voice.name.toLowerCase().includes('male')
+        );
+        if (preferredVoice) {
+          utterance.voice = preferredVoice;
+          console.log('Using voice for Scar:', preferredVoice.name);
+        }
       } else {
         utterance.rate = 0.9;
         utterance.pitch = 0.8;
         utterance.volume = 0.8;
       }
       
-      utterance.onstart = () => setCurrentlyPlaying(text);
+      utterance.onstart = () => {
+        setCurrentlyPlaying(text);
+        // Stop listening when character starts speaking to prevent feedback
+        if (isListening) {
+          stopListening();
+        }
+      };
       utterance.onend = () => {
         setCurrentlyPlaying(null);
         // Auto-start listening after TTS finishes
@@ -284,7 +308,7 @@ export default function VoiceScene() {
             console.log('Auto-starting listening after TTS');
             startListening();
           }
-        }, 200);
+        }, 500); // Slightly longer delay to avoid feedback
       };
       
       window.speechSynthesis.speak(utterance);
