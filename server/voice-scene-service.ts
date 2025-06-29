@@ -495,7 +495,7 @@ export class VoiceSceneService {
     }
 
     // Detect if this is a Russian character
-    const isRussian = profile.name.toLowerCase().includes('russian');
+    const isRussian = request.character.toLowerCase().includes('russian') || profile.name.toLowerCase().includes('russian');
     
     let prompt;
     
@@ -679,7 +679,7 @@ Respond in this exact JSON format:
     const memories = profile.memoryMoments || [];
     
     // Detect if this is a Russian character
-    const isRussian = profile.name.toLowerCase().includes('russian');
+    const isRussian = request.character.toLowerCase().includes('russian') || profile.name.toLowerCase().includes('russian');
     
     let prompt;
     
