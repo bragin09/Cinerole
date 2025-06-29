@@ -166,7 +166,7 @@ export default function VoiceScene() {
         });
       
       const recognition = new SpeechRecognition();
-      recognition.continuous = true; // Keep listening continuously
+      recognition.continuous = false; // Changed back to false for better browser compatibility
       recognition.interimResults = true;
       recognition.lang = 'en-US';
       
@@ -227,13 +227,13 @@ export default function VoiceScene() {
 
   // Auto-start voice listening when scene becomes active
   useEffect(() => {
-    if (sceneActive && speechSupported && !isListening && !continueConversationMutation.isPending) {
-      console.log('Scene is active, starting automatic voice detection');
+    if (sceneActive && speechSupported && !isListening && !continueConversationMutation.isPending && !currentlyPlaying) {
+      console.log('Scene is active, starting voice detection');
       setTimeout(() => {
         startListening();
-      }, 1000); // Give a moment for audio to finish
+      }, 2000); // Give time for character to finish speaking
     }
-  }, [sceneActive, speechSupported, isListening, continueConversationMutation.isPending]);
+  }, [sceneActive, speechSupported, isListening, continueConversationMutation.isPending, currentlyPlaying]);
 
   const playAudio = (audioUrl: string) => {
     if (audioUrl && audioRef.current) {
@@ -617,9 +617,9 @@ export default function VoiceScene() {
                 )}
                 <div className="space-y-3">
                   {/* Voice Status and Instructions */}
-                  <div className="text-center">
+                  <div className="text-center space-y-3">
                     {!speechSupported ? (
-                      <div className="bg-yellow-900/20 border border-yellow-600 rounded-lg p-4 mb-4">
+                      <div className="bg-yellow-900/20 border border-yellow-600 rounded-lg p-4">
                         <div className="flex items-center justify-center gap-2 text-yellow-400 mb-2">
                           <Mic className="h-5 w-5" />
                           <span className="font-medium">Microphone Access Required</span>
@@ -637,9 +637,17 @@ export default function VoiceScene() {
                         </Button>
                       </div>
                     ) : isListening ? (
-                      <div className="flex items-center justify-center gap-2 text-cinema-gold">
-                        <Mic className="h-5 w-5" />
-                        <span className="text-lg font-medium">Listening automatically... Just speak naturally</span>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-center gap-2 text-cinema-gold">
+                          <Mic className="h-5 w-5" />
+                          <span className="text-lg font-medium">Listening... Speak now</span>
+                        </div>
+                        <Button
+                          onClick={stopListening}
+                          className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 text-sm"
+                        >
+                          Stop Listening
+                        </Button>
                       </div>
                     ) : continueConversationMutation.isPending ? (
                       <div className="flex items-center justify-center gap-2 text-gray-400">
@@ -647,8 +655,15 @@ export default function VoiceScene() {
                         <span className="text-sm">Character is responding...</span>
                       </div>
                     ) : (
-                      <div className="text-gray-400 text-sm">
-                        Voice conversation active - speak when ready
+                      <div className="space-y-2">
+                        <div className="text-gray-400 text-sm">Voice conversation ready</div>
+                        <Button
+                          onClick={startListening}
+                          className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black px-4 py-2"
+                        >
+                          <Mic className="h-4 w-4 mr-2" />
+                          Start Speaking
+                        </Button>
                       </div>
                     )}
                   </div>
