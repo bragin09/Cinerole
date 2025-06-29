@@ -238,6 +238,7 @@ Changelog:
 - June 28, 2025. Fixed movie visual authenticity issue - added critical requirements to prioritize movie's visual representation over historical accuracy (e.g., Braveheart's "Stirling Bridge" battle shows no bridge in the movie, so AI now generates open battlefield scenes as filmed rather than historically accurate bridge descriptions)
 - June 28, 2025. Transformed storytelling to dialogue-focused interactive experiences - removed all cinematographic shot descriptions (CLOSE SHOT, MEDIUM SHOT, HANDHELD, etc.) and enhanced character conversation systems with extensive dialogue between player and NPCs, character reactions, body language, and spoken words over visual camera work
 - June 28, 2025. Enhanced dialogue presentation with chat-style formatting - implemented visual dialogue bubbles with cinema-gold styling, message circle icons, and distinct formatting that separates character speech from narrative text for improved readability and immersive conversation experience
+- June 28, 2025. Implemented comprehensive VoiceScene system - created cinematic character conversation feature allowing users to interact with iconic film characters through AI-generated dialogue, scene setup, and ElevenLabs voice synthesis integration with 8 popular character profiles including Tyler Durden, Anton Chigurh, Hannibal Lecter, and more
 ```
 
 ## User Preferences

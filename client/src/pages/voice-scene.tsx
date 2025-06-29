@@ -1,0 +1,412 @@
+import { useState, useRef, useEffect } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Volume2, Mic, MicOff, Play, Pause, MessageSquare, Camera, Users } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+
+interface VoiceSceneMessage {
+  id: string;
+  type: "scene" | "character" | "player";
+  content: string;
+  character?: string;
+  audioUrl?: string;
+  timestamp: Date;
+}
+
+interface VoiceSceneRequest {
+  character: string;
+  topic: string;
+  playerMessage?: string;
+  conversationHistory: VoiceSceneMessage[];
+}
+
+const popularCharacters = [
+  { name: "Tyler Durden", movie: "Fight Club", description: "Charismatic anarchist philosopher" },
+  { name: "Anton Chigurh", movie: "No Country for Old Men", description: "Philosophical hitman with a twisted moral code" },
+  { name: "Hannibal Lecter", movie: "The Silence of the Lambs", description: "Brilliant psychiatrist and cannibalistic serial killer" },
+  { name: "The Joker", movie: "The Dark Knight", description: "Chaotic criminal mastermind" },
+  { name: "Vito Corleone", movie: "The Godfather", description: "Powerful mafia don with traditional values" },
+  { name: "Morpheus", movie: "The Matrix", description: "Wise mentor from the resistance" },
+  { name: "Darth Vader", movie: "Star Wars", description: "Fallen Jedi turned Sith Lord" },
+  { name: "Ellen Ripley", movie: "Alien", description: "Tough survivor fighting xenomorphs" }
+];
+
+export default function VoiceScene() {
+  const [character, setCharacter] = useState("");
+  const [topic, setTopic] = useState("");
+  const [playerMessage, setPlayerMessage] = useState("");
+  const [conversation, setConversation] = useState<VoiceSceneMessage[]>([]);
+  const [isRecording, setIsRecording] = useState(false);
+  const [currentlyPlaying, setCurrentlyPlaying] = useState<string | null>(null);
+  const [sceneActive, setSceneActive] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+
+  const startVoiceSceneMutation = useMutation({
+    mutationFn: async (request: VoiceSceneRequest) => {
+      const response = await fetch("/api/voice-scene/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request)
+      });
+      if (!response.ok) throw new Error("Failed to start voice scene");
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      const newMessage: VoiceSceneMessage = {
+        id: `scene-${Date.now()}`,
+        type: "scene",
+        content: data.sceneSetup,
+        timestamp: new Date()
+      };
+      
+      const characterMessage: VoiceSceneMessage = {
+        id: `char-${Date.now()}`,
+        type: "character",
+        content: data.dialogue,
+        character: data.character,
+        audioUrl: data.audioUrl,
+        timestamp: new Date()
+      };
+
+      setConversation([newMessage, characterMessage]);
+      setSceneActive(true);
+      
+      // Auto-play character dialogue
+      if (data.audioUrl) {
+        playAudio(data.audioUrl);
+      }
+    }
+  });
+
+  const continueConversationMutation = useMutation({
+    mutationFn: async (request: VoiceSceneRequest) => {
+      const response = await fetch("/api/voice-scene/continue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request)
+      });
+      if (!response.ok) throw new Error("Failed to continue conversation");
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      const characterMessage: VoiceSceneMessage = {
+        id: `char-${Date.now()}`,
+        type: "character",
+        content: data.dialogue,
+        character: data.character,
+        audioUrl: data.audioUrl,
+        timestamp: new Date()
+      };
+
+      setConversation(prev => [...prev, characterMessage]);
+      
+      // Auto-play character dialogue
+      if (data.audioUrl) {
+        playAudio(data.audioUrl);
+      }
+    }
+  });
+
+  const playAudio = (audioUrl: string) => {
+    if (audioRef.current) {
+      audioRef.current.src = audioUrl;
+      audioRef.current.play();
+      setCurrentlyPlaying(audioUrl);
+    }
+  };
+
+  const handleStartVoiceScene = () => {
+    if (!character.trim() || !topic.trim()) return;
+    
+    startVoiceSceneMutation.mutate({
+      character: character.trim(),
+      topic: topic.trim(),
+      conversationHistory: []
+    });
+  };
+
+  const handleSendMessage = () => {
+    if (!playerMessage.trim() || !sceneActive) return;
+
+    const playerMsg: VoiceSceneMessage = {
+      id: `player-${Date.now()}`,
+      type: "player",
+      content: playerMessage.trim(),
+      timestamp: new Date()
+    };
+
+    setConversation(prev => [...prev, playerMsg]);
+    
+    continueConversationMutation.mutate({
+      character,
+      topic,
+      playerMessage: playerMessage.trim(),
+      conversationHistory: [...conversation, playerMsg]
+    });
+
+    setPlayerMessage("");
+  };
+
+  const handleQuickStart = (charName: string) => {
+    setCharacter(charName);
+  };
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      
+      const audioChunks: BlobPart[] = [];
+      mediaRecorder.ondataavailable = (event) => {
+        audioChunks.push(event.data);
+      };
+      
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        // TODO: Implement speech-to-text conversion
+        console.log("Audio recorded", audioBlob);
+      };
+      
+      mediaRecorder.start();
+      setIsRecording(true);
+    } catch (error) {
+      console.error("Error starting recording:", error);
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.onended = () => {
+        setCurrentlyPlaying(null);
+      };
+    }
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-cinema-black via-gray-900 to-cinema-black">
+      <div className="container mx-auto px-4 py-12">
+        {/* Hero Section */}
+        <div className="text-center mb-12">
+          <div className="flex items-center justify-center mb-6">
+            <Volume2 className="h-12 w-12 text-cinema-gold mr-4" />
+            <Camera className="h-16 w-16 text-cinema-gold" />
+            <Users className="h-12 w-12 text-cinema-gold ml-4" />
+          </div>
+          <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-cinema-gold to-yellow-300 bg-clip-text text-transparent">
+            VoiceScene Mode
+          </h1>
+          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+            Initiate cinematic conversations with iconic film characters using natural voice and 
+            performance-based dialogue powered by ElevenLabs voice synthesis.
+          </p>
+        </div>
+
+        {!sceneActive ? (
+          /* Scene Setup */
+          <div className="max-w-4xl mx-auto space-y-8">
+            <Card className="bg-gray-800/50 border-cinema-gold/20">
+              <CardHeader>
+                <CardTitle className="text-2xl text-cinema-gold flex items-center">
+                  <MessageSquare className="h-6 w-6 mr-2" />
+                  Start a VoiceScene
+                </CardTitle>
+                <CardDescription className="text-gray-400">
+                  Choose a character and topic to begin your cinematic conversation
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-300">Character</label>
+                    <Input
+                      type="text"
+                      placeholder="e.g., Tyler Durden, Anton Chigurh, Hannibal Lecter..."
+                      value={character}
+                      onChange={(e) => setCharacter(e.target.value)}
+                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-300">Topic/Scene</label>
+                    <Input
+                      type="text"
+                      placeholder="e.g., the gas station scene, philosophy of chaos..."
+                      value={topic}
+                      onChange={(e) => setTopic(e.target.value)}
+                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400"
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handleStartVoiceScene}
+                  disabled={!character.trim() || !topic.trim() || startVoiceSceneMutation.isPending}
+                  className="w-full bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black font-bold py-3"
+                >
+                  {startVoiceSceneMutation.isPending ? "Starting Scene..." : "Begin VoiceScene"}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Popular Characters */}
+            <Card className="bg-gray-800/50 border-gray-700">
+              <CardHeader>
+                <CardTitle className="text-xl text-gray-200">Popular Characters</CardTitle>
+                <CardDescription className="text-gray-400">
+                  Quick-start with these iconic film characters
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {popularCharacters.map((char) => (
+                    <div
+                      key={char.name}
+                      onClick={() => handleQuickStart(char.name)}
+                      className="p-4 bg-gray-900/50 border border-gray-600 rounded-lg cursor-pointer hover:border-cinema-gold/50 hover:bg-gray-900/80 transition-all"
+                    >
+                      <h4 className="font-semibold text-cinema-gold mb-1">{char.name}</h4>
+                      <p className="text-xs text-gray-400 mb-2">{char.movie}</p>
+                      <p className="text-sm text-gray-300">{char.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        ) : (
+          /* Active Conversation */
+          <div className="max-w-4xl mx-auto space-y-6">
+            {/* Conversation History */}
+            <Card className="bg-gray-800/50 border-gray-700 min-h-[500px]">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-xl text-cinema-gold">
+                    VoiceScene with {character}
+                  </CardTitle>
+                  <Badge variant="outline" className="border-cinema-gold text-cinema-gold">
+                    Scene Active
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4 max-h-[400px] overflow-y-auto">
+                {conversation.map((message) => (
+                  <div key={message.id} className="space-y-2">
+                    {message.type === "scene" && (
+                      <div className="bg-gray-900/70 p-4 rounded-lg border-l-4 border-blue-500">
+                        <div className="flex items-center mb-2">
+                          <Camera className="h-4 w-4 text-blue-400 mr-2" />
+                          <span className="text-blue-400 font-semibold text-sm">Scene Setup</span>
+                        </div>
+                        <p className="text-gray-300 italic">{message.content}</p>
+                      </div>
+                    )}
+                    
+                    {message.type === "character" && (
+                      <div className="bg-cinema-gold/10 p-4 rounded-lg border-l-4 border-cinema-gold">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center">
+                            <Users className="h-4 w-4 text-cinema-gold mr-2" />
+                            <span className="text-cinema-gold font-semibold">{message.character}</span>
+                          </div>
+                          {message.audioUrl && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => playAudio(message.audioUrl!)}
+                              className="border-cinema-gold/30 hover:border-cinema-gold"
+                            >
+                              <Volume2 className="h-3 w-3" />
+                            </Button>
+                          )}
+                        </div>
+                        <p className="text-gray-200">{message.content}</p>
+                      </div>
+                    )}
+                    
+                    {message.type === "player" && (
+                      <div className="bg-gray-700/50 p-4 rounded-lg border-l-4 border-gray-500 ml-8">
+                        <div className="flex items-center mb-2">
+                          <MessageSquare className="h-4 w-4 text-gray-400 mr-2" />
+                          <span className="text-gray-400 font-semibold text-sm">You</span>
+                        </div>
+                        <p className="text-gray-200">{message.content}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Player Input */}
+            <Card className="bg-gray-800/50 border-gray-700">
+              <CardContent className="p-4">
+                <div className="flex gap-4">
+                  <div className="flex-1">
+                    <Textarea
+                      placeholder="Type your response or question..."
+                      value={playerMessage}
+                      onChange={(e) => setPlayerMessage(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), handleSendMessage())}
+                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 resize-none"
+                      rows={3}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      onClick={handleSendMessage}
+                      disabled={!playerMessage.trim() || continueConversationMutation.isPending}
+                      className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black"
+                    >
+                      Send
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={isRecording ? stopRecording : startRecording}
+                      className="border-gray-600 hover:border-cinema-gold"
+                    >
+                      {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Scene Controls */}
+            <div className="flex justify-center">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSceneActive(false);
+                  setConversation([]);
+                  setCharacter("");
+                  setTopic("");
+                }}
+                className="border-red-500/30 hover:border-red-500 text-red-400 hover:text-red-300"
+              >
+                End Scene
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Hidden Audio Element */}
+        <audio ref={audioRef} className="hidden" />
+      </div>
+    </div>
+  );
+}

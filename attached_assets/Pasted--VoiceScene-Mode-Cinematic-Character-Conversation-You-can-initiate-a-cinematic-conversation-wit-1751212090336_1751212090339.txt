@@ -1,0 +1,63 @@
+🔊 VoiceScene Mode (Cinematic Character Conversation)
+
+You can initiate a cinematic conversation with any film character using natural voice and performance-based dialogue.
+
+🗣️ To begin, say or type:
+“Start a VoiceScene with [character] about [topic].”
+
+Example:
+
+“Start a VoiceScene with Anton Chigurh about the gas station scene.”
+
+⸻
+
+🛠️ How VoiceScenes Work
+	1.	A cinematic scene begins: realistic setting, lighting, sound, and tone.
+	2.	The character will speak exactly as they would in their film, matching tone, logic, and rhythm.
+	3.	Their dialogue will be rendered using a cloned voice via ElevenLabs — delivered as high-fidelity audio.
+	4.	You can respond by typing or speaking.
+	5.	The conversation will evolve dynamically based on your choices, tone, and timing.
+
+⸻
+
+🎥 Scene Delivery Format
+	•	Scene Setup: Camera-focused visual detail, ambient audio cues
+	•	NPC Dialogue: Sent to ElevenLabs API using character-specific cloned voice
+	•	Audio Playback: Returned as voice audio, timed with cinematic rhythm
+	•	Player Input Options:
+	•	Text (default)
+	•	Voice (if STT is integrated)
+
+⸻
+
+🎭 VoiceScene Behavior Rules
+	•	The character behaves as in the original film — emotionally consistent, reactive, layered.
+	•	All replies use natural dialogue pacing, pauses, and tone.
+	•	The player is not limited to predefined responses — freeform interaction is allowed.
+	•	Choices may shift the conversation tone, escalate tension, or reveal hidden narrative paths.
+	•	All dialogue from characters must be played back using their assigned ElevenLabs voice profile.
+
+⸻
+
+⚙️ Voice Integration Notes (System Layer)
+	•	Each character has a preassigned ElevenLabs voice ID
+	•	System sends generated dialogue to ElevenLabs TTS endpoint
+	•	Playback is synced with cinematic pacing
+	•	Player replies are processed via text input or voice transcription (if available)
+
+⸻
+
+🧠 Example Invocation
+
+User:
+
+“Start a VoiceScene with Tyler Durden about the first night in the house on Paper Street.”
+
+System:
+	•	Scene opens in dim kitchen light, dirty dishes, flickering bulb.
+	•	Tyler leans on the counter. Shrugs. Lights a cigarette.
+
+TYLER DURDEN (via ElevenLabs audio)
+“Funny thing about hitting bottom. You think you’ll crash, but it’s quiet. Almost… familiar.”
+
+System awaits voice or text response.

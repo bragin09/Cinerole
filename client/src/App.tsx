@@ -20,6 +20,7 @@ import CreditsPage from "@/pages/credits";
 import Login from "@/pages/login";
 import Signup from "@/pages/signup";
 import AdminDashboard from "@/pages/admin-dashboard";
+import VoiceScene from "@/pages/voice-scene";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/voice-scene" component={VoiceScene} />
       <Route path="/api-integration" component={ApiIntegration} />
       <Route component={NotFound} />
     </Switch>

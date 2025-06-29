@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
-import { Bell, Wand2, Crown, Star, Zap, Coins, LogIn, LogOut, Shield } from "lucide-react";
+import { Bell, Wand2, Crown, Star, Zap, Coins, LogIn, LogOut, Shield, Volume2 } from "lucide-react";
 import { useGameStore } from "@/lib/store";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -16,6 +16,7 @@ export function Header() {
   const navigation = [
     { name: "Library", href: "/library" },
     { name: "Create Custom", href: "/custom-movie", icon: Wand2 },
+    { name: "VoiceScene", href: "/voice-scene", icon: Volume2 },
     { name: "My Stories", href: "/stories" },
     { name: "Credits", href: "/credits", icon: Coins },
     { name: "Login", href: "/login", icon: LogIn }

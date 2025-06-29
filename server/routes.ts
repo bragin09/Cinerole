@@ -3,6 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { aiStoryService } from "./ai-service";
+import { voiceSceneService } from "./voice-scene-service";
 import Stripe from "stripe";
 import bcrypt from "bcryptjs";
 import { 
@@ -879,6 +880,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Admin stats error:", error);
       res.status(500).json({ message: "Failed to fetch statistics" });
+    }
+  });
+
+  // VoiceScene API endpoints
+  app.post("/api/voice-scene/start", async (req, res) => {
+    try {
+      const { character, topic } = req.body;
+      
+      if (!character || !topic) {
+        return res.status(400).json({ message: "Character and topic are required" });
+      }
+
+      const result = await voiceSceneService.startVoiceScene({
+        character,
+        topic,
+        conversationHistory: []
+      });
+
+      res.json(result);
+    } catch (error: any) {
+      console.error("VoiceScene start error:", error);
+      res.status(500).json({ message: error.message || "Failed to start voice scene" });
+    }
+  });
+
+  app.post("/api/voice-scene/continue", async (req, res) => {
+    try {
+      const { character, topic, playerMessage, conversationHistory } = req.body;
+      
+      if (!character || !playerMessage) {
+        return res.status(400).json({ message: "Character and player message are required" });
+      }
+
+      const result = await voiceSceneService.continueConversation({
+        character,
+        topic,
+        playerMessage,
+        conversationHistory: conversationHistory || []
+      });
+
+      res.json(result);
+    } catch (error: any) {
+      console.error("VoiceScene continue error:", error);
+      res.status(500).json({ message: error.message || "Failed to continue conversation" });
     }
   });
 
