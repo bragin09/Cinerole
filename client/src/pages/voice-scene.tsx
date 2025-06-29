@@ -116,9 +116,21 @@ export default function VoiceScene() {
       // Auto-play character dialogue
       if (data.audioUrl) {
         playAudio(data.audioUrl);
+        // Auto-start listening after audio finishes
+        if (audioRef.current) {
+          audioRef.current.onended = () => {
+            setTimeout(() => {
+              if (speechSupported) startListening();
+            }, 1000);
+          };
+        }
       } else {
         // Use text-to-speech as fallback
         speakText(data.dialogue);
+        // Auto-start listening after speech ends
+        setTimeout(() => {
+          if (speechSupported) startListening();
+        }, data.dialogue.length * 50 + 1000); // Estimate speech time
       }
     }
   });
@@ -153,6 +165,13 @@ export default function VoiceScene() {
         console.log('Speech recognition result:', transcript);
         setPlayerMessage(transcript);
         setIsListening(false);
+        
+        // Auto-submit the recognized speech after a short delay
+        setTimeout(() => {
+          if (transcript.trim()) {
+            handleSendMessage(transcript.trim());
+          }
+        }, 500);
       };
       
       recognition.onerror = (event: any) => {
@@ -250,13 +269,14 @@ export default function VoiceScene() {
     });
   };
 
-  const handleSendMessage = () => {
-    if (!playerMessage.trim() || !sceneActive) return;
+  const handleSendMessage = (messageText?: string) => {
+    const textToSend = messageText || playerMessage.trim();
+    if (!textToSend || !sceneActive) return;
 
     const playerMsg: VoiceSceneMessage = {
       id: `player-${Date.now()}`,
       type: "player",
-      content: playerMessage.trim(),
+      content: textToSend,
       timestamp: new Date()
     };
 
@@ -265,11 +285,19 @@ export default function VoiceScene() {
     continueConversationMutation.mutate({
       character,
       topic,
-      playerMessage: playerMessage.trim(),
+      playerMessage: textToSend,
       conversationHistory: [...conversation, playerMsg]
     });
 
     setPlayerMessage("");
+  };
+
+  const handleSendButtonClick = () => handleSendMessage();
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
   };
 
   const handleQuickStart = (charName: string) => {
@@ -460,9 +488,9 @@ export default function VoiceScene() {
                               variant="outline"
                               onClick={() => speakText(message.content)}
                               disabled={currentlyPlaying === message.content}
-                              className="border-cinema-gold/30 hover:border-cinema-gold"
+                              className="border-cinema-gold/30 hover:border-cinema-gold text-cinema-gold hover:text-cinema-gold"
                             >
-                              {currentlyPlaying === message.content ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                              {currentlyPlaying === message.content ? <Pause className="h-3 w-3 text-cinema-gold" /> : <Play className="h-3 w-3 text-cinema-gold" />}
                             </Button>
                           </div>
                         </div>
@@ -501,14 +529,14 @@ export default function VoiceScene() {
                       placeholder={speechSupported ? "Type your response or use the microphone..." : "Type your response or question..."}
                       value={playerMessage}
                       onChange={(e) => setPlayerMessage(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), handleSendMessage())}
+                      onKeyDown={handleKeyPress}
                       className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 resize-none"
                       rows={3}
                     />
                   </div>
                   <div className="flex flex-col gap-2">
                     <Button
-                      onClick={handleSendMessage}
+                      onClick={handleSendButtonClick}
                       disabled={!playerMessage.trim() || continueConversationMutation.isPending}
                       className="bg-cinema-gold hover:bg-cinema-gold/80 text-cinema-black"
                     >
