@@ -855,7 +855,7 @@ export default function VoiceScene() {
                         {popularCharacters.find(c => c.name === character)?.movie || "Interactive Conversation"}
                         {isAmbientEnabled && (
                           <span className="ml-2 text-xs" style={{ color: '#DAA520' }}>
-                            • Elephant Graveyard 🎵 (80% volume)
+                            • Elephant Graveyard 🎵 (20% volume - subtle)
                           </span>
                         )}
                       </p>

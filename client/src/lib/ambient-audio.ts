@@ -152,28 +152,31 @@ class AmbientAudioManager {
   }
 
   private generateGraveyardWind(data: Float32Array, sampleRate: number) {
-    // Realistic wind sound using filtered white noise
+    // Subtle, realistic wind sound - much quieter and more atmospheric
     for (let i = 0; i < data.length; i++) {
       const time = i / sampleRate;
       let sample = 0;
       
-      // White noise base for wind texture
-      let noise = (Math.random() - 0.5) * 2;
+      // Very gentle white noise base - much softer
+      let noise = (Math.random() - 0.5) * 0.3;
       
-      // Low-pass filter simulation for wind character
-      // Apply multiple noise layers with different frequencies
-      sample += noise * 0.8;
-      sample += noise * Math.sin(time * 0.1) * 0.6; // Slow wind gusts
-      sample += noise * Math.sin(time * 0.3) * 0.4; // Medium gusts
+      // Soft low-frequency rumble for distant wind
+      sample += Math.sin(time * 2 * Math.PI * 30) * 0.1;
+      sample += Math.sin(time * 2 * Math.PI * 45) * 0.08;
       
-      // Add some periodic gusting
-      const gustStrength = 0.5 + 0.5 * Math.sin(time * 0.2) * Math.sin(time * 0.07);
+      // Gentle noise modulation for wind texture
+      sample += noise * 0.15 * (0.8 + 0.2 * Math.sin(time * 0.2));
+      
+      // Very subtle gusting - barely noticeable
+      const gustStrength = 0.9 + 0.1 * Math.sin(time * 0.1);
       sample *= gustStrength;
       
-      // Gentle high-frequency whistle for eerie effect
-      sample += Math.sin(time * 2 * Math.PI * 800) * 0.15 * Math.abs(Math.sin(time * 0.4));
+      // Occasional very soft whistle
+      if (Math.random() < 0.0005) {
+        sample += Math.sin(time * 2 * Math.PI * 400) * 0.05 * Math.exp(-((time % 2) * 3));
+      }
       
-      data[i] = sample * 0.6;
+      data[i] = sample * 0.15; // Much quieter overall
     }
   }
 
@@ -509,7 +512,7 @@ export const sceneAudioProfiles: SceneAudioProfile[] = [
         id: "graveyard_wind",
         name: "Eerie Graveyard Wind",
         url: "", // Generated synthetically
-        volume: 0.8,
+        volume: 0.2,
         loop: true,
         fadeInDuration: 2,
         fadeOutDuration: 2
