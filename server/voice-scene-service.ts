@@ -173,7 +173,7 @@ const characterProfiles: Record<string, CharacterProfile> = {
   "scar (russian)": {
     name: "Scar (Russian)",
     movie: "The Lion King",
-    voiceId: "n0mdoWy782rq4TsEXs6p",
+    voiceId: "pMsXgVXv3BLzUgSXRplE",  // Try a different voice for more authentic Russian
     personality: "Хитрый, ревнивый, манипулятивный лев с аристократическими манерами и глубокой обидой, но удивительно понятный, когда его застают врасплох",
     speakingStyle: "Театральный, но удивительно небрежный, саркастичный с естественными паузами, красноречивый, но использует сокращения, когда честен, драматический стиль смешанный с искренними моментами",
     motivations: "Захватить трон и устранить тех, кто стоит на его пути, движимый ревностью к Муфасе, но иногда проявляет уязвимость в отношении своих выборов",
@@ -855,11 +855,20 @@ OUTPUT: Natural conversation, NO character name prefixes, keep ${profile.name} p
   }
 
   private async generateAudio(text: string, voiceId?: string): Promise<string | undefined> {
+    // Detect if text contains Russian characters
+    const hasRussianText = /[а-яё]/i.test(text);
+    
+    // For Russian text, skip ElevenLabs and use browser speech synthesis for authentic pronunciation
+    if (hasRussianText) {
+      console.log('[RUSSIAN_VOICE] Russian text detected - using browser speech synthesis for authentic pronunciation');
+      return undefined; // This will trigger browser speech synthesis on frontend
+    }
+
     if (!process.env.ELEVENLABS_API_KEY || !voiceId) {
       console.log(`[AUDIO PLACEHOLDER] Would generate audio for: "${text}" using voice: ${voiceId}`);
       return undefined;
     }
-
+    
     try {
       // Chunk text if it's too long (ElevenLabs has character limits)
       const textChunks = this.chunkText(text, 2500);
@@ -893,7 +902,7 @@ OUTPUT: Natural conversation, NO character name prefixes, keep ${profile.name} p
         }),
         body: JSON.stringify({
           text: text,
-          model_id: 'eleven_monolingual_v1',
+          model_id: 'eleven_multilingual_v2',  // Use multilingual model for Russian
           voice_settings: {
             stability: 0.5,
             similarity_boost: 0.5
