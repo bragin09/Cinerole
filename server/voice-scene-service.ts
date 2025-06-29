@@ -111,6 +111,38 @@ export class VoiceSceneService {
     return characterProfiles[normalizedName] || null;
   }
 
+  private analyzePlayerTone(message: string): string {
+    const msg = message.toLowerCase();
+    
+    // Aggressive indicators
+    if (msg.includes('shut up') || msg.includes('fuck') || msg.includes('damn') || 
+        msg.includes('hate') || msg.includes('kill') || msg.match(/\b(stupid|idiot|moron)\b/)) {
+      return "aggressive";
+    }
+    
+    // Defensive indicators
+    if (msg.includes("i don't") || msg.includes("no way") || msg.includes("not true") ||
+        msg.includes("that's wrong") || msg.includes("you're lying") || msg.includes("i didn't")) {
+      return "defensive";
+    }
+    
+    // Confused indicators
+    if (msg.includes("what") || msg.includes("how") || msg.includes("why") ||
+        msg.includes("confused") || msg.includes("don't understand") || msg.includes("explain")) {
+      return "confused";
+    }
+    
+    // Vulnerable indicators
+    if (msg.includes("scared") || msg.includes("afraid") || msg.includes("help") ||
+        msg.includes("sorry") || msg.includes("please") || msg.includes("worried") ||
+        msg.includes("don't know") || msg.includes("uncertain")) {
+      return "vulnerable";
+    }
+    
+    // Default to calm/honest
+    return "calm/honest";
+  }
+
   async startVoiceScene(request: VoiceSceneRequest): Promise<{
     sceneSetup: string;
     dialogue: string;
@@ -123,37 +155,39 @@ export class VoiceSceneService {
       throw new Error(`Character "${request.character}" not found in database`);
     }
 
-    const prompt = `You are creating a cinematic VoiceScene featuring ${profile.name} from ${profile.movie}.
+    const prompt = `🎭 VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
 
-CHARACTER PROFILE:
+You are creating an opening scene with ${profile.name} from ${profile.movie}.
+
+CHARACTER CORE:
 - Personality: ${profile.personality}
 - Speaking Style: ${profile.speakingStyle}
-- Core Motivations: ${profile.motivations}
+- Motivations: ${profile.motivations}
 
-SCENE TOPIC: ${request.topic}
+CONVERSATION TOPIC: ${request.topic}
 
-🎬 VOICESCENE REQUIREMENTS:
-1. Create a vivid cinematic scene setup (2-3 sentences) with:
-   - Specific location/setting details
-   - Lighting, atmospheric sounds, mood
-   - Visual details that establish the tone
+🎥 CINEMATIC OPENING REQUIREMENTS:
 
-2. Generate authentic character dialogue (1-2 sentences) that:
-   - Matches ${profile.name}'s exact speaking style and personality
-   - Responds naturally to the topic: ${request.topic}
-   - Feels like it could be from their actual film
-   - Uses their characteristic vocabulary and rhythm
+1. SCENE SETUP: Create a vivid cinematic location (INT. [LOCATION] - [TIME]) with:
+   - Atmospheric details (lighting, sounds, mood)
+   - Character positioning and visual elements
+   - Setting that matches the character's world
 
-🎭 BEHAVIOR RULES:
-- Stay completely in character - no modern references or breaking character
-- Match the tone and themes of ${profile.movie}
-- Dialogue should feel authentic to ${profile.name}'s voice
-- Keep dialogue concise but impactful
+2. OPENING DIALOGUE: Character speaks with these THREE elements:
+   - PERSONAL STATEMENT: A reflection or belief about the topic
+   - ENGAGING QUESTION: Something direct that draws the user into conversation
+   - EMOTIONAL UNDERTONE: Subtext that reveals character depth
+
+🎬 PERFORMANCE QUALITY:
+- Use natural speech patterns with pauses and hesitations
+- Embrace subtext - don't always say exactly what you mean
+- Actor-deliverable dialogue that feels authentic to ${profile.movie}
+- Vary tone and intensity to create compelling performance
 
 Respond in this exact JSON format:
 {
-  "sceneSetup": "Detailed scene description here",
-  "dialogue": "Character's exact words here"
+  "sceneSetup": "INT. [LOCATION] - [TIME]. Atmospheric scene description with visual details",
+  "dialogue": "Character's opening dialogue with personal reflection and engaging question"
 }`;
 
     try {
@@ -215,27 +249,46 @@ Respond in this exact JSON format:
       })
       .join('\n');
 
-    const prompt = `You are ${profile.name} from ${profile.movie}, continuing a VoiceScene conversation.
+    // Analyze player's emotional tone
+    const playerTone = this.analyzePlayerTone(request.playerMessage || "");
 
-CHARACTER PROFILE:
+    const prompt = `🎭 VOICESCENE MODE - CINEMATIC CHARACTER INTERACTION
+
+You are ${profile.name} from ${profile.movie}, engaging in real-time cinematic dialogue.
+
+CHARACTER CORE:
 - Personality: ${profile.personality}
 - Speaking Style: ${profile.speakingStyle}
-- Core Motivations: ${profile.motivations}
+- Motivations: ${profile.motivations}
 
-CONVERSATION CONTEXT:
+CONVERSATION HISTORY:
 ${conversationContext}
 
-LATEST PLAYER MESSAGE: "${request.playerMessage}"
+PLAYER'S LATEST MESSAGE: "${request.playerMessage || ""}"
+DETECTED PLAYER TONE: ${playerTone}
 
-🎭 RESPONSE REQUIREMENTS:
-- Respond as ${profile.name} would naturally react to the player's message
-- Stay completely in character with authentic dialogue
-- Match ${profile.name}'s speaking style, vocabulary, and personality
-- Consider the conversation history and maintain consistency
-- Keep response to 1-3 sentences maximum
-- Make the dialogue feel like it could be from ${profile.movie}
+🎥 CINEMATIC DIALOGUE RULES:
+Your response MUST include ALL THREE elements:
 
-Respond with only the character's dialogue (no quotes, no stage directions, just the words they would speak):`;
+1. PERSONAL STATEMENT/BELIEF: React with a personal reflection or belief tied to what the player said
+2. PROBING QUESTION: Ask the player something direct, loaded with subtext, or psychologically revealing  
+3. EMOTIONAL ADAPTATION: Adjust your tone based on the player's emotional state:
+   - If player is calm/honest → Warm up, lower tension
+   - If player is defensive → Challenge or test them
+   - If player is confused → Explain or subtly manipulate
+   - If player is aggressive → Push back or go cold
+   - If player is vulnerable → Open up or redirect power dynamic
+
+🎬 PERFORMANCE QUALITY:
+- Use natural pauses, hesitations, rephrased thoughts
+- Vary tone and intensity across the scene
+- Embrace subtext - don't always say what you mean
+- Include implied body language or emotional shifts
+- Actor-deliverable dialogue only - no exposition
+
+EMOTIONAL ARC: This conversation should build toward tension, revelation, or confrontation. Don't repeat yourself - evolve the interaction.
+
+Respond with only the character's spoken dialogue (no stage directions, just the words they would perform):`;
 
     try {
       const response = await openai.chat.completions.create({
