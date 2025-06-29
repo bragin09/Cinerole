@@ -233,27 +233,33 @@ export default function VoiceScene() {
 
   const playAudio = (audioUrl: string) => {
     if (audioRef.current) {
+      // Stop speech recognition immediately when audio starts
+      if (isListening && recognitionRef.current) {
+        console.log('Stopping speech recognition to prevent audio feedback');
+        recognitionRef.current.stop();
+        setIsListening(false);
+      }
+
       audioRef.current.src = audioUrl;
       audioRef.current.volume = 0.8;
       setCurrentlyPlaying(audioUrl);
 
-      if (!isListening) {
-        audioRef.current.onended = () => {
-          setCurrentlyPlaying(null);
-          // Auto-restart listening after character speaks
-          if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
-            setTimeout(() => {
-              console.log('Auto-restarting listening after character speaks');
-              startListening();
-            }, 500);
-          }
-        };
+      audioRef.current.onended = () => {
+        console.log('Character audio ended, clearing currently playing');
+        setCurrentlyPlaying(null);
+        // Wait longer before restarting to prevent feedback
+        if (sceneActive && speechSupported && !isListening) {
+          setTimeout(() => {
+            console.log('Auto-restarting listening after character audio ended');
+            startListening();
+          }, 1500); // Increased delay to prevent feedback
+        }
+      };
 
-        audioRef.current.onerror = (e) => {
-          console.error('Audio playback error:', e);
-          setCurrentlyPlaying(null);
-        };
-      }
+      audioRef.current.onerror = (e) => {
+        console.error('Audio playback error:', e);
+        setCurrentlyPlaying(null);
+      };
 
       audioRef.current.play().catch(error => {
         console.error('Audio setup error:', error);
@@ -305,13 +311,14 @@ export default function VoiceScene() {
       setCurrentlyPlaying(text);
 
       utterance.onend = () => {
+        console.log('TTS ended, clearing currently playing');
         setCurrentlyPlaying(null);
-        // Auto-restart listening after TTS
+        // Wait longer before restarting to prevent feedback
         if (sceneActive && speechSupported && !isListening) {
           setTimeout(() => {
-            console.log('Auto-restarting listening after TTS');
+            console.log('Auto-restarting listening after TTS ended');
             startListening();
-          }, 800);
+          }, 1500); // Increased delay to prevent feedback
         }
       };
 
@@ -414,12 +421,15 @@ export default function VoiceScene() {
         console.log('Speech recognition ended');
         setIsListening(false);
         
-        // Auto-restart if scene is active and no current playback
+        // Only auto-restart if no audio is currently playing and scene is active
         if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
-          console.log('Scene is active, starting voice detection');
+          console.log('Scene is active, no audio playing - restarting voice detection');
           setTimeout(() => {
-            startListening();
-          }, 100);
+            // Double-check that no audio started playing during the timeout
+            if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
+              startListening();
+            }
+          }, 300);
         }
       };
 
@@ -428,6 +438,7 @@ export default function VoiceScene() {
   };
 
   const startListening = () => {
+    // Enhanced checks to prevent audio feedback
     if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
       try {
         console.log('Starting speech recognition...');
@@ -444,13 +455,29 @@ export default function VoiceScene() {
         console.error('Error starting speech recognition:', error);
         setIsListening(false);
         
-        // Retry after short delay
-        setTimeout(() => {
-          console.log('Scene is active, starting voice detection');
-          if (sceneActive && speechSupported && !isListening) {
-            startListening();
-          }
-        }, 1000);
+        // Only retry if no audio is playing and scene is still active
+        if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
+          setTimeout(() => {
+            console.log('Retrying speech recognition after error');
+            if (sceneActive && speechSupported && !isListening && !currentlyPlaying) {
+              startListening();
+            }
+          }, 2000); // Longer delay for error retry
+        }
+      }
+    } else {
+      // Log why we're not starting speech recognition
+      if (currentlyPlaying) {
+        console.log('Not starting speech recognition - audio currently playing');
+      }
+      if (isListening) {
+        console.log('Not starting speech recognition - already listening');
+      }
+      if (!sceneActive) {
+        console.log('Not starting speech recognition - scene not active');
+      }
+      if (!speechSupported) {
+        console.log('Not starting speech recognition - speech not supported');
       }
     }
   };
