@@ -39,83 +39,92 @@ const popularCharacters = [
 
 // Character headshot icons with detailed SVG representations
 const getCharacterHeadshot = (characterName: string) => {
-  // Scar - Lion King villain with authentic 1994 Disney styling
+  // Scar - Lion King villain with exact Disney reference styling
   if (characterName === "Scar") {
     return (
       <div className="w-10 h-10 rounded-full border-2 border-orange-500 overflow-hidden shadow-lg bg-gradient-to-b from-orange-800 to-orange-900">
         <svg viewBox="0 0 40 40" className="w-full h-full">
-          {/* Classic Disney-style gradient definitions */}
+          {/* Reference-matched gradient definitions */}
           <defs>
-            <radialGradient id="scarFaceClassic" cx="45%" cy="40%" r="65%">
-              <stop offset="0%" stopColor="#DAA520" />
-              <stop offset="50%" stopColor="#B8860B" />
-              <stop offset="100%" stopColor="#8B7355" />
+            <radialGradient id="scarFaceRef" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stopColor="#E6A532" />
+              <stop offset="60%" stopColor="#D2691E" />
+              <stop offset="100%" stopColor="#A0522D" />
             </radialGradient>
-            <linearGradient id="scarManeClassic" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#2C2C2C" />
-              <stop offset="50%" stopColor="#1C1C1C" />
-              <stop offset="100%" stopColor="#0C0C0C" />
+            <linearGradient id="scarManeRef" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#1F1F1F" />
+              <stop offset="50%" stopColor="#0F0F0F" />
+              <stop offset="100%" stopColor="#000000" />
             </linearGradient>
-            <radialGradient id="scarEyeClassic" cx="50%" cy="40%" r="70%">
-              <stop offset="0%" stopColor="#7FFF00" />
-              <stop offset="70%" stopColor="#32CD32" />
+            <radialGradient id="scarEyeRef" cx="40%" cy="35%" r="75%">
+              <stop offset="0%" stopColor="#90EE90" />
+              <stop offset="50%" stopColor="#32CD32" />
               <stop offset="100%" stopColor="#228B22" />
+            </radialGradient>
+            <radialGradient id="scarSnoutRef" cx="50%" cy="30%" r="70%">
+              <stop offset="0%" stopColor="#F4A460" />
+              <stop offset="100%" stopColor="#D2691E" />
             </radialGradient>
           </defs>
           
-          {/* Classic Disney black mane - wild and unkempt */}
-          <path d="M 1,8 Q 4,2 10,4 Q 15,1 20,3 Q 25,1 30,4 Q 36,2 39,8 Q 40,16 37,24 Q 33,28 28,26 Q 24,28 20,27 Q 16,28 12,26 Q 7,28 3,24 Q 0,16 1,8 Z" fill="url(#scarManeClassic)" />
+          {/* Reference-accurate black mane with wild texture */}
+          <path d="M 0,6 Q 3,1 8,3 Q 12,0 16,2 Q 20,0 24,2 Q 28,0 32,3 Q 37,1 40,6 Q 40,14 38,22 Q 35,28 30,26 Q 26,29 20,28 Q 14,29 10,26 Q 5,28 2,22 Q 0,14 0,6 Z" fill="url(#scarManeRef)" />
           
-          {/* Mane texture - scraggly Disney style */}
-          <path d="M 3,10 Q 8,6 13,8 Q 18,5 22,7 Q 26,5 31,8 Q 36,6 37,12 Q 38,18 35,22 Q 30,24 25,22 Q 20,23 15,22 Q 10,24 5,22 Q 2,18 3,10 Z" fill="#141414" opacity="0.7" />
+          {/* Mane detail layers for authentic texture */}
+          <path d="M 2,8 Q 6,4 10,6 Q 14,3 18,5 Q 22,3 26,5 Q 30,3 34,6 Q 38,4 38,10 Q 37,18 34,22 Q 28,25 22,23 Q 18,25 12,23 Q 6,25 4,22 Q 1,18 2,8 Z" fill="#0A0A0A" opacity="0.8" />
           
-          {/* Classic Disney face shape */}
-          <ellipse cx="20" cy="22" rx="12" ry="10.5" fill="url(#scarFaceClassic)" />
+          {/* Reference-accurate face shape and proportions */}
+          <ellipse cx="20" cy="21.5" rx="11.5" ry="10" fill="url(#scarFaceRef)" />
           
-          {/* Subtle face shading */}
-          <ellipse cx="18.5" cy="24" rx="9" ry="7" fill="#A0522D" opacity="0.25" />
+          {/* Face shading to match reference depth */}
+          <ellipse cx="19" cy="23" rx="8.5" ry="7" fill="#B8860B" opacity="0.3" />
           
-          {/* Iconic Disney-style green eyes */}
-          <ellipse cx="16" cy="17.5" rx="3" ry="2.8" fill="url(#scarEyeClassic)" />
-          <ellipse cx="24" cy="17.5" rx="3" ry="2.8" fill="url(#scarEyeClassic)" />
+          {/* Distinctive narrow green eyes from reference */}
+          <ellipse cx="16" cy="17" rx="2.8" ry="2.5" fill="url(#scarEyeRef)" />
+          <ellipse cx="24" cy="17" rx="2.8" ry="2.5" fill="url(#scarEyeRef)" />
           
-          {/* Classic animated pupils */}
-          <ellipse cx="16" cy="18" rx="1.3" ry="2" fill="#000" />
-          <ellipse cx="24" cy="18" rx="1.3" ry="2" fill="#000" />
+          {/* Reference-style pupils with calculating look */}
+          <ellipse cx="16" cy="17.5" rx="1.2" ry="1.8" fill="#000" />
+          <ellipse cx="24" cy="17.5" rx="1.2" ry="1.8" fill="#000" />
           
-          {/* Disney-style eye shine */}
-          <ellipse cx="15.5" cy="17" rx="0.6" ry="0.8" fill="#FFFFFF" />
-          <ellipse cx="24.5" cy="17" rx="0.6" ry="0.8" fill="#FFFFFF" />
+          {/* Classic Disney eye highlights */}
+          <ellipse cx="15.3" cy="16.5" rx="0.5" ry="0.7" fill="#FFFFFF" />
+          <ellipse cx="24.7" cy="16.5" rx="0.5" ry="0.7" fill="#FFFFFF" />
           
-          {/* The iconic scar - classic Disney proportions */}
-          <path d="M 12,13 L 14,16 L 16,19 L 18,22" stroke="#654321" strokeWidth="2.8" strokeLinecap="round" />
-          <path d="M 11.7,12.7 L 13.7,15.7 L 15.7,18.7 L 17.7,21.7" stroke="#8B4513" strokeWidth="1.8" strokeLinecap="round" />
+          {/* The signature scar - exact reference positioning */}
+          <path d="M 11.5,12.5 L 13.5,15.5 L 15.5,18.5 L 17.5,21.5" stroke="#654321" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M 11.2,12.2 L 13.2,15.2 L 15.2,18.2 L 17.2,21.2" stroke="#8B4513" strokeWidth="1.5" strokeLinecap="round" />
           
-          {/* Disney-style snout */}
-          <ellipse cx="20" cy="26" rx="3.8" ry="3.2" fill="#CD853F" />
-          <ellipse cx="20" cy="25" rx="3" ry="2.5" fill="#DAA520" />
+          {/* Reference-accurate snout with orange tones */}
+          <ellipse cx="20" cy="25.5" rx="3.5" ry="3" fill="url(#scarSnoutRef)" />
+          <ellipse cx="20" cy="24.5" rx="2.8" ry="2.3" fill="#E6A532" />
           
-          {/* Classic black nose */}
-          <ellipse cx="20" cy="24.5" rx="1.8" ry="1.3" fill="#1C1C1C" />
-          <ellipse cx="19.5" cy="24.2" rx="0.3" ry="0.5" fill="#000" />
-          <ellipse cx="20.5" cy="24.2" rx="0.3" ry="0.5" fill="#000" />
+          {/* Classic Disney black nose */}
+          <ellipse cx="20" cy="24" rx="1.6" ry="1.2" fill="#1A1A1A" />
+          <ellipse cx="19.4" cy="23.8" rx="0.3" ry="0.4" fill="#000" />
+          <ellipse cx="20.6" cy="23.8" rx="0.3" ry="0.4" fill="#000" />
           
-          {/* Scar's characteristic smirk */}
-          <path d="M 17,27.5 Q 19,29 21,28.5 Q 22.5,28.7 24,27.5" stroke="#654321" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          {/* Reference-style villainous smirk */}
+          <path d="M 16.5,27 Q 18.5,28.5 20.5,28 Q 22,28.2 23.5,27" stroke="#654321" strokeWidth="1.4" fill="none" strokeLinecap="round" />
           
-          {/* Classic Disney facial structure */}
-          <ellipse cx="14" cy="23.5" rx="2" ry="1.8" fill="#B8860B" opacity="0.4" />
-          <ellipse cx="26" cy="23.5" rx="2" ry="1.8" fill="#B8860B" opacity="0.4" />
+          {/* Teeth showing in smirk */}
+          <rect x="18.5" y="27.5" width="0.8" height="1.2" fill="#FFFFFF" rx="0.2" />
+          <rect x="20" y="27.5" width="0.8" height="1.2" fill="#FFFFFF" rx="0.2" />
+          <rect x="21.5" y="27.5" width="0.8" height="1.2" fill="#FFFFFF" rx="0.2" />
           
-          {/* Disney-style whisker spots */}
-          <circle cx="13" cy="25" r="0.9" fill="#8B7355" opacity="0.7" />
-          <circle cx="27" cy="25" r="0.9" fill="#8B7355" opacity="0.7" />
-          <circle cx="12" cy="27" r="0.6" fill="#8B7355" opacity="0.5" />
-          <circle cx="28" cy="27" r="0.6" fill="#8B7355" opacity="0.5" />
+          {/* Reference facial structure */}
+          <ellipse cx="14" cy="23" rx="1.8" ry="1.5" fill="#D2691E" opacity="0.4" />
+          <ellipse cx="26" cy="23" rx="1.8" ry="1.5" fill="#D2691E" opacity="0.4" />
           
-          {/* Additional Disney-style facial definition */}
-          <path d="M 14,20 Q 16,21 18,20" stroke="#A0522D" strokeWidth="0.8" fill="none" opacity="0.6" />
-          <path d="M 22,20 Q 24,21 26,20" stroke="#A0522D" strokeWidth="0.8" fill="none" opacity="0.6" />
+          {/* Whisker marks matching reference */}
+          <circle cx="12.5" cy="24.5" r="0.7" fill="#A0522D" opacity="0.6" />
+          <circle cx="27.5" cy="24.5" r="0.7" fill="#A0522D" opacity="0.6" />
+          <circle cx="11.5" cy="26.5" r="0.5" fill="#A0522D" opacity="0.4" />
+          <circle cx="28.5" cy="26.5" r="0.5" fill="#A0522D" opacity="0.4" />
+          
+          {/* Eye brow definition for villainous expression */}
+          <path d="M 13,15 Q 15.5,14 18,15" stroke="#8B4513" strokeWidth="1" fill="none" opacity="0.7" />
+          <path d="M 22,15 Q 24.5,14 27,15" stroke="#8B4513" strokeWidth="1" fill="none" opacity="0.7" />
         </svg>
       </div>
     );
