@@ -40,17 +40,12 @@ const popularCharacters = [
 
 // Character headshot icons with detailed SVG representations
 const getCharacterHeadshot = (characterName: string) => {
-  // Scar - Lion King villain with raw dramatic artwork
+  // Scar - Lion King villain with dramatic styling
   if (characterName === "Scar") {
     return (
-      <div 
-        className="w-10 h-10 rounded-full border-2 border-yellow-500 overflow-hidden shadow-xl bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: `url('/attached_assets/Снимок экрана 2025-06-29 в 1.08.50 PM_1751227733981.png')`,
-          backgroundPosition: 'center 20%', // Focus on the eyes area
-          backgroundSize: '140%' // Zoom in slightly to fill the circle better
-        }}
-      />
+      <div className="w-10 h-10 rounded-full border-2 border-yellow-500 overflow-hidden shadow-xl bg-gradient-to-br from-red-900 via-orange-800 to-yellow-600 flex items-center justify-center">
+        <div className="text-yellow-400 font-bold text-lg">S</div>
+      </div>
     );
   }
 
@@ -689,11 +684,13 @@ export default function VoiceScene() {
           ambientAudioManager.playAmbient(sound);
         });
         console.log(`[AMBIENT_AUDIO] Started ambient for ${character} in ${profile.location}`);
+        console.log(`[AMBIENT_AUDIO] User should now hear: ${profile.ambientSounds.map(s => s.name).join(', ')}`);
       }
     } else if (!sceneActive) {
       // Stop all ambient when scene ends
       ambientAudioManager.stopAllAmbient();
       setCurrentAudioProfile(null);
+      console.log('[AMBIENT_AUDIO] All ambient audio stopped');
     }
   }, [sceneActive, character, isAmbientEnabled]);
 
@@ -856,9 +853,9 @@ export default function VoiceScene() {
                       </CardTitle>
                       <p className="text-sm text-gray-400 mt-1">
                         {popularCharacters.find(c => c.name === character)?.movie || "Interactive Conversation"}
-                        {currentAudioProfile && (
+                        {currentAudioProfile && isAmbientEnabled && (
                           <span className="ml-2 text-xs text-cinema-gold/70">
-                            • {currentAudioProfile.location}
+                            • {currentAudioProfile.location} 🎵
                           </span>
                         )}
                       </p>
@@ -916,7 +913,7 @@ export default function VoiceScene() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => playAudio(message.audioUrl!)}
-                                className="border-cinema-gold/30 hover:border-cinema-gold"
+                                className="border-cinema-gold/30 hover:border-cinema-gold text-cinema-gold hover:text-cinema-gold"
                               >
                                 <Volume2 className="h-3 w-3" />
                               </Button>
