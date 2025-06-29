@@ -98,7 +98,7 @@ const characterProfiles: Record<string, CharacterProfile> = {
   "scar": {
     name: "Scar",
     movie: "The Lion King",
-    voiceId: "voice_scar_lion_king",
+    voiceId: "SWRucCUBeobaGYc6aFws",
     personality: "Cunning, jealous, manipulative lion with aristocratic bearing and deep resentment",
     speakingStyle: "Theatrical, sarcastic, eloquent with dark wit and dramatic flair",
     motivations: "To claim the throne and eliminate those who stand in his way, driven by jealousy of Mufasa"
