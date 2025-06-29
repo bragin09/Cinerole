@@ -40,112 +40,17 @@ const popularCharacters = [
 
 // Character headshot icons with detailed SVG representations
 const getCharacterHeadshot = (characterName: string) => {
-  // Scar - Lion King villain with dramatic artistic styling
+  // Scar - Lion King villain with raw dramatic artwork
   if (characterName === "Scar") {
     return (
-      <div className="w-10 h-10 rounded-full border-2 border-red-600 overflow-hidden shadow-xl bg-gradient-to-b from-red-900 to-black">
-        <svg viewBox="0 0 40 40" className="w-full h-full">
-          {/* Dramatic artistic gradient definitions */}
-          <defs>
-            <radialGradient id="scarFaceDramatic" cx="50%" cy="40%" r="70%">
-              <stop offset="0%" stopColor="#8B0000" />
-              <stop offset="40%" stopColor="#B22222" />
-              <stop offset="80%" stopColor="#8B0000" />
-              <stop offset="100%" stopColor="#2F0000" />
-            </radialGradient>
-            <radialGradient id="scarManeDramatic" cx="50%" cy="30%" r="80%">
-              <stop offset="0%" stopColor="#000000" />
-              <stop offset="30%" stopColor="#1C1C1C" />
-              <stop offset="70%" stopColor="#0A0A0A" />
-              <stop offset="100%" stopColor="#000000" />
-            </radialGradient>
-            <radialGradient id="scarEyeDramatic" cx="50%" cy="40%" r="60%">
-              <stop offset="0%" stopColor="#FFD700" />
-              <stop offset="50%" stopColor="#FFA500" />
-              <stop offset="100%" stopColor="#FF8C00" />
-            </radialGradient>
-            <radialGradient id="scarSnoutDramatic" cx="50%" cy="30%" r="80%">
-              <stop offset="0%" stopColor="#DC143C" />
-              <stop offset="100%" stopColor="#8B0000" />
-            </radialGradient>
-            <filter id="scarGlow">
-              <feGaussianBlur stdDeviation="1" result="coloredBlur"/>
-              <feMerge> 
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/> 
-              </feMerge>
-            </filter>
-          </defs>
-          
-          {/* Dark dramatic background */}
-          <circle cx="20" cy="20" r="20" fill="#0A0A0A" />
-          
-          {/* Dramatic black mane with depth */}
-          <path d="M 0,4 Q 4,0 10,2 Q 15,-1 20,1 Q 25,-1 30,2 Q 36,0 40,4 Q 40,12 38,20 Q 36,28 32,30 Q 28,32 24,30 Q 20,32 16,30 Q 12,32 8,30 Q 4,28 2,20 Q 0,12 0,4 Z" fill="url(#scarManeDramatic)" />
-          
-          {/* Mane texture layers for dramatic depth */}
-          <path d="M 2,6 Q 6,2 12,4 Q 16,1 20,3 Q 24,1 28,4 Q 34,2 38,6 Q 39,14 36,22 Q 32,26 28,24 Q 24,27 20,26 Q 16,27 12,24 Q 8,26 4,22 Q 1,14 2,6 Z" fill="#1A1A1A" opacity="0.7" />
-          <path d="M 4,8 Q 8,5 14,7 Q 18,4 22,6 Q 26,4 32,7 Q 36,5 36,11 Q 35,17 32,20 Q 28,22 24,20 Q 20,21 16,20 Q 12,22 8,20 Q 5,17 4,11 Q 4,8 4,8 Z" fill="#0F0F0F" opacity="0.5" />
-          
-          {/* Dramatic face with dark red tones */}
-          <ellipse cx="20" cy="22" rx="12" ry="11" fill="url(#scarFaceDramatic)" />
-          
-          {/* Shadow depth for dramatic effect */}
-          <ellipse cx="18.5" cy="24" rx="9" ry="8" fill="#2F0000" opacity="0.6" />
-          
-          {/* Intense glowing yellow eyes */}
-          <ellipse cx="16" cy="17.5" rx="3.2" ry="3" fill="url(#scarEyeDramatic)" filter="url(#scarGlow)" />
-          <ellipse cx="24" cy="17.5" rx="3.2" ry="3" fill="url(#scarEyeDramatic)" filter="url(#scarGlow)" />
-          
-          {/* Eye glow effect */}
-          <ellipse cx="16" cy="17.5" rx="4" ry="3.5" fill="#FFD700" opacity="0.3" />
-          <ellipse cx="24" cy="17.5" rx="4" ry="3.5" fill="#FFD700" opacity="0.3" />
-          
-          {/* Dark intense pupils */}
-          <ellipse cx="16" cy="18" rx="1.5" ry="2.2" fill="#000" />
-          <ellipse cx="24" cy="18" rx="1.5" ry="2.2" fill="#000" />
-          
-          {/* Dramatic eye highlights */}
-          <ellipse cx="15.2" cy="16.8" rx="0.6" ry="0.8" fill="#FFFFFF" opacity="0.9" />
-          <ellipse cx="24.8" cy="16.8" rx="0.6" ry="0.8" fill="#FFFFFF" opacity="0.9" />
-          
-          {/* Enhanced dramatic scar */}
-          <path d="M 11,11.5 L 13,14.5 L 15,17.5 L 17,20.5 L 18.5,22.5" stroke="#4A0000" strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M 10.7,11.2 L 12.7,14.2 L 14.7,17.2 L 16.7,20.2 L 18.2,22.2" stroke="#8B0000" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M 10.5,11 L 12.5,14 L 14.5,17 L 16.5,20 L 18,22" stroke="#DC143C" strokeWidth="1.5" strokeLinecap="round" />
-          
-          {/* Dramatic snout with red tones */}
-          <ellipse cx="20" cy="26" rx="4" ry="3.5" fill="url(#scarSnoutDramatic)" />
-          <ellipse cx="20" cy="25" rx="3.2" ry="2.8" fill="#B22222" />
-          
-          {/* Black nose with definition */}
-          <ellipse cx="20" cy="24.5" rx="1.8" ry="1.4" fill="#000" />
-          <ellipse cx="19.3" cy="24.2" rx="0.3" ry="0.5" fill="#1A1A1A" />
-          <ellipse cx="20.7" cy="24.2" rx="0.3" ry="0.5" fill="#1A1A1A" />
-          
-          {/* Menacing smirk */}
-          <path d="M 16,27.5 Q 18,29 20,28.5 Q 22,29 24,27.5" stroke="#4A0000" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          
-          {/* Sharp teeth visible */}
-          <path d="M 17.5,28 L 18,29.5 L 18.5,28" fill="#FFFFFF" />
-          <path d="M 19.5,28 L 20,29.5 L 20.5,28" fill="#FFFFFF" />
-          <path d="M 21.5,28 L 22,29.5 L 22.5,28" fill="#FFFFFF" />
-          
-          {/* Dramatic facial structure */}
-          <ellipse cx="13.5" cy="23.5" rx="2.2" ry="2" fill="#4A0000" opacity="0.7" />
-          <ellipse cx="26.5" cy="23.5" rx="2.2" ry="2" fill="#4A0000" opacity="0.7" />
-          
-          {/* Enhanced whisker marks */}
-          <circle cx="12" cy="25" r="0.8" fill="#2F0000" opacity="0.8" />
-          <circle cx="28" cy="25" r="0.8" fill="#2F0000" opacity="0.8" />
-          <circle cx="11" cy="27" r="0.6" fill="#2F0000" opacity="0.6" />
-          <circle cx="29" cy="27" r="0.6" fill="#2F0000" opacity="0.6" />
-          
-          {/* Dramatic eyebrow ridges */}
-          <path d="M 12,14.5 Q 15,13.5 18,14.5" stroke="#2F0000" strokeWidth="1.5" fill="none" opacity="0.8" />
-          <path d="M 22,14.5 Q 25,13.5 28,14.5" stroke="#2F0000" strokeWidth="1.5" fill="none" opacity="0.8" />
-        </svg>
-      </div>
+      <div 
+        className="w-10 h-10 rounded-full border-2 border-yellow-500 overflow-hidden shadow-xl bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `url('/attached_assets/Снимок экрана 2025-06-29 в 1.08.50 PM_1751227733981.png')`,
+          backgroundPosition: 'center 20%', // Focus on the eyes area
+          backgroundSize: '140%' // Zoom in slightly to fill the circle better
+        }}
+      />
     );
   }
 
