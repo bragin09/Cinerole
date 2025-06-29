@@ -350,6 +350,7 @@ CRITICAL: Respond with ONLY spoken words. NO stage directions. Speak as if this 
   }
 
   private async generateAudio(text: string, voiceId?: string): Promise<string | undefined> {
+
     if (!process.env.ELEVENLABS_API_KEY || !voiceId) {
       console.log(`[AUDIO PLACEHOLDER] Would generate audio for: "${text}" using voice: ${voiceId}`);
       return undefined;
@@ -376,7 +377,8 @@ CRITICAL: Respond with ONLY spoken words. NO stage directions. Speak as if this 
       });
 
       if (!response.ok) {
-        console.error('ElevenLabs API error:', response.status, response.statusText);
+        const errorText = await response.text();
+        console.error('ElevenLabs API error:', response.status, response.statusText, errorText);
         return undefined;
       }
 
