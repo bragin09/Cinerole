@@ -317,14 +317,18 @@ EMOTIONAL ADAPTATION based on player tone (${playerTone}):
 - Aggressive → Push back or go cold
 - Vulnerable → Open up or redirect power dynamic
 
-CRITICAL: Respond with ONLY spoken words. NO stage directions. Speak as if this scene is still part of ${profile.movie}:`;
+CRITICAL: 
+- Respond with ONLY spoken words. NO stage directions. 
+- Keep responses to 2-3 sentences maximum for natural voice synthesis
+- Speak as if this scene is still part of ${profile.movie}
+- End thoughts completely - no cut-off sentences`;
 
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.8,
-        max_tokens: 200
+        max_tokens: 150
       });
 
       const dialogue = response.choices[0]?.message?.content?.trim();
@@ -349,23 +353,81 @@ CRITICAL: Respond with ONLY spoken words. NO stage directions. Speak as if this 
     }
   }
 
-  private async generateAudio(text: string, voiceId?: string): Promise<string | undefined> {
+  private chunkText(text: string, maxLength: number = 2000): string[] {
+    // If text is short enough, return as single chunk
+    if (text.length <= maxLength) {
+      return [text];
+    }
 
+    const chunks: string[] = [];
+    let currentChunk = '';
+    
+    // Split by sentences to maintain natural breaks
+    const sentences = text.split(/(?<=[.!?])\s+/);
+    
+    for (const sentence of sentences) {
+      // If adding this sentence would exceed limit, save current chunk and start new one
+      if (currentChunk.length + sentence.length > maxLength && currentChunk.length > 0) {
+        // Ensure the chunk ends with proper punctuation
+        if (!currentChunk.match(/[.!?]$/)) {
+          currentChunk += '.';
+        }
+        chunks.push(currentChunk.trim());
+        currentChunk = sentence;
+      } else {
+        currentChunk += (currentChunk ? ' ' : '') + sentence;
+      }
+    }
+    
+    // Add the last chunk if it has content
+    if (currentChunk.trim()) {
+      // Ensure final chunk ends properly
+      if (!currentChunk.match(/[.!?]$/)) {
+        currentChunk += '.';
+      }
+      chunks.push(currentChunk.trim());
+    }
+    
+    return chunks.length > 0 ? chunks : [text];
+  }
+
+  private async generateAudio(text: string, voiceId?: string): Promise<string | undefined> {
     if (!process.env.ELEVENLABS_API_KEY || !voiceId) {
       console.log(`[AUDIO PLACEHOLDER] Would generate audio for: "${text}" using voice: ${voiceId}`);
       return undefined;
     }
 
     try {
-      console.log(`[ELEVENLABS] Generating audio for: "${text}" using voice: ${voiceId}`);
+      // Chunk text if it's too long (ElevenLabs has character limits)
+      const textChunks = this.chunkText(text, 2500);
+      console.log(`[ELEVENLABS] Generating audio for ${textChunks.length} chunk(s), voice: ${voiceId}`);
+      
+      if (textChunks.length === 1) {
+        // Single chunk - generate normally
+        return await this.generateSingleAudio(textChunks[0], voiceId);
+      } else {
+        // Multiple chunks - generate first chunk for now
+        console.log(`[ELEVENLABS] Text too long (${text.length} chars), using first chunk of ${textChunks.length}`);
+        return await this.generateSingleAudio(textChunks[0], voiceId);
+      }
+      
+    } catch (error) {
+      console.error('ElevenLabs audio generation error:', error);
+      return undefined;
+    }
+  }
+
+  private async generateSingleAudio(text: string, voiceId: string): Promise<string | undefined> {
+    try {
+      console.log(`[ELEVENLABS] Generating audio chunk: "${text.substring(0, 100)}..." (${text.length} chars)`);
       
       const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
         method: 'POST',
-        headers: {
+        headers: new Headers({
           'Accept': 'audio/mpeg',
           'Content-Type': 'application/json',
-          'xi-api-key': process.env.ELEVENLABS_API_KEY
-        },
+          'xi-api-key': process.env.ELEVENLABS_API_KEY || ''
+        }),
         body: JSON.stringify({
           text: text,
           model_id: 'eleven_monolingual_v1',
@@ -393,7 +455,7 @@ CRITICAL: Respond with ONLY spoken words. NO stage directions. Speak as if this 
       return audioDataUrl;
       
     } catch (error) {
-      console.error('ElevenLabs audio generation error:', error);
+      console.error('ElevenLabs single audio generation error:', error);
       return undefined;
     }
   }
