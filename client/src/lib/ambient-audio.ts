@@ -353,11 +353,33 @@ class AmbientAudioManager {
       // Use HTML5 Audio for real ambient sounds
       const audio = new Audio();
       
-      // Set audio source based on config ID
+      // Set audio source based on config ID - try multiple sources
       switch (config.id) {
         case 'graveyard_wind':
-          // Use a public domain wind sound from freesound.org
-          audio.src = 'https://freesound.org/data/previews/316/316847_4921277-lq.mp3';
+          // Try multiple authentic ambient sources with fallbacks
+          const windSources = [
+            'https://archive.org/download/DarkWindsAndChillsAtmosphere/DarkWind_Atmosphere.mp3',
+            'https://archive.org/download/WindNightAtmosphere/WindNight_Loop.mp3',
+            'https://sampleswap.org/samples-ghost/DRUMS%20(FULL%20KITS)/EFFECTS%20and%20NOISES/atmosphere/205[kb]eerie-wind.aif.mp3'
+          ];
+          // Use first available source
+          audio.src = windSources[0];
+          
+          // Add error fallback to try next sources
+          let currentIndex = 0;
+          const tryNextSource = () => {
+            currentIndex++;
+            if (currentIndex < windSources.length) {
+              console.log(`[AMBIENT_AUDIO] Trying backup source ${currentIndex + 1}/${windSources.length}`);
+              audio.src = windSources[currentIndex];
+              audio.load();
+            } else {
+              console.log('[AMBIENT_AUDIO] All sources failed, using synthesized');
+              this.playSynthesizedAmbient(config);
+            }
+          };
+          
+          audio.onerror = tryNextSource;
           break;
         case 'test_sound':
           // Keep synthesized test tone
