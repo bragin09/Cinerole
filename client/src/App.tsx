@@ -4,10 +4,11 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Header } from "@/components/header";
+import { ResponsiveLayout } from "@/components/responsive-layout";
 import { useGameStore } from "@/lib/store";
 import { apiRequest } from "@/lib/queryClient";
 import Home from "@/pages/home";
+import MobileHome from "@/pages/mobile-home";
 import EnhancedLibrary from "@/pages/enhanced-library-new";
 import StoryPage from "@/pages/story-clean";
 import ApiIntegration from "@/pages/api-integration";
@@ -26,24 +27,91 @@ import NotFound from "@/pages/not-found";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={EnhancedNarrativeEngine} />
-      <Route path="/home" component={Home} />
-      <Route path="/library" component={EnhancedLibrary} />
-      <Route path="/story" component={StoryPage} />
-      <Route path="/story/:id" component={StoryPage} />
-      <Route path="/stories" component={StoryPage} />
-      <Route path="/stories/:id" component={StoryPage} />
-      <Route path="/custom-movie" component={CustomMovie} />
-      <Route path="/mood-demo" component={MoodDemo} />
-
-      <Route path="/subscription" component={SubscriptionRedirect} />
-      <Route path="/credits" component={CreditsPage} />
-      <Route path="/login" component={Login} />
-      <Route path="/signup" component={Signup} />
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/voice-scene" component={VoiceScene} />
-      <Route path="/api-integration" component={ApiIntegration} />
-      <Route component={NotFound} />
+      <Route path="/">
+        <ResponsiveLayout mobileContent={<MobileHome />}>
+          <EnhancedNarrativeEngine />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/home">
+        <ResponsiveLayout mobileContent={<MobileHome />}>
+          <Home />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/library">
+        <ResponsiveLayout>
+          <EnhancedLibrary />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/story">
+        <ResponsiveLayout>
+          <StoryPage />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/story/:id">
+        <ResponsiveLayout>
+          <StoryPage />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/stories">
+        <ResponsiveLayout>
+          <StoryPage />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/stories/:id">
+        <ResponsiveLayout>
+          <StoryPage />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/custom-movie">
+        <ResponsiveLayout>
+          <CustomMovie />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/mood-demo">
+        <ResponsiveLayout>
+          <MoodDemo />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/subscription">
+        <ResponsiveLayout>
+          <SubscriptionRedirect />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/credits">
+        <ResponsiveLayout>
+          <CreditsPage />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/login">
+        <ResponsiveLayout>
+          <Login />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/signup">
+        <ResponsiveLayout>
+          <Signup />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/admin">
+        <ResponsiveLayout>
+          <AdminDashboard />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/voice-scene">
+        <ResponsiveLayout>
+          <VoiceScene />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/api-integration">
+        <ResponsiveLayout>
+          <ApiIntegration />
+        </ResponsiveLayout>
+      </Route>
+      <Route>
+        <ResponsiveLayout>
+          <NotFound />
+        </ResponsiveLayout>
+      </Route>
     </Switch>
   );
 }
@@ -92,13 +160,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <PlayerInitializer />
-        <div className="min-h-screen bg-gradient-to-br from-cinema-black via-slate-900 to-cinema-black text-gray-100 overflow-x-hidden">
-          <div className="fixed inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNIDQwIDAgTCAwIDAgMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwgMjE1LCAxMDAsIDAuMDUpIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-30 pointer-events-none"></div>
-          <Header />
-          <main className="relative z-10">
-            <Router />
-          </main>
-        </div>
+        <Router />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
