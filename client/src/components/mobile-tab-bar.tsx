@@ -23,6 +23,12 @@ export function MobileTabBar() {
       activeIcon: '🎤'
     },
     {
+      href: '/comics',
+      icon: '📖',
+      label: 'Comics',
+      activeIcon: '📖'
+    },
+    {
       href: '/custom-movie',
       icon: '🎬',
       label: 'Create',
