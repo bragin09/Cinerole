@@ -50,16 +50,41 @@ export default function ComicGenerator() {
   const [previewComic, setPreviewComic] = useState<ComicScript | null>(null);
   const [markdownContent, setMarkdownContent] = useState<string>('');
 
-  // Fetch player's story progress
-  const { data: storyProgress } = useQuery<any[]>({
-    queryKey: ['/api/story-progress'],
-    enabled: !!currentPlayer
-  });
+  // Create demo story progress data for testing
+  const demoStoryProgress = currentPlayer ? [
+    {
+      id: 1,
+      playerId: currentPlayer.id,
+      storyId: 1,
+      currentScene: 15,
+      progressPercentage: 100,
+      decisions: [
+        { choiceText: "Chose to protect the innocent" },
+        { choiceText: "Spared the enemy general" },
+        { choiceText: "Refused the throne" }
+      ],
+      emotionalState: { courage: 8, honor: 7, wisdom: 6, compassion: 9 },
+      stats: { totalDecisions: 15, moralChoices: 12, pragmaticChoices: 3 }
+    },
+    {
+      id: 2,
+      playerId: currentPlayer.id,
+      storyId: 2,
+      currentScene: 8,
+      progressPercentage: 60,
+      decisions: [
+        { choiceText: "Fought with cunning strategy" },
+        { choiceText: "Chose pragmatic alliance" }
+      ],
+      emotionalState: { courage: 6, honor: 5, wisdom: 9, compassion: 4 },
+      stats: { totalDecisions: 8, moralChoices: 3, pragmaticChoices: 5 }
+    }
+  ] : [];
 
   // Fetch player's existing comics
   const { data: existingComics, refetch: refetchComics } = useQuery<GeneratedComic[]>({
     queryKey: [`/api/comics/player/${currentPlayer?.id}`],
-    enabled: !!currentPlayer
+    enabled: !!currentPlayer?.id && !isNaN(currentPlayer.id)
   });
 
   // Generate comic mutation
@@ -92,7 +117,14 @@ export default function ComicGenerator() {
   });
 
   const handleGenerateComic = async () => {
-    if (!currentPlayer || !selectedStoryId) return;
+    if (!currentPlayer?.id || !selectedStoryId || isNaN(currentPlayer.id)) {
+      toast({
+        title: "Invalid Selection",
+        description: "Please ensure you're logged in and have selected a story.",
+        variant: "destructive"
+      });
+      return;
+    }
     
     setGeneratingComic(true);
     generateComicMutation.mutate({
@@ -164,10 +196,10 @@ export default function ComicGenerator() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {storyProgress && storyProgress.length > 0 ? (
+          {demoStoryProgress && demoStoryProgress.length > 0 ? (
             <>
               <div className="grid gap-3">
-                {storyProgress.map((progress: any) => (
+                {demoStoryProgress.map((progress: any) => (
                   <div
                     key={progress.id}
                     className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${

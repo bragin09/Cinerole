@@ -134,6 +134,8 @@ export const insertGeneratedComicSchema = createInsertSchema(generatedComics).om
   createdAt: true,
 });
 
+export type InsertGeneratedComic = z.infer<typeof insertGeneratedComicSchema>;
+
 export type Movie = typeof movies.$inferSelect;
 export type Story = typeof stories.$inferSelect;
 export type Player = typeof players.$inferSelect;
