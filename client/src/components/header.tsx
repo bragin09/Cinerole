@@ -23,6 +23,7 @@ export function Header() {
     { name: "Create Custom", href: "/custom-movie", icon: Wand2 },
     { name: "VoiceScene", href: "/voice-scene", icon: Volume2 },
     { name: "My Stories", href: "/stories" },
+    { name: "Comics", href: "/comics", icon: Star },
     { name: "Credits", href: "/credits", icon: Coins },
     { name: "Login", href: "/login", icon: LogIn }
   ];

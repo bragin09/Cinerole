@@ -4,6 +4,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { aiStoryService } from "./ai-service";
 import { voiceSceneService } from "./voice-scene-service";
+import { comicCrafter } from "./comic-generator";
 import Stripe from "stripe";
 import bcrypt from "bcryptjs";
 import { 
@@ -11,7 +12,9 @@ import {
   insertStoryProgressSchema, 
   insertDecisionSchema,
   insertAdminUserSchema,
+  insertGeneratedComicSchema,
   storyProgress,
+  generatedComics,
   type EmotionalState,
   type Scene 
 } from "@shared/schema";
@@ -927,6 +930,154 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Comic Generation API endpoints
+  app.post("/api/comics/generate", async (req, res) => {
+    try {
+      const { playerId, storyProgressId } = req.body;
+      
+      if (!playerId || !storyProgressId) {
+        return res.status(400).json({ message: "Player ID and story progress ID are required" });
+      }
+
+      // Get player and story progress data
+      const player = await storage.getPlayer(playerId);
+      if (!player) {
+        return res.status(404).json({ message: "Player not found" });
+      }
+
+      // Get story progress to extract narrative data
+      const progress = await storage.getStoryProgressByPlayerId(playerId);
+      const storyProgress = progress.find(p => p.id === storyProgressId);
+      
+      if (!storyProgress) {
+        return res.status(404).json({ message: "Story progress not found" });
+      }
+
+      // Extract narrative data for comic generation
+      const decisions = storyProgress.decisions as any[];
+      const emotionalState = storyProgress.emotionalState as any;
+      const stats = storyProgress.stats as any;
+
+      // Create comic generation data
+      const comicData = {
+        player_name: player.name,
+        story_title: "Epic Journey", // You can enhance this with actual story title
+        avatar_description: `${player.name}, a legendary figure in ${player.initials} armor`,
+        visual_tone: "cinematic, dramatic lighting, epic fantasy",
+        emotional_archetype: getEmotionalArchetype(emotionalState),
+        ending_type: getEndingType(stats),
+        key_decisions: decisions.slice(-5).map(d => d.choiceText || "Made a crucial choice"),
+        major_scenes: [
+          "Standing at the crossroads of destiny",
+          "Facing the ultimate challenge",
+          "The moment of final decision",
+          "Walking into legend"
+        ]
+      };
+
+      // Generate the comic
+      const comicScript = await comicCrafter.generateComic(comicData);
+      const markdownContent = await comicCrafter.generateMarkdownComic(comicData);
+
+      // Save to database
+      const savedComic = await storage.createGeneratedComic({
+        playerId,
+        storyProgressId,
+        title: comicScript.title,
+        visualStyle: comicScript.visual_style,
+        comicScript: comicScript as any,
+        markdownContent,
+        status: "generated"
+      });
+
+      res.json({
+        comic: savedComic,
+        comicScript,
+        markdownContent
+      });
+    } catch (error: any) {
+      console.error("Comic generation error:", error);
+      res.status(500).json({ message: error.message || "Failed to generate comic" });
+    }
+  });
+
+  app.get("/api/comics/player/:playerId", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.playerId);
+      const comics = await storage.getComicsByPlayer(playerId);
+      res.json(comics);
+    } catch (error: any) {
+      console.error("Get comics error:", error);
+      res.status(500).json({ message: "Failed to fetch comics" });
+    }
+  });
+
+  app.get("/api/comics/:id", async (req, res) => {
+    try {
+      const comicId = parseInt(req.params.id);
+      const comic = await storage.getGeneratedComic(comicId);
+      
+      if (!comic) {
+        return res.status(404).json({ message: "Comic not found" });
+      }
+      
+      res.json(comic);
+    } catch (error: any) {
+      console.error("Get comic error:", error);
+      res.status(500).json({ message: "Failed to fetch comic" });
+    }
+  });
+
+  app.get("/api/comics/:id/download", async (req, res) => {
+    try {
+      const comicId = parseInt(req.params.id);
+      const comic = await storage.getGeneratedComic(comicId);
+      
+      if (!comic) {
+        return res.status(404).json({ message: "Comic not found" });
+      }
+
+      // Update download status
+      await storage.updateGeneratedComic(comicId, { status: "downloaded" });
+      
+      // Return markdown content for download
+      res.setHeader('Content-Type', 'text/markdown');
+      res.setHeader('Content-Disposition', `attachment; filename="${comic.title.replace(/[^a-z0-9]/gi, '_')}.md"`);
+      res.send(comic.markdownContent);
+    } catch (error: any) {
+      console.error("Download comic error:", error);
+      res.status(500).json({ message: "Failed to download comic" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
+}
+
+// Helper functions for comic generation
+function getEmotionalArchetype(emotionalState: any): string {
+  if (!emotionalState) return "Wanderer";
+  
+  const { courage = 0, wisdom = 0, compassion = 0, honor = 0 } = emotionalState;
+  
+  if (courage > 7 && honor > 7) return "Noble Hero";
+  if (wisdom > 7 && compassion > 7) return "Wise Mentor";
+  if (courage > 7 && compassion < 3) return "Fierce Warrior";
+  if (wisdom > 7 && honor < 3) return "Cunning Strategist";
+  if (compassion > 7) return "Compassionate Guardian";
+  if (honor > 7) return "Righteous Paladin";
+  
+  return "Complex Anti-Hero";
+}
+
+function getEndingType(stats: any): string {
+  if (!stats) return "Mysterious Journey";
+  
+  const { totalDecisions = 0, moralChoices = 0, pragmaticChoices = 0 } = stats;
+  
+  if (moralChoices > pragmaticChoices * 2) return "Heroic Triumph";
+  if (pragmaticChoices > moralChoices * 2) return "Pragmatic Victory";
+  if (totalDecisions > 20) return "Epic Saga";
+  
+  return "Bittersweet Redemption";
 }

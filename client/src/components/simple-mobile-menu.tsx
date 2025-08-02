@@ -44,6 +44,12 @@ export function SimpleMobileMenu() {
       icon: '🎬',
       label: 'Create Story',
       description: 'Build your own adventure'
+    },
+    {
+      href: '/comics',
+      icon: '📖',
+      label: 'Comic Chronicles',
+      description: 'Generate personalized comics'
     }
   ];
 

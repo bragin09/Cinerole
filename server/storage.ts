@@ -1,8 +1,8 @@
 import { 
-  movies, stories, players, storyProgress, decisions, creditTransactions, adminUsers,
-  type Movie, type Story, type Player, type StoryProgress, type Decision, type CreditTransaction, type AdminUser,
+  movies, stories, players, storyProgress, decisions, creditTransactions, adminUsers, generatedComics,
+  type Movie, type Story, type Player, type StoryProgress, type Decision, type CreditTransaction, type AdminUser, type GeneratedComic,
   type InsertMovie, type InsertStory, type InsertPlayer, 
-  type InsertStoryProgress, type InsertDecision, type InsertCreditTransaction, type InsertAdminUser,
+  type InsertStoryProgress, type InsertDecision, type InsertCreditTransaction, type InsertAdminUser, type InsertGeneratedComic,
   type Scene, type Choice, type EmotionalState, type PlayerStats
 } from "@shared/schema";
 import { db } from "./db";
@@ -54,6 +54,15 @@ export interface IStorage {
   getAdminByEmail(email: string): Promise<AdminUser | undefined>;
   createAdmin(admin: InsertAdminUser): Promise<AdminUser>;
   updateAdminLastLogin(id: number): Promise<AdminUser>;
+
+  // Comic generation operations
+  createGeneratedComic(comic: InsertGeneratedComic): Promise<GeneratedComic>;
+  getGeneratedComic(id: number): Promise<GeneratedComic | undefined>;
+  getComicsByPlayer(playerId: number): Promise<GeneratedComic[]>;
+  updateGeneratedComic(id: number, updates: { status?: string }): Promise<GeneratedComic>;
+
+  // Additional utility methods
+  getStoryProgressByPlayerId(playerId: number): Promise<StoryProgress[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -268,6 +277,46 @@ export class DatabaseStorage implements IStorage {
       .where(eq(adminUsers.id, id))
       .returning();
     return updatedAdmin;
+  }
+
+  // Comic generation operations
+  async createGeneratedComic(comic: InsertGeneratedComic): Promise<GeneratedComic> {
+    const [newComic] = await db
+      .insert(generatedComics)
+      .values(comic)
+      .returning();
+    return newComic;
+  }
+
+  async getGeneratedComic(id: number): Promise<GeneratedComic | undefined> {
+    const [comic] = await db
+      .select()
+      .from(generatedComics)
+      .where(eq(generatedComics.id, id));
+    return comic;
+  }
+
+  async getComicsByPlayer(playerId: number): Promise<GeneratedComic[]> {
+    return db
+      .select()
+      .from(generatedComics)
+      .where(eq(generatedComics.playerId, playerId));
+  }
+
+  async updateGeneratedComic(id: number, updates: { status?: string }): Promise<GeneratedComic> {
+    const [updatedComic] = await db
+      .update(generatedComics)
+      .set(updates)
+      .where(eq(generatedComics.id, id))
+      .returning();
+    return updatedComic;
+  }
+
+  async getStoryProgressByPlayerId(playerId: number): Promise<StoryProgress[]> {
+    return db
+      .select()
+      .from(storyProgress)
+      .where(eq(storyProgress.playerId, playerId));
   }
 }
 

@@ -81,6 +81,19 @@ export const adminUsers = pgTable("admin_users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Comic generation table for storing generated comics
+export const generatedComics = pgTable("generated_comics", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id").notNull(),
+  storyProgressId: integer("story_progress_id").notNull(),
+  title: text("title").notNull(),
+  visualStyle: text("visual_style").notNull(),
+  comicScript: jsonb("comic_script").notNull(), // Full comic data
+  markdownContent: text("markdown_content").notNull(),
+  status: text("status").notNull().default("generated"), // generated, downloaded, printed
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertMovieSchema = createInsertSchema(movies).omit({
   id: true,
 });
@@ -116,6 +129,11 @@ export const insertAdminUserSchema = createInsertSchema(adminUsers).omit({
   lastLogin: true,
 });
 
+export const insertGeneratedComicSchema = createInsertSchema(generatedComics).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type Movie = typeof movies.$inferSelect;
 export type Story = typeof stories.$inferSelect;
 export type Player = typeof players.$inferSelect;
@@ -123,6 +141,7 @@ export type StoryProgress = typeof storyProgress.$inferSelect;
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type Decision = typeof decisions.$inferSelect;
 export type CreditTransaction = typeof creditTransactions.$inferSelect;
+export type GeneratedComic = typeof generatedComics.$inferSelect;
 
 export type InsertMovie = z.infer<typeof insertMovieSchema>;
 export type InsertStory = z.infer<typeof insertStorySchema>;

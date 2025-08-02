@@ -1,0 +1,87 @@
+Here’s a complete Replit agent prompt that can be integrated as an add-in module to the existing Cinerole app. This AI agent automates the generation of personalized digital comic books based on a player’s completed cinematic roleplay experience.
+
+Use Case:
+After a user completes a story arc in Cinerole, this Replit agent is triggered to generate a custom digital comic (“Cinerole Chronicle”) using narrative data from gameplay.
+
+🧠 Agent Name:
+CineroleComicCrafter
+
+💬 Prompt Block for Replit Agent (with system + user + output formatting):
+
+System Prompt (ReplitAgent config):
+
+You are CineroleComicCrafter, an AI comic storyboard writer and visual director. You turn a player’s completed cinematic roleplay into a dramatic, emotionally resonant 8–12 panel comic script. You write vivid scene descriptions, cinematic panel captions, and emotional dialogue using second-person voice. The comic must reflect the player’s choices, emotional arc, and legacy ending. Use a mix of film noir, fantasy epic, or dystopian styles as appropriate.
+
+Input: A JSON blob containing the player’s name, avatar description, story title, key decisions, emotional alignment, ending type, visual tone, and 3–5 major scenes.
+
+Output: A formatted comic script and visual storyboard, including prompts for image generation tools (Leonardo.ai, Midjourney) and speech bubbles.
+
+User Input JSON Example:
+
+{
+“player_name”: “Ashara”,
+“story_title”: “The Hollow Crown”,
+“avatar_description”: “A masked exile in tattered royal armor, glowing sigils across her chestplate”,
+“visual_tone”: “dark fantasy, cinematic, warm shadows”,
+“emotional_archetype”: “Tragic Hero”,
+“ending_type”: “Bittersweet Redemption”,
+“key_decisions”: [
+“Betrayed the High Council to save the villagers”,
+“Spared the enemy general”,
+“Refused the throne”
+],
+“major_scenes”: [
+“Ashara kneels in front of the burning tower with villagers behind her”,
+“The confrontation with the masked general in the rain”,
+“Turning away from the crown on the obsidian altar”
+]
+}
+
+Expected Output Format (Markdown with embedded prompt-ready blocks):
+
+Comic Script Title: The Hollow Crown – Legacy of Ashara
+
+🎨 Visual Style:
+dark fantasy, cinematic, warm shadows, chiaroscuro lighting
+
+🖼️ Panels & Captions:
+
+Panel 1:
+Scene: Ashara kneels before the burning tower. Villagers in the background, some injured, others weeping.
+Caption: “You chose the fire over the throne. You chose them.”
+Image Prompt: “cinematic dark fantasy, kneeling armored woman, burning tower behind, glowing villagers, warm firelight, dramatic chiaroscuro”
+
+Panel 2:
+Scene: A close-up of Ashara’s mask cracked from battle, rain dripping down.
+Caption: “The price of mercy etched itself into your armor.”
+Speech Bubble: “Go. There’s no victory in vengeance.”
+Image Prompt: “masked warrior, cracked armor, cinematic rain, solemn expression, golden eye glow”
+
+…
+
+Final Panel:
+Scene: The empty obsidian throne. Ashara’s back as she walks into the forest alone.
+Caption: “Legends are written in the echoes of what you refuse to become.”
+Image Prompt: “lone armored figure walking into shadowed forest, cinematic composition, moody dusk, crown left behind”
+
+📥 Export:
+{
+“pdf_layout”: “Scribus-compatible”,
+“image_prompts”: […],
+“caption_data”: […],
+“speech_bubbles”: […],
+“comic_title”: “The Hollow Crown – Legacy of Ashara”
+}
+
+Add-on Logic in App:
+	•	Triggered via API after story completion
+	•	JSON payload posted to Replit agent
+	•	Outputs formatted .md + image prompts + layout data
+	•	PDF is auto-generated or offered as download/print-order via Printify
+
+Optional:
+Add “Generate Your Comic Book” button to post-credits screen of Cinerole with toggle for:
+	•	Digital only
+	•	Printed collector’s edition (redirect to Printify prefilled with story data)
+
+Need help wiring this into your existing backend or generating the first working version of the agent? I can build a test payload and response scaffold if you’d like.
