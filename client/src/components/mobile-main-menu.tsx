@@ -168,7 +168,7 @@ export function MobileMainMenu() {
                     {player.name || 'Player'}
                   </div>
                   <div className="text-gray-400 text-sm">
-                    {player.isAdmin ? (
+                    {isAdmin ? (
                       <span className="text-red-400 flex items-center">
                         <span className="mr-1">👑</span>
                         Admin
@@ -186,7 +186,7 @@ export function MobileMainMenu() {
                 <div className="flex items-center space-x-1">
                   <span className="text-yellow-400">⚡</span>
                   <span className="text-white font-bold">
-                    {player.isAdmin ? '∞' : player.credits || 0}
+                    {isAdmin ? '∞' : player.credits || 0}
                   </span>
                 </div>
               </div>
@@ -242,7 +242,7 @@ export function MobileMainMenu() {
             </h3>
             {profileItems.map((item) => {
               // Skip admin-only items for non-admin users
-              if (item.adminOnly && !player?.isAdmin) return null;
+              if (item.adminOnly && !isAdmin) return null;
               
               return (
                 <Link key={item.href} href={item.href}>

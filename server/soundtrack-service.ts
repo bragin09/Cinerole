@@ -132,7 +132,7 @@ class SoundtrackService {
       sunoId: `demo_${Date.now()}`,
       title,
       prompt,
-      audioUrl: 'https://www.soundjay.com/misc/sounds/clock-ticking-5.wav', // Demo audio
+      audioUrl: 'https://audio-previews.elements.envatousercontent.com/files/103682271/preview.mp3', // Demo cinematic audio
       status: 'completed',
       duration: 120,
       tags: {

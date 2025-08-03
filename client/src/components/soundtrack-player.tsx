@@ -302,9 +302,18 @@ export function SoundtrackPlayer({
             ref={audioRef}
             src={soundtrack.audioUrl}
             onEnded={handleAudioEnded}
+            onError={(e) => {
+              console.error('Audio error:', e);
+              toast({
+                title: "Audio Error",
+                description: "Unable to play soundtrack. The audio file may not be available.",
+                variant: "destructive"
+              });
+            }}
             loop
             muted={isMuted}
             className="hidden"
+            crossOrigin="anonymous"
           />
         )}
       </CardContent>
