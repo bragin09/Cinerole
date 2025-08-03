@@ -42,6 +42,7 @@ Enhanced vision: AAA-caliber cinematic narrative engine that creates living lege
     - **Custom Choice Creation**: Players can create personalized story choices.
     - **AI-Powered Story Generation**: Dynamic story continuation and scene generation.
     - **VoiceScene System**: Cinematic character conversations with AI-generated dialogue and ElevenLabs voice synthesis. Includes character depth, memory simulation, and casual conversation enhancements.
+    - **Mubert AI Soundtracks**: Credit-based AI music generation system that creates scene-specific cinematic soundtracks using Mubert API. Features immediate generation, scene caching, and integrated audio player.
     - **Timeline Selection**: For "Original Story" format, users can choose specific starting points.
 
 ### System Design Choices
@@ -64,4 +65,5 @@ Enhanced vision: AAA-caliber cinematic narrative engine that creates living lege
 - **vite**: Development server.
 - **OpenAI**: For AI-powered dynamic story generation, custom choice processing, and narrative enhancements (e.g., GPT-4o model).
 - **ElevenLabs**: For voice synthesis in the VoiceScene system.
+- **Mubert AI**: For AI-generated cinematic soundtracks and background music (replaced Suno AI).
 ```

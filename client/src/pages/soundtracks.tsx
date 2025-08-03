@@ -53,7 +53,7 @@ export default function SoundtracksPage() {
           Cinematic Soundtracks
         </h1>
         <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-          AI-generated cinematic soundtracks for your story adventures. Each soundtrack
+          AI-generated cinematic soundtracks powered by Mubert. Each soundtrack
           is crafted to match the mood, setting, and narrative of your scenes.
         </p>
       </div>
@@ -68,7 +68,7 @@ export default function SoundtracksPage() {
         </CardHeader>
         <CardContent>
           <p className="text-gray-400 mb-4">
-            Try generating a soundtrack for a sample epic fantasy scene:
+            Experience Mubert AI music generation with a sample epic fantasy scene:
           </p>
           <SoundtrackPlayer
             sceneId="demo_epic_battle"

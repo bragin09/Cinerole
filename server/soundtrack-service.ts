@@ -1,4 +1,4 @@
-import { sunoClient } from './suno-client';
+import MubertClient from './mubert-client';
 import { storage } from './storage';
 import type { InsertSoundtrack, Soundtrack } from '@shared/schema';
 
@@ -13,6 +13,11 @@ export interface SoundtrackGenerationData {
 }
 
 class SoundtrackService {
+  private mubertClient: MubertClient;
+
+  constructor() {
+    this.mubertClient = new MubertClient();
+  }
   async generateSceneSoundtrack(
     playerId: number,
     data: SoundtrackGenerationData
@@ -48,41 +53,52 @@ class SoundtrackService {
     });
 
     try {
-      // Check if Suno is configured
-      if (!sunoClient.isConfigured()) {
-        console.log('Suno not configured, creating demo soundtrack');
+      // Check if Mubert is configured
+      const mubertConfigured = process.env.MUBERT_CUSTOMER_ID && process.env.MUBERT_ACCESS_TOKEN;
+      if (!mubertConfigured) {
+        console.log('Mubert not configured, creating demo soundtrack');
         return this.createDemoSoundtrack(playerId, data, title, prompt);
       }
 
-      // Generate with Suno
-      const [sunoResponse] = await sunoClient.generate({
-        prompt,
-        make_instrumental: true,
-        wait_audio: false,
-        tags: `${data.mood}, cinematic, ${data.tension}, atmospheric`
+      // Convert prompt to Mubert tags
+      const tags = MubertClient.promptToTags(prompt);
+      
+      // Generate with Mubert
+      const mubertResponse = await this.mubertClient.generate({
+        duration: 120, // 2 minutes
+        tags,
+        mood: data.mood,
+        intensity: data.tension === 'high' ? 'high' : data.tension === 'low' ? 'low' : 'medium',
+        bitrate: 128,
+        format: 'mp3',
+        mode: 'track'
       });
+
+      if (mubertResponse.status === 'error') {
+        throw new Error(mubertResponse.error || 'Mubert generation failed');
+      }
 
       // Create soundtrack record
       const soundtrack = await storage.createSoundtrack({
         playerId,
         sceneId: data.sceneId,
         storyId: data.storyId,
-        sunoId: sunoResponse.id,
+        sunoId: mubertResponse.data!.track_id, // Using sunoId field for Mubert track_id
         title,
         prompt,
-        status: 'generating',
+        audioUrl: mubertResponse.data!.track_url,
+        status: 'completed', // Mubert provides immediate results
+        duration: mubertResponse.data!.duration,
         tags: {
           mood: data.mood,
           narrative: data.narrative,
           character: data.character,
           setting: data.setting,
-          tension: data.tension
+          tension: data.tension,
+          mubertTags: tags
         },
         creditsUsed: 1
       });
-
-      // Start background polling for completion
-      this.pollForCompletion(soundtrack.id, sunoResponse.id);
 
       return soundtrack;
     } catch (error) {
@@ -129,7 +145,7 @@ class SoundtrackService {
       playerId,
       sceneId: data.sceneId,
       storyId: data.storyId,
-      sunoId: `demo_${Date.now()}`,
+      sunoId: `mubert_demo_${Date.now()}`,
       title,
       prompt,
       audioUrl: 'https://audio-previews.elements.envatousercontent.com/files/103682271/preview.mp3', // Demo cinematic audio
@@ -147,37 +163,7 @@ class SoundtrackService {
     });
   }
 
-  private async pollForCompletion(soundtrackId: number, sunoId: string) {
-    try {
-      const result = await sunoClient.waitForCompletion(sunoId, 180); // 3 minutes max
-      
-      if (result && result.audio_url) {
-        await storage.updateSoundtrack(soundtrackId, {
-          audioUrl: result.audio_url,
-          status: 'completed',
-          duration: this.extractDuration(result),
-          completedAt: new Date()
-        });
-        console.log(`Soundtrack ${soundtrackId} completed successfully`);
-      } else {
-        await storage.updateSoundtrack(soundtrackId, {
-          status: 'failed'
-        });
-        console.log(`Soundtrack ${soundtrackId} generation timed out`);
-      }
-    } catch (error) {
-      console.error(`Failed to complete soundtrack ${soundtrackId}:`, error);
-      await storage.updateSoundtrack(soundtrackId, {
-        status: 'failed'
-      });
-    }
-  }
-
-  private extractDuration(sunoResult: any): number | undefined {
-    // Extract duration from Suno response if available
-    // This would depend on Suno's actual response format
-    return 120; // Default to 2 minutes
-  }
+  // Mubert provides immediate results, no polling needed
 
   async getSoundtracksByPlayer(playerId: number): Promise<Soundtrack[]> {
     return storage.getSoundtracksByPlayer(playerId);
