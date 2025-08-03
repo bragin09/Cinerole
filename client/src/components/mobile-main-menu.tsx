@@ -64,6 +64,12 @@ export function MobileMainMenu() {
       icon: '📖',
       label: 'Comic Chronicles',
       description: 'Generate personalized comics'
+    },
+    {
+      href: '/soundtracks',
+      icon: '🎵',
+      label: 'Soundtracks',
+      description: 'AI-generated cinematic music'
     }
   ];
 

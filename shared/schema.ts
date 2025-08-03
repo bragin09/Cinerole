@@ -94,6 +94,38 @@ export const generatedComics = pgTable("generated_comics", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Soundtrack tables for Suno AI integration
+export const soundtracks = pgTable("soundtracks", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id").notNull(),
+  sceneId: text("scene_id").notNull(),
+  storyId: integer("story_id").notNull(),
+  sunoId: text("suno_id").notNull(), // Suno API track ID
+  title: text("title").notNull(),
+  prompt: text("prompt").notNull(),
+  audioUrl: text("audio_url"),
+  status: text("status").notNull().default("generating"), // generating, completed, failed
+  duration: integer("duration"), // in seconds
+  tags: jsonb("tags"), // mood tags, style tags
+  creditsUsed: integer("credits_used").notNull().default(1),
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const soundtrackCollections = pgTable("soundtrack_collections", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id").notNull(),
+  storyProgressId: integer("story_progress_id").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  soundtrackIds: jsonb("soundtrack_ids").notNull(), // Array of soundtrack IDs
+  zipUrl: text("zip_url"), // Download URL for collection
+  status: text("status").notNull().default("pending"), // pending, ready, expired
+  creditsUsed: integer("credits_used").notNull().default(3),
+  createdAt: timestamp("created_at").defaultNow(),
+  expiresAt: timestamp("expires_at"), // ZIP download expiry
+});
+
 export const insertMovieSchema = createInsertSchema(movies).omit({
   id: true,
 });
@@ -134,7 +166,21 @@ export const insertGeneratedComicSchema = createInsertSchema(generatedComics).om
   createdAt: true,
 });
 
+export const insertSoundtrackSchema = createInsertSchema(soundtracks).omit({
+  id: true,
+  createdAt: true,
+  completedAt: true,
+});
+
+export const insertSoundtrackCollectionSchema = createInsertSchema(soundtrackCollections).omit({
+  id: true,
+  createdAt: true,
+  expiresAt: true,
+});
+
 export type InsertGeneratedComic = z.infer<typeof insertGeneratedComicSchema>;
+export type InsertSoundtrack = z.infer<typeof insertSoundtrackSchema>;
+export type InsertSoundtrackCollection = z.infer<typeof insertSoundtrackCollectionSchema>;
 
 export type Movie = typeof movies.$inferSelect;
 export type Story = typeof stories.$inferSelect;
@@ -144,6 +190,8 @@ export type AdminUser = typeof adminUsers.$inferSelect;
 export type Decision = typeof decisions.$inferSelect;
 export type CreditTransaction = typeof creditTransactions.$inferSelect;
 export type GeneratedComic = typeof generatedComics.$inferSelect;
+export type Soundtrack = typeof soundtracks.$inferSelect;
+export type SoundtrackCollection = typeof soundtrackCollections.$inferSelect;
 
 export type InsertMovie = z.infer<typeof insertMovieSchema>;
 export type InsertStory = z.infer<typeof insertStorySchema>;

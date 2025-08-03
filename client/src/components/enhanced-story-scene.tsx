@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Play, Crown, Sword, Eye, Heart, Shield, Zap, Brain, MessageCircle } from "lucide-react";
 import { EnhancedChoiceSystem } from "./enhanced-choice-system";
+import { SoundtrackPlayer } from "./soundtrack-player";
 import type { Scene, EmotionalState, PlayerStats, Choice, PlayerArchetype, AtmosphereData } from "@shared/schema";
 
 
@@ -16,6 +17,7 @@ interface EnhancedStorySceneProps {
   onChoiceSelect: (choice: Choice) => void;
   isLoading?: boolean;
   directorStyle?: string;
+  storyId?: number;
 }
 
 const getArchetypeIcon = (name: string) => {
@@ -50,7 +52,8 @@ export function EnhancedStoryScene({
   archetype,
   onChoiceSelect,
   isLoading,
-  directorStyle = "nolan"
+  directorStyle = "nolan",
+  storyId
 }: EnhancedStorySceneProps) {
 
   const atmosphere = scene.atmosphere || {
@@ -142,6 +145,22 @@ export function EnhancedStoryScene({
                 <div className="text-gray-400">{atmosphere.lighting}</div>
               </div>
             </div>
+
+            {/* Cinematic Soundtrack */}
+            {storyId && (
+              <div className="mb-6">
+                <SoundtrackPlayer
+                  sceneId={scene.id.toString()}
+                  storyId={storyId}
+                  mood={atmosphere.mood === "Tension builds in the silence" ? "tense" : "epic"}
+                  narrative={scene.narrative}
+                  character={archetype?.name || "Hero"}
+                  setting={scene.location}
+                  tension={atmosphere.mood.includes("tension") ? "building" : "moderate"}
+                  autoPlay={true}
+                />
+              </div>
+            )}
           </div>
 
           {/* Cinematic Cut */}

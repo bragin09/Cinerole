@@ -1064,6 +1064,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Soundtrack API endpoints
+  app.post("/api/soundtracks/generate", async (req, res) => {
+    try {
+      const { playerId, sceneId, storyId, mood, narrative, character, setting, tension } = req.body;
+      
+      if (!playerId || !sceneId || !storyId) {
+        return res.status(400).json({ message: "Player ID, scene ID, and story ID are required" });
+      }
+
+      const { soundtrackService } = await import('./soundtrack-service');
+      
+      const soundtrack = await soundtrackService.generateSceneSoundtrack(playerId, {
+        sceneId,
+        storyId,
+        mood: mood || 'epic',
+        narrative: narrative || 'An epic adventure unfolds',
+        character: character || 'Hero',
+        setting: setting || 'mystical realm',
+        tension: tension || 'building'
+      });
+
+      res.json(soundtrack);
+    } catch (error: any) {
+      console.error("Soundtrack generation error:", error);
+      res.status(500).json({ message: error.message || "Failed to generate soundtrack" });
+    }
+  });
+
+  app.get("/api/soundtracks/player/:playerId", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.playerId);
+      
+      if (isNaN(playerId)) {
+        return res.status(400).json({ message: "Invalid player ID" });
+      }
+
+      const { soundtrackService } = await import('./soundtrack-service');
+      const soundtracks = await soundtrackService.getSoundtracksByPlayer(playerId);
+      res.json(soundtracks);
+    } catch (error: any) {
+      console.error("Get soundtracks error:", error);
+      res.status(500).json({ message: "Failed to fetch soundtracks" });
+    }
+  });
+
+  app.get("/api/soundtracks/scene/:playerId/:sceneId", async (req, res) => {
+    try {
+      const playerId = parseInt(req.params.playerId);
+      const sceneId = req.params.sceneId;
+      
+      if (isNaN(playerId) || !sceneId) {
+        return res.status(400).json({ message: "Valid player ID and scene ID are required" });
+      }
+
+      const { soundtrackService } = await import('./soundtrack-service');
+      const soundtrack = await soundtrackService.getSoundtrackByScene(playerId, sceneId);
+      res.json(soundtrack);
+    } catch (error: any) {
+      console.error("Get soundtrack by scene error:", error);
+      res.status(500).json({ message: "Failed to fetch soundtrack for scene" });
+    }
+  });
+
+  app.post("/api/soundtracks/collection", async (req, res) => {
+    try {
+      const { playerId, storyProgressId, soundtrackIds } = req.body;
+      
+      if (!playerId || !storyProgressId || !Array.isArray(soundtrackIds)) {
+        return res.status(400).json({ message: "Player ID, story progress ID, and soundtrack IDs array are required" });
+      }
+
+      const { soundtrackService } = await import('./soundtrack-service');
+      const collection = await soundtrackService.createSoundtrackCollection(playerId, storyProgressId, soundtrackIds);
+      res.json(collection);
+    } catch (error: any) {
+      console.error("Create soundtrack collection error:", error);
+      res.status(500).json({ message: error.message || "Failed to create soundtrack collection" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

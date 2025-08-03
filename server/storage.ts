@@ -1,8 +1,11 @@
 import { 
   movies, stories, players, storyProgress, decisions, creditTransactions, adminUsers, generatedComics,
+  soundtracks, soundtrackCollections,
   type Movie, type Story, type Player, type StoryProgress, type Decision, type CreditTransaction, type AdminUser, type GeneratedComic,
+  type Soundtrack, type SoundtrackCollection,
   type InsertMovie, type InsertStory, type InsertPlayer, 
   type InsertStoryProgress, type InsertDecision, type InsertCreditTransaction, type InsertAdminUser, type InsertGeneratedComic,
+  type InsertSoundtrack, type InsertSoundtrackCollection,
   type Scene, type Choice, type EmotionalState, type PlayerStats
 } from "@shared/schema";
 import { db } from "./db";
@@ -60,6 +63,18 @@ export interface IStorage {
   getGeneratedComic(id: number): Promise<GeneratedComic | undefined>;
   getComicsByPlayer(playerId: number): Promise<GeneratedComic[]>;
   updateGeneratedComic(id: number, updates: { status?: string }): Promise<GeneratedComic>;
+
+  // Soundtrack operations
+  createSoundtrack(soundtrack: InsertSoundtrack): Promise<Soundtrack>;
+  getSoundtrack(id: number): Promise<Soundtrack | undefined>;
+  getSoundtracksByPlayer(playerId: number): Promise<Soundtrack[]>;
+  getSoundtrackByScene(playerId: number, sceneId: string): Promise<Soundtrack | null>;
+  updateSoundtrack(id: number, updates: Partial<InsertSoundtrack & { completedAt?: Date }>): Promise<Soundtrack>;
+
+  // Soundtrack collection operations
+  createSoundtrackCollection(collection: InsertSoundtrackCollection): Promise<SoundtrackCollection>;
+  getSoundtrackCollection(id: number): Promise<SoundtrackCollection | undefined>;
+  updateSoundtrackCollection(id: number, updates: Partial<InsertSoundtrackCollection & { expiresAt?: Date }>): Promise<SoundtrackCollection>;
 
   // Additional utility methods
   getStoryProgressByPlayerId(playerId: number): Promise<StoryProgress[]>;
@@ -317,6 +332,73 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(storyProgress)
       .where(eq(storyProgress.playerId, playerId));
+  }
+
+  // Soundtrack operations
+  async createSoundtrack(soundtrack: InsertSoundtrack): Promise<Soundtrack> {
+    const [newSoundtrack] = await db
+      .insert(soundtracks)
+      .values(soundtrack)
+      .returning();
+    return newSoundtrack;
+  }
+
+  async getSoundtrack(id: number): Promise<Soundtrack | undefined> {
+    const [soundtrack] = await db
+      .select()
+      .from(soundtracks)
+      .where(eq(soundtracks.id, id));
+    return soundtrack;
+  }
+
+  async getSoundtracksByPlayer(playerId: number): Promise<Soundtrack[]> {
+    return db
+      .select()
+      .from(soundtracks)
+      .where(eq(soundtracks.playerId, playerId));
+  }
+
+  async getSoundtrackByScene(playerId: number, sceneId: string): Promise<Soundtrack | null> {
+    const [soundtrack] = await db
+      .select()
+      .from(soundtracks)
+      .where(and(eq(soundtracks.playerId, playerId), eq(soundtracks.sceneId, sceneId)));
+    return soundtrack || null;
+  }
+
+  async updateSoundtrack(id: number, updates: Partial<InsertSoundtrack & { completedAt?: Date }>): Promise<Soundtrack> {
+    const [updatedSoundtrack] = await db
+      .update(soundtracks)
+      .set(updates)
+      .where(eq(soundtracks.id, id))
+      .returning();
+    return updatedSoundtrack;
+  }
+
+  // Soundtrack collection operations
+  async createSoundtrackCollection(collection: InsertSoundtrackCollection): Promise<SoundtrackCollection> {
+    const [newCollection] = await db
+      .insert(soundtrackCollections)
+      .values(collection)
+      .returning();
+    return newCollection;
+  }
+
+  async getSoundtrackCollection(id: number): Promise<SoundtrackCollection | undefined> {
+    const [collection] = await db
+      .select()
+      .from(soundtrackCollections)
+      .where(eq(soundtrackCollections.id, id));
+    return collection;
+  }
+
+  async updateSoundtrackCollection(id: number, updates: Partial<InsertSoundtrackCollection & { expiresAt?: Date }>): Promise<SoundtrackCollection> {
+    const [updatedCollection] = await db
+      .update(soundtrackCollections)
+      .set(updates)
+      .where(eq(soundtrackCollections.id, id))
+      .returning();
+    return updatedCollection;
   }
 }
 

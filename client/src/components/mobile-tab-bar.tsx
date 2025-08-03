@@ -29,10 +29,10 @@ export function MobileTabBar() {
       activeIcon: '📖'
     },
     {
-      href: '/custom-movie',
-      icon: '🎬',
-      label: 'Create',
-      activeIcon: '🎬'
+      href: '/soundtracks',
+      icon: '🎵',
+      label: 'Music',
+      activeIcon: '🎵'
     }
   ];
 

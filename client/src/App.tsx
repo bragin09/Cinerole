@@ -11,6 +11,7 @@ import Home from "@/pages/home";
 import MobileHome from "@/pages/mobile-home";
 import EnhancedLibrary from "@/pages/enhanced-library-new";
 import ComicGenerator from "@/pages/comic-generator";
+import SoundtracksPage from "@/pages/soundtracks";
 import StoryPage from "@/pages/story-clean";
 import ApiIntegration from "@/pages/api-integration";
 import EnhancedNarrativeEngine from "@/pages/enhanced-narrative-engine";
@@ -111,6 +112,11 @@ function Router() {
       <Route path="/comics">
         <ResponsiveLayout>
           <ComicGenerator />
+        </ResponsiveLayout>
+      </Route>
+      <Route path="/soundtracks">
+        <ResponsiveLayout>
+          <SoundtracksPage />
         </ResponsiveLayout>
       </Route>
       <Route>

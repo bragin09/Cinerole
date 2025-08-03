@@ -24,6 +24,7 @@ export function Header() {
     { name: "VoiceScene", href: "/voice-scene", icon: Volume2 },
     { name: "My Stories", href: "/stories" },
     { name: "Comics", href: "/comics", icon: Star },
+    { name: "Soundtracks", href: "/soundtracks", icon: Volume2 },
     { name: "Credits", href: "/credits", icon: Coins },
     { name: "Login", href: "/login", icon: LogIn }
   ];

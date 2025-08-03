@@ -306,6 +306,7 @@ export default function StoryPage() {
         progress={progress.progressPercentage}
         onChoiceSelect={(choice) => makeDecisionMutation.mutate({ choice })}
         isLoading={makeDecisionMutation.isPending}
+        storyId={currentStory.id}
       />
     </div>
   );

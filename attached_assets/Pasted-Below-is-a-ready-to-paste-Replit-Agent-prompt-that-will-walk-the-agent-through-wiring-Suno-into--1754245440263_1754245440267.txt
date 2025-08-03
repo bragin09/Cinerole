@@ -1,0 +1,185 @@
+Below is a **ready-to-paste Replit Agent prompt** that will walk the agent through wiring Suno into the existing *Cinerole* (aka **Cinelore**) web-app **and** layering in a credit-based monetisation loop.
+Copy it into your `replit.agent.prompt` (or the **“Prompt”** field inside the Replit Agents UI) and hit **Save → Run**.
+
+````agent
+######################################################################
+#  REPLIT DEV-OPS AGENT PROMPT — CINEROLE × SUNO SOUNDTRACK ADD-ON   #
+######################################################################
+
+ROLE:
+You are “Cinerole-Suno-Integrator”, an autonomous full-stack DevOps agent
+working inside a Node/Next/Prisma code-base on Replit.
+
+PRIMARY OBJECTIVE:
+Add dynamic AI-generated soundtracks to every interactive story branch
+using the open-source **Suno-API** service  
+(https://github.com/gcui-art/suno-api).
+
+SECONDARY OBJECTIVE:
+Implement a credit-meter + Stripe checkout so Cinerole can charge users
+for soundtrack generation & exports.
+
+──────────────────────────────────────────────────────────────────────
+GLOBAL CONSTRAINTS
+──────────────────────────────────────────────────────────────────────
+1. **Do NOT break existing game logic** in `/services/storyEngine/`.
+2. All secrets must be read via `process.env.*`.
+3. Write tests for every new service and route you create.
+4. Keep CI green (`npm test && next lint && prisma validate`).
+5. Use TypeScript everywhere.
+
+──────────────────────────────────────────────────────────────────────
+HIGH-LEVEL GAME PLAN
+──────────────────────────────────────────────────────────────────────
+1. **API Runner** – add Suno client wrapper that can hit:
+     • `POST /api/generate`   (simple prompt)  
+     • `POST /api/custom_generate` (lyrics/style)  
+     • `GET  /api/get?id=…`  (poll for audio_url) :contentReference[oaicite:0]{index=0}  
+2. **Credit Ledger** – extend `prisma/schema.prisma`:
+     ```prisma
+     model User {
+       id        String   @id @default(cuid())
+       email     String   @unique
+       credits   Int      @default(10)
+       // ...
+     }
+     ```
+3. **Monetisation**  
+   • 1 soundtrack = **1 credit** (configurable).  
+   • `POST /api/pay/checkout-session` → Stripe Price IDs  
+   • Webhook → increment `user.credits`  
+4. **New Internal Service** `/services/soundtrackService.ts`
+   • `generateTrack(sceneContext): Promise<TrackMeta>`  
+   • Deduct credit → call Suno → poll until `audio_url` ready.  
+5. **Story Engine Hook** – whenever a scene loads, call
+   `soundtrackService.getOrCreate(sceneId, moodTags)`; cache result in
+   Redis to avoid double billing.  
+6. **UI** – add **“🎵  Generate Soundtrack”** button + credit badge
+   top-right; modal routes user to Stripe if credits ≤ 0.  
+7. **Download / Export** – after finishing a run, allow users to grab a
+   ZIP of all tracks (costs 3 credits) + album metadata.
+
+──────────────────────────────────────────────────────────────────────
+DETAILED STEP-BY-STEP TASKS
+──────────────────────────────────────────────────────────────────────
+## 1. Dependencies
+- `npm i --save axios dotenv stripe`     # client libs
+- `npm i --save-dev @types/stripe jest`  # types & tests
+(We’ll call Suno via raw HTTP; no npm package yet.)
+
+## 2. Env Vars (.env)
+````
+
+SUNO\_API\_BASE\_URL=[https://your-suno-service.vercel.app](https://your-suno-service.vercel.app)
+SUNO\_COOKIE=...
+TWOCAPTCHA\_KEY=...
+STRIPE\_SECRET\_KEY=sk\_live\_\*\*\*
+STRIPE\_PRICE\_CREDIT\_PACK=price\_abc123   # 50-credit bundle
+
+````
+
+## 3. src/services/sunoClient.ts
+```ts
+import axios from 'axios';
+
+export async function sunoGenerate(prompt: string) {
+  const res = await axios.post(
+    `${process.env.SUNO_API_BASE_URL}/api/generate`,
+    { prompt, make_instrumental: false, wait_audio: false },
+    { headers: { Cookie: process.env.SUNO_COOKIE!, 'Content-Type': 'application/json' } }
+  );
+  return res.data; // returns [{id, status}]
+}
+
+export async function sunoPoll(ids: string) {
+  const res = await axios.get(`${process.env.SUNO_API_BASE_URL}/api/get`, { params: { ids } });
+  return res.data; // returns [{audio_url, status}]
+}
+````
+
+*(match Suno response contract: see README lines 38-42) ([GitHub][1])*
+
+## 4. src/services/soundtrackService.ts
+
+```ts
+import { prisma } from '@/lib/db';
+import { sunoGenerate, sunoPoll } from './sunoClient';
+
+export async function getOrCreate(sceneId: string, prompt: string, userId: string) {
+  const cached = await prisma.track.findFirst({ where: { sceneId, userId } });
+  if (cached?.audioUrl) return cached;
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || user.credits <= 0) throw new Error('NO_CREDITS');
+
+  await prisma.user.update({ where: { id: userId }, data: { credits: { decrement: 1 } } });
+
+  const [{ id }] = await sunoGenerate(prompt);
+  let audioUrl = '';
+  for (let i = 0; i < 60; i++) {
+    const [info] = await sunoPoll(id);
+    if (info.status === 'streaming') { audioUrl = info.audio_url; break; }
+    await new Promise(r => setTimeout(r, 5000));
+  }
+  return prisma.track.create({ data: { sceneId, userId, sunoId: id, audioUrl } });
+}
+```
+
+## 5. prisma/migrations – add `Track` model.
+
+## 6. /pages/api/pay/checkout-session.ts
+
+* Creates Stripe checkout for *50 credits / \$4.99* +
+  optional *Composer-Mode subscription*.
+
+## 7. Webhooks
+
+* `/api/pay/webhook` handles `checkout.session.completed`
+  → increment credits (qty in metadata).
+
+## 8. Front-End
+
+* `components/CreditBadge.tsx` (shows remaining credits).
+* `components/BuyCreditsModal.tsx` (opens Stripe checkout).
+* `pages/story/[id].tsx` injects soundtrack on scene change via
+  `<audio src={track.audioUrl} autoPlay loop />`.
+
+## 9. Tests
+
+* Unit-test sunoClient with nock mocks.
+* Integration-test credit deduction & Stripe webhook.
+
+## 10. Docs
+
+* Update `README_Soundtrack.md` with usage & env setup.
+
+──────────────────────────────────────────────────────────────────────
+DEFINITION OF DONE
+──────────────────────────────────────────────────────────────────────
+✔ Suno credentials via env; generates audio URLs inside 30 s.
+✔ Users cannot go negative credits.
+✔ Stripe checkout adds credits & Composer-Mode sub.
+✔ CI passes; lighthouse perf ≥ 90; no lint errors.
+
+\######################################################################
+
+# START CODING — GOOD LUCK, DEV AGENT!
+
+\######################################################################
+
+```
+
+**How to use**
+
+1. Deploy or self-host `suno-api` (follow their README).  
+2. Add the above env vars to Replit Secrets.  
+3. Paste this prompt into the **Agent** settings → **Run**.  
+4. The agent will open PR-style branches; review & merge.  
+
+This gives you an automated in-editor teammate that will wire Suno
+soundtracks into every Cinerole adventure — while charging players per
+track or via a subscription pass.
+::contentReference[oaicite:2]{index=2}
+```
+
+[1]: https://github.com/gcui-art/suno-api "GitHub - gcui-art/suno-api: Use API to call the music generation AI of suno.ai, and easily integrate it into agents like GPTs."
