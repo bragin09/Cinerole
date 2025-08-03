@@ -1,7 +1,7 @@
 # CineRole - Compressed replit.md
 
 ## Overview
-CineRole is a revolutionary AAA-caliber cinematic narrative operating system that transforms iconic films into emotionally intelligent, second-person interactive experiences. It enables players to forge living legends from their soul and the world's memory, incorporating advanced systems for emotional tracking, butterfly effects, generational echoes, and archetype evolution. The business vision is to create a new category of interactive entertainment, moving beyond traditional storytelling to myth-making, with high market potential as a premium, credit-based gaming platform.
+CineRole is a revolutionary AAA-caliber cinematic narrative operating system that transforms iconic films into emotionally intelligent, second-person interactive experiences. It enables players to forge living legends from their soul and the world's memory, incorporating advanced systems for emotional tracking, butterfly effects, generational echoes, and archetype evolution. Features AI-generated soundtracks powered by Mubert API for immersive cinematic audio experiences. The business vision is to create a new category of interactive entertainment, moving beyond traditional storytelling to myth-making, with high market potential as a premium, credit-based gaming platform.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -46,8 +46,9 @@ Enhanced vision: AAA-caliber cinematic narrative engine that creates living lege
     - **Timeline Selection**: For "Original Story" format, users can choose specific starting points.
 
 ### System Design Choices
-- **Data Flow**: Player selects movie → Loads story → Player makes choice → Decision recorded, emotional state updated → Next scene loaded. All progress is persistent.
-- **API Endpoints**: Comprehensive endpoints for movie management, story retrieval, player progress, and decision submission.
+- **Data Flow**: Player selects movie → Loads story → Player makes choice → Decision recorded, emotional state updated → Next scene loaded → Mubert soundtrack generated based on scene context. All progress is persistent.
+- **API Endpoints**: Comprehensive endpoints for movie management, story retrieval, player progress, decision submission, and Mubert soundtrack generation.
+- **Soundtrack Generation**: Mubert API v3 integration with proper authentication, async track polling, and scene-specific caching.
 - **Deployment**: Configured for Replit development, with optimized production builds using Vite (frontend) and ESBuild (backend).
 
 ## External Dependencies
