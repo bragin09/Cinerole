@@ -62,7 +62,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   subscriptionTier: subscription.items.data[0].price.id === process.env.STRIPE_DIRECTOR_PRICE_ID ? 'director' : 'auteur',
                   subscriptionStatus: 'active',
                   stripeSubscriptionId: subscription.id,
-                  subscriptionEndDate: new Date(subscription.current_period_end * 1000)
+                  subscriptionEndDate: new Date((subscription as any).current_period_end * 1000)
                 });
                 console.log('Updated player subscription status to active');
               }
@@ -737,13 +737,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
             const customer = await stripe.customers.retrieve(subscription.customer as string);
             
-            if (typeof customer === 'object' && customer.email) {
-              const player = await storage.getPlayerByEmail(customer.email);
+            if (typeof customer === 'object' && !customer.deleted && (customer as any).email) {
+              const player = await storage.getPlayerByEmail((customer as any).email);
               if (player) {
                 await storage.updatePlayerSubscription(player.id, {
                   subscriptionTier: player.subscriptionTier,
                   subscriptionStatus: 'active',
-                  subscriptionEndDate: new Date(subscription.current_period_end * 1000)
+                  subscriptionEndDate: new Date((subscription as any).current_period_end * 1000)
                 });
               }
             }
@@ -758,8 +758,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const deletedSubscription = event.data.object;
           const deletedCustomer = await stripe.customers.retrieve(deletedSubscription.customer as string);
           
-          if (typeof deletedCustomer === 'object' && deletedCustomer.email) {
-            const player = await storage.getPlayerByEmail(deletedCustomer.email);
+          if (typeof deletedCustomer === 'object' && !deletedCustomer.deleted && (deletedCustomer as any).email) {
+            const player = await storage.getPlayerByEmail((deletedCustomer as any).email);
             if (player) {
               await storage.updatePlayerSubscription(player.id, {
                 subscriptionTier: 'free',
@@ -856,11 +856,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
-      const session = JSON.parse(adminSession);
+      const session = JSON.parse(adminSession as string);
       if (!session.isAdmin) {
         return res.status(403).json({ message: "Admin access required" });
       }
-      req.adminUser = session;
+      (req as any).adminUser = session;
       next();
     } catch {
       return res.status(401).json({ message: "Invalid admin session" });
@@ -878,7 +878,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalMovies: movies.length,
         totalPlayers: players.length,
         totalStories: totalStories.length,
-        adminEmail: req.adminUser.email
+        adminEmail: (req as any).adminUser.email
       });
     } catch (error: any) {
       console.error("Admin stats error:", error);
