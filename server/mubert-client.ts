@@ -1,26 +1,37 @@
 import axios from 'axios';
 
-export interface MubertGenerateResponse {
-  status: 'success' | 'error';
-  data?: {
-    track_url: string;
-    track_id: string;
+export interface MubertTrackResponse {
+  data: {
+    id: string;
+    session_id: string;
+    parent_session_id?: string;
+    playlist_index: string;
+    prompt?: string;
     duration: number;
-    bitrate: number;
-    format: string;
+    intensity: string;
+    mode: string;
+    key?: string;
+    bpm?: number;
+    generations: Array<{
+      session_id: string;
+      format: string;
+      bitrate: number;
+      status: 'done' | 'generating' | 'failed';
+      generated_at?: string;
+      expired_at?: string;
+      created_at: string;
+      url?: string;
+    }>;
   };
-  error?: string;
-  message?: string;
 }
 
 export interface MubertGenerateRequest {
+  playlist_index?: string;
   duration: number;
-  tags?: string;
-  mood?: string;
   intensity?: 'low' | 'medium' | 'high';
-  bitrate?: 128 | 320;
+  bitrate?: 32 | 96 | 128 | 192 | 256 | 320;
   format?: 'mp3' | 'wav';
-  mode?: 'track' | 'loop';
+  mode?: 'track' | 'jingle' | 'loop' | 'mix';
 }
 
 class MubertClient {
@@ -38,7 +49,7 @@ class MubertClient {
     return !!(this.customerId && this.accessToken);
   }
 
-  async generate(request: MubertGenerateRequest): Promise<MubertGenerateResponse> {
+  async generate(request: MubertGenerateRequest): Promise<MubertTrackResponse> {
     if (!this.isConfigured()) {
       throw new Error('Mubert API not configured. Missing MUBERT_CUSTOMER_ID or MUBERT_ACCESS_TOKEN');
     }
@@ -47,13 +58,12 @@ class MubertClient {
       const response = await axios.post(
         `${this.baseUrl}/public/tracks`,
         {
-          playlist_index: "1.0.0", // Default playlist
+          playlist_index: request.playlist_index || "1.0.0",
           duration: request.duration,
           bitrate: request.bitrate || 128,
           format: request.format || 'mp3',
           intensity: request.intensity || 'medium',
-          mode: request.mode || 'track',
-          tags: request.tags || '',
+          mode: request.mode || 'track'
         },
         {
           headers: {
@@ -65,45 +75,30 @@ class MubertClient {
         }
       );
 
-      if (response.data.status === 'success' && response.data.data) {
-        return {
-          status: 'success',
-          data: {
-            track_url: response.data.data.track_url,
-            track_id: response.data.data.track_id || `mubert_${Date.now()}`,
-            duration: response.data.data.duration || request.duration,
-            bitrate: response.data.data.bitrate || request.bitrate || 128,
-            format: response.data.data.format || request.format || 'mp3'
-          }
-        };
-      } else {
-        throw new Error(response.data.error || 'Unknown Mubert API error');
-      }
+      return response.data as MubertTrackResponse;
     } catch (error: any) {
       console.error('Mubert generate error:', error.message);
-      return {
-        status: 'error',
-        error: `Failed to generate soundtrack: ${error.message}`
-      };
+      throw new Error(`Failed to generate soundtrack: ${error.message}`);
     }
   }
 
-  async getStreamLink(mood: string = 'medium'): Promise<{ status: string; data?: { link: string } }> {
+  async getStreamLink(intensity: string = 'medium'): Promise<{ data: { link: string } }> {
     if (!this.isConfigured()) {
       throw new Error('Mubert API not configured');
     }
 
     try {
-      const response = await axios.get(
+      const response = await axios.post(
         `${this.baseUrl}/public/streaming/get-link`,
         {
-          params: {
-            playlist_index: "1.0.0",
-            bitrate: 320,
-            intensity: mood,
-            type: 'http'
-          },
+          playlist_index: "1.0.0",
+          bitrate: 320,
+          intensity,
+          type: 'http'
+        },
+        {
           headers: {
+            'Content-Type': 'application/json',
             'customer-id': this.customerId,
             'access-token': this.accessToken
           },
@@ -115,6 +110,30 @@ class MubertClient {
     } catch (error: any) {
       console.error('Mubert stream link error:', error.message);
       throw new Error(`Failed to get stream link: ${error.message}`);
+    }
+  }
+
+  async getTrackById(trackId: string): Promise<MubertTrackResponse> {
+    if (!this.isConfigured()) {
+      throw new Error('Mubert API not configured');
+    }
+
+    try {
+      const response = await axios.get(
+        `${this.baseUrl}/public/tracks/${trackId}`,
+        {
+          headers: {
+            'customer-id': this.customerId,
+            'access-token': this.accessToken
+          },
+          timeout: 10000
+        }
+      );
+
+      return response.data as MubertTrackResponse;
+    } catch (error: any) {
+      console.error('Mubert get track error:', error.message);
+      throw new Error(`Failed to get track status: ${error.message}`);
     }
   }
 

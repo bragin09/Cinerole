@@ -60,45 +60,49 @@ class SoundtrackService {
         return this.createDemoSoundtrack(playerId, data, title, prompt);
       }
 
-      // Convert prompt to Mubert tags
-      const tags = MubertClient.promptToTags(prompt);
-      
       // Generate with Mubert
       const mubertResponse = await this.mubertClient.generate({
+        playlist_index: "1.0.0", // Default cinematic playlist
         duration: 120, // 2 minutes
-        tags,
-        mood: data.mood,
         intensity: data.tension === 'high' ? 'high' : data.tension === 'low' ? 'low' : 'medium',
         bitrate: 128,
         format: 'mp3',
         mode: 'track'
       });
 
-      if (mubertResponse.status === 'error') {
-        throw new Error(mubertResponse.error || 'Mubert generation failed');
-      }
+      // Check if generation was successful and has a download URL
+      const generation = mubertResponse.data.generations[0];
+      const audioUrl = generation?.url;
+      const trackStatus = generation?.status === 'done' ? 'completed' : 'generating';
 
       // Create soundtrack record
       const soundtrack = await storage.createSoundtrack({
         playerId,
         sceneId: data.sceneId,
         storyId: data.storyId,
-        sunoId: mubertResponse.data!.track_id, // Using sunoId field for Mubert track_id
+        sunoId: mubertResponse.data.id, // Using sunoId field for Mubert track_id
         title,
         prompt,
-        audioUrl: mubertResponse.data!.track_url,
-        status: 'completed', // Mubert provides immediate results
-        duration: mubertResponse.data!.duration,
+        audioUrl,
+        status: trackStatus,
+        duration: mubertResponse.data.duration,
         tags: {
           mood: data.mood,
           narrative: data.narrative,
           character: data.character,
           setting: data.setting,
           tension: data.tension,
-          mubertTags: tags
+          mubertSessionId: mubertResponse.data.session_id,
+          mubertIntensity: mubertResponse.data.intensity,
+          mubertMode: mubertResponse.data.mode
         },
         creditsUsed: 1
       });
+
+      // If track is still generating, start polling for completion
+      if (trackStatus === 'generating') {
+        this.pollMubertTrack(soundtrack.id, mubertResponse.data.id);
+      }
 
       return soundtrack;
     } catch (error) {
@@ -163,7 +167,48 @@ class SoundtrackService {
     });
   }
 
-  // Mubert provides immediate results, no polling needed
+  private async pollMubertTrack(soundtrackId: number, trackId: string) {
+    const maxAttempts = 12; // 2 minutes max (12 * 10 seconds)
+    let attempts = 0;
+
+    const pollInterval = setInterval(async () => {
+      attempts++;
+      
+      if (attempts > maxAttempts) {
+        clearInterval(pollInterval);
+        await storage.updateSoundtrack(soundtrackId, {
+          status: 'failed'
+        });
+        console.log(`Mubert track ${trackId} generation timed out`);
+        return;
+      }
+
+      try {
+        // Get track status from Mubert
+        const response = await this.mubertClient.getTrackById(trackId);
+        const generation = response.data.generations[0];
+        
+        if (generation?.status === 'done' && generation.url) {
+          clearInterval(pollInterval);
+          await storage.updateSoundtrack(soundtrackId, {
+            audioUrl: generation.url,
+            status: 'completed',
+            completedAt: new Date()
+          });
+          console.log(`Mubert track ${trackId} completed successfully`);
+        } else if (generation?.status === 'failed') {
+          clearInterval(pollInterval);
+          await storage.updateSoundtrack(soundtrackId, {
+            status: 'failed'
+          });
+          console.log(`Mubert track ${trackId} generation failed`);
+        }
+      } catch (error) {
+        console.error(`Error polling Mubert track ${trackId}:`, error);
+        // Continue polling unless max attempts reached
+      }
+    }, 10000); // Poll every 10 seconds
+  }
 
   async getSoundtracksByPlayer(playerId: number): Promise<Soundtrack[]> {
     return storage.getSoundtracksByPlayer(playerId);
