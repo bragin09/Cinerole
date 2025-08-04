@@ -194,10 +194,14 @@ export class DatabaseStorage implements IStorage {
     return player?.credits || 0;
   }
 
-  async updatePlayerCredits(playerId: number, credits: number): Promise<Player> {
+  async updatePlayerCredits(playerId: number, creditChange: number): Promise<Player> {
+    // Get current credits first
+    const currentCredits = await this.getPlayerCredits(playerId);
+    const newCredits = Math.max(0, currentCredits + creditChange); // Prevent negative credits
+    
     const [updatedPlayer] = await db
       .update(players)
-      .set({ credits })
+      .set({ credits: newCredits })
       .where(eq(players.id, playerId))
       .returning();
     return updatedPlayer;
