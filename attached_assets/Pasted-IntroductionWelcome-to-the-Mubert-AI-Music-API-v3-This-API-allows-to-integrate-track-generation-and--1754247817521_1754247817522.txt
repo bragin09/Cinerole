@@ -1,0 +1,134 @@
+IntroductionWelcome to the Mubert AI Music API v3!This API allows to integrate track generation and music streaming features into apps, games or services. To start using the API please request your API Keys from Mubert team (via business@mubert.com).The REST API communicates exclusively in JSON over SSL (HTTPS). All endpoint URLs begin with https://music-api.mubert.com/api/v3/ (except streaming urls, they begin with https://stream.mubert.com/b2b/v3/)Parameters must be serialized in JSON and passed in the request body. You should use the media type designation of application/json.There are two main directories in the API:service - https://music-api.mubert.com/api/v3/service/ - used by the company to manage licenses and customers.andpublic - 'https://music-api.mubert.com/api/v3/public/' - used by customers to receive streaming features and tracks.AuthenticationThe REST API accepts API Key - based authentication.Like this:for companiescurl -X POST "https://music-api.mubert.com/api/v3/service/*" \
+-H "Content-Type: application/json" \
+-H "company-id: COMPANY_ID" \
+-H "license-token: LICENSE_TOKEN" \
+for customerscurl -X POST "https://music-api.mubert.com/api/v3/public/*" \
+-H "Content-Type: application/json" \
+-H "customer-id: CUSTOMER_ID" \
+-H "access-token: ACCESS_TOKEN" \
+For the service directory use a pair of COMPANY_ID and LICENSE_TOKEN andfor the public directory use a pair of CUSTOMER_ID and ACCESS_TOKENYou must replace COMPANY_ID / LICENSE_TOKEN / CUSTOMER_ID / CUSTOMER_TOKEN with your actual tokens.License infoFor your convenience, we have made it so that a company can have several licenses with their own capabilities and limits. It is made so that you can separate users under different licenses. By default, the company has one license and in most cases this is enough.You can get information about your licenses and limits.Use model licenses with GET requestcurl -X GET "https://music-api.mubert.com/api/v3/service/licenses" \
+-H "company-id: COMPANY_ID" \
+-H "license-token: LICENSE_TOKEN"
+You can also get information about a specific licensecurl -X GET "https://music-api.mubert.com/api/v3/service/licenses/LICENSE_ID" \
+-H "company-id: COMPANY_ID" \
+-H "license-token: LICENSE_TOKEN"
+Response200 OK{
+    "data": {
+        "id": "9e113460-1125-4c09-83c0-94a3b36b0bf3",
+        "company_id": "9e1133df-0ac2-4824-bb1a-827fb0698380",
+        "type": "paid",
+        "status": "active",
+        "webhook_url": "https://b2b3-webhook.mubert.com/",
+        "webhook_enabled": true,
+        "track_expiration_time": 900,
+        "allow_all_features": true,
+        "features": [
+            "track",
+            "ttm",
+            "itm",
+            "streaming"
+        ],
+        "allow_all_bitrates": true,
+        "bitrates": [
+            32,
+            96,
+            128,
+            192,
+            256,
+            320
+        ],
+        "default_bitrate": 128,
+        "allow_all_intensities": true,
+        "intensities": [
+            "low",
+            "medium",
+            "high"
+        ],
+        "default_intensity": "high",
+        "allow_all_formats": true,
+        "track_formats": [
+            "mp3",
+            "wav"
+        ],
+        "default_format": "mp3",
+        "allow_all_modes": true,
+        "track_modes": [
+            "track",
+            "jingle",
+            "loop",
+            "mix"
+        ],
+        "default_mode": "track",
+        "expired_at": "2025-02-01T00:00:00.000000Z",
+        "license_limits": {
+            "id": "9e113460-140f-409d-a5e8-c755bd6cf7f2",
+            "license_id": "9e113460-1125-4c09-83c0-94a3b36b0bf3",
+            "max_track_duration": 1500,
+            "max_concurrent_track_generations": -1,
+            "total_tracks_count": 5,
+            "total_tracks_count_limit": -1,
+            "total_tracks_duration": 306,
+            "total_tracks_duration_limit": -1,
+            "monthly_tracks_count": 5,
+            "monthly_tracks_count_limit": -1,
+            "monthly_tracks_duration": 306,
+            "monthly_tracks_duration_limit": -1,
+            "daily_tracks_count": 0,
+            "daily_tracks_count_limit": -1,
+            "daily_tracks_duration": 0,
+            "daily_tracks_duration_limit": -1,
+            "total_streaming_duration": 70,
+            "total_streaming_duration_limit": -1,
+            "monthly_streaming_duration": 70,
+            "monthly_streaming_duration_limit": -1,
+            "daily_streaming_duration": 0,
+            "daily_streaming_duration_limit": -1,
+            "customers_count": 2,
+            "customers_count_limit": 5,
+            "customer_max_concurrent_track_generations": -1,
+            "customer_total_tracks_count_limit": -1,
+            "customer_total_tracks_duration_limit": -1,
+            "customer_monthly_tracks_count_limit": -1,
+            "customer_monthly_tracks_duration_limit": -1,
+            "customer_daily_tracks_count_limit": 5,
+            "customer_daily_tracks_duration_limit": -1,
+            "customer_total_streaming_duration_limit": -1,
+            "customer_monthly_streaming_duration_limit": 0,
+            "customer_daily_streaming_duration_limit": -1,
+            "daily_reset_at": "2025-01-01T00:00:00.000000Z",
+            "monthly_reset_at": "2025-01-01T00:00:00.000000Z"
+        }
+    }
+}
+This is the license model. Here you can find license features, default parametres, limits and statistics.You can notice -1 in some limit's values - it means a limit is not set (unlimit).WebhooksIn this version of the API, you can add a webhook to the license through which you will receive notifications about the status of the tracks generation process.Use PUT method to set a webhookcurl -L -X PUT "https://music-api.mubert.com/api/v3/service/licenses/LICENSE_ID" \
+-H "company-id: COMPANY_ID" \
+-H "license-token: LICENSE_TOKEN" \
+-H "Content-Type: application/json" \
+-d "{
+    \"webhook_url\": \"https://YOUR_WEBHOOK_URL\",
+    \"webhook_enabled\": true
+}"
+you will receive updated license model.After you add the webhook, you will start to receive messages with tracks models. Like this:{
+    "id": "TRACK_ID",
+    "session_id": "SESSION_ID",
+    "parent_session_id": null,
+    "playlist_index": "1.0.0",
+    "prompt": null,
+    "duration": 61,
+    "intensity": "high",
+    "mode": "track",
+    "key": "A#",
+    "bpm": 120,
+    "generations": [
+    {
+        "session_id": "GENERATION_SESSION_ID",
+        "format": "mp3",
+        "bitrate": 128,
+        "status": "done",
+        "generated_at": "2025-01-01T00:00:00.000000Z",
+        "expired_at": "2025-01-02T00:00:00.000000Z",
+        "created_at": "2025-01-01T00:00:00.000000Z",
+        "url": "YOUR_TRACK_LINK"
+    }]
+}
+You can find out more about track model in the section Track generation (https://mubertmusicapiv3.docs.apiary.io/#introduction/track-generation).

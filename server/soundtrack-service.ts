@@ -54,7 +54,7 @@ class SoundtrackService {
 
     try {
       // Check if Mubert is configured
-      const mubertConfigured = process.env.MUBERT_CUSTOMER_ID && process.env.MUBERT_ACCESS_TOKEN;
+      const mubertConfigured = process.env.MUBERT_COMPANY_ID && process.env.MUBERT_LICENSE_TOKEN;
       if (!mubertConfigured) {
         console.log('Mubert not configured, creating demo soundtrack');
         return this.createDemoSoundtrack(playerId, data, title, prompt);
