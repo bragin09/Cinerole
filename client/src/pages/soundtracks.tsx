@@ -71,13 +71,13 @@ export default function SoundtracksPage() {
             Experience Mubert AI music generation with a sample epic fantasy scene:
           </p>
           <SoundtrackPlayer
-            sceneId="demo_epic_battle"
+            sceneId="braveheart_demo"
             storyId={1}
             mood="epic"
-            narrative="A fierce battle between heroes and dark forces"
-            character="Brave Warrior"
-            setting="ancient battlefield"
-            tension="intense"
+            narrative="The final confrontation begins as destiny calls the hero to face their greatest challenge in the name of freedom and honor"
+            character="Highland Warrior"
+            setting="Scottish battlefield"
+            tension="high"
             autoPlay={false}
           />
         </CardContent>
@@ -135,9 +135,9 @@ export default function SoundtracksPage() {
               <div className="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mx-auto mb-3">
                 <Zap className="w-6 h-6 text-purple-400" />
               </div>
-              <h4 className="font-semibold text-white mb-2">Suno Generation</h4>
+              <h4 className="font-semibold text-white mb-2">Mubert Generation</h4>
               <p className="text-gray-400 text-sm">
-                Powered by Suno AI to create unique, cinematic instrumental soundtracks.
+                Powered by Mubert AI to create unique, cinematic instrumental soundtracks.
               </p>
             </div>
             <div className="text-center">

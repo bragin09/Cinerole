@@ -54,7 +54,7 @@ class SoundtrackService {
 
     try {
       // Check if Mubert is configured
-      const mubertConfigured = process.env.MUBERT_COMPANY_ID && process.env.MUBERT_LICENSE_TOKEN;
+      const mubertConfigured = process.env.MUBERT_CUSTOMER_ID && process.env.MUBERT_ACCESS_TOKEN;
       if (!mubertConfigured) {
         console.log('Mubert not configured, creating demo soundtrack');
         return this.createDemoSoundtrack(playerId, data, title, prompt);
@@ -123,20 +123,27 @@ class SoundtrackService {
 
   private createSoundtrackPrompt(data: SoundtrackGenerationData): string {
     const prompts = {
-      epic: `Orchestral epic music with soaring strings and brass, building tension for ${data.character} in ${data.setting}`,
-      mysterious: `Dark ambient music with subtle percussion, creating mystery for ${data.character} exploring ${data.setting}`,
-      romantic: `Gentle piano and strings, emotional and heartwarming for ${data.character} in ${data.setting}`,
-      action: `Fast-paced orchestral action music with driving percussion for ${data.character} facing conflict in ${data.setting}`,
-      peaceful: `Calm ambient music with nature sounds and soft instruments for ${data.character} in peaceful ${data.setting}`,
-      tense: `Suspenseful music with low strings and percussion building anxiety for ${data.character} in dangerous ${data.setting}`,
-      triumph: `Victorious orchestral music with brass and timpani celebrating ${data.character}'s success in ${data.setting}`,
-      melancholy: `Sad piano music with strings expressing sorrow for ${data.character} in tragic ${data.setting}`
+      epic: `Compose a cinematic orchestral epic deeply inspired by Hans Zimmer and James Horner. Begin with soaring strings and powerful brass, building tension as ${data.character} faces destiny in ${data.setting}. Layer in thunderous percussion, ascending brass fanfares, and sweeping string sections that evoke courage, sacrifice, and legendary triumph. The piece should feel heroic, emotionally transcendent, and cinematically grand.`,
+      
+      mysterious: `Create atmospheric cinematic music inspired by Thomas Newman and Clint Mansell. Start with subtle, haunting ambient textures and mysterious piano motifs as ${data.character} explores the unknown in ${data.setting}. Gradually introduce dark strings, ethereal choir whispers, and unsettling percussion. The music should feel enigmatic, suspenseful, and emotionally complex.`,
+      
+      romantic: `Compose tender cinematic music in the style of John Williams' romantic themes. Begin with gentle solo piano expressing the heart of ${data.character} in ${data.setting}. Gradually layer in warm strings, soft woodwinds, and delicate harp arpeggios. The piece should evoke deep emotion, intimate connection, and timeless love.`,
+      
+      action: `Create intense action music inspired by Michael Giacchino and Brian Tyler. Drive forward with aggressive percussion, rapid string passages, and bold brass stabs as ${data.character} battles through ${data.setting}. Build with relentless energy, orchestral hits, and heroic themes. The music should feel urgent, powerful, and adrenaline-fueled.`,
+      
+      peaceful: `Compose serene cinematic music inspired by Ludovico Einaudi and Max Richter. Begin with gentle piano and soft string harmonies as ${data.character} finds tranquility in ${data.setting}. Add subtle nature textures, warm ambient pads, and delicate musical flourishes. The piece should feel calming, reflective, and spiritually uplifting.`,
+      
+      tense: `Create suspenseful cinematic music inspired by Hans Zimmer's psychological scores. Build tension with low, rumbling strings and subtle percussion as ${data.character} faces danger in ${data.setting}. Gradually add dissonant harmonies, anxious string tremolo, and ominous brass. The music should feel nerve-wracking, unpredictable, and psychologically intense.`,
+      
+      triumph: `Compose victorious cinematic music inspired by Alan Silvestri and John Williams. Burst forth with triumphant brass fanfares and soaring strings as ${data.character} achieves victory in ${data.setting}. Layer in powerful timpani, majestic choir, and heroic themes. The piece should feel celebratory, emotionally powerful, and cinematically triumphant.`,
+      
+      melancholy: `Create emotionally devastating cinematic music inspired by Thomas Newman and Dario Marianelli. Begin with a mournful solo instrument expressing the sorrow of ${data.character} in ${data.setting}. Gradually add weeping strings, haunting choir, and delicate piano. The piece should feel heartbreaking, beautifully tragic, and emotionally cathartic.`
     };
 
     const basePrompt = prompts[data.mood as keyof typeof prompts] || 
-      `Cinematic music capturing the ${data.mood} atmosphere for ${data.character} in ${data.setting}`;
+      `Compose cinematic instrumental music capturing the ${data.mood} atmosphere for ${data.character} in ${data.setting}. Create a rich orchestral soundscape that evokes deep emotion and narrative depth.`;
 
-    return `${basePrompt}. ${data.narrative}. Instrumental only, no vocals.`;
+    return `${basePrompt} ${data.narrative}. Instrumental only, no vocals, focus on orchestral and cinematic elements.`;
   }
 
   private async createDemoSoundtrack(
