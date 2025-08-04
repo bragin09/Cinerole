@@ -297,18 +297,22 @@ export function SoundtrackPlayer({
           </div>
         </div>
 
-        {soundtrack?.audioUrl && (
+        {soundtrack?.audioUrl && soundtrack.audioUrl !== 'null' && (
           <audio
             ref={audioRef}
             src={soundtrack.audioUrl}
             onEnded={handleAudioEnded}
             onError={(e) => {
               console.error('Audio error:', e);
+              console.error('Failed audio URL:', soundtrack.audioUrl);
               toast({
                 title: "Audio Error",
                 description: "Unable to play soundtrack. The audio file may not be available.",
                 variant: "destructive"
               });
+            }}
+            onCanPlay={() => {
+              console.log('Audio can play:', soundtrack.audioUrl);
             }}
             loop
             muted={isMuted}
