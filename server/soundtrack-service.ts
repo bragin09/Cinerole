@@ -143,7 +143,17 @@ class SoundtrackService {
     const basePrompt = prompts[data.mood as keyof typeof prompts] || 
       `Compose cinematic instrumental music capturing the ${data.mood} atmosphere for ${data.character} in ${data.setting}. Create a rich orchestral soundscape that evokes deep emotion and narrative depth.`;
 
-    return `${basePrompt} ${data.narrative}. Instrumental only, no vocals, focus on orchestral and cinematic elements.`;
+    // Add contextual narrative details for richer soundtrack generation
+    const contextualDetails = data.narrative ? 
+      ` Scene context: ${data.narrative}` : '';
+    
+    const tensionDetail = data.tension === 'high' ? 
+      ' Build to an intense, climactic peak with dramatic orchestral swells.' :
+      data.tension === 'low' ? 
+      ' Maintain a gentle, contemplative pace with subtle musical layers.' :
+      ' Develop with steady, building momentum and emotional depth.';
+
+    return `${basePrompt}${contextualDetails}${tensionDetail} Instrumental only, no vocals, focus on orchestral and cinematic elements.`;
   }
 
   private async createDemoSoundtrack(

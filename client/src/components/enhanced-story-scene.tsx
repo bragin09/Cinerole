@@ -44,6 +44,61 @@ const getEmotionColor = (emotion: string) => {
   }
 };
 
+const detectSceneMood = (scene: Scene, atmosphere: AtmosphereData): string => {
+  const content = (scene.narrative || scene.content || '').toLowerCase();
+  const mood = atmosphere.mood.toLowerCase();
+  const sounds = atmosphere.sounds.join(' ').toLowerCase();
+  
+  // Analyze content for mood keywords
+  if (content.includes('battle') || content.includes('fight') || content.includes('war') || 
+      content.includes('confrontation') || sounds.includes('clash') || sounds.includes('battle')) {
+    return 'action';
+  }
+  if (content.includes('death') || content.includes('lost') || content.includes('grief') || 
+      content.includes('farewell') || mood.includes('somber')) {
+    return 'melancholy';
+  }
+  if (content.includes('victory') || content.includes('triumph') || content.includes('freedom') || 
+      content.includes('liberat') || mood.includes('triumphant')) {
+    return 'triumph';
+  }
+  if (content.includes('love') || content.includes('heart') || content.includes('tender') || 
+      mood.includes('romantic')) {
+    return 'romantic';
+  }
+  if (content.includes('sneak') || content.includes('hidden') || content.includes('secret') || 
+      content.includes('mystery') || mood.includes('mysterious')) {
+    return 'mysterious';
+  }
+  if (content.includes('tension') || content.includes('danger') || content.includes('threat') || 
+      mood.includes('tension') || sounds.includes('warning')) {
+    return 'tense';
+  }
+  if (content.includes('peace') || content.includes('calm') || content.includes('serene') || 
+      mood.includes('peaceful')) {
+    return 'peaceful';
+  }
+  
+  // Default to epic for heroic/adventure contexts
+  return 'epic';
+};
+
+const detectTensionLevel = (scene: Scene, atmosphere: AtmosphereData): string => {
+  const content = (scene.narrative || scene.content || '').toLowerCase();
+  const mood = atmosphere.mood.toLowerCase();
+  
+  if (content.includes('climax') || content.includes('final') || content.includes('decisive') || 
+      mood.includes('intense') || mood.includes('high')) {
+    return 'high';
+  }
+  if (content.includes('calm') || content.includes('peaceful') || content.includes('rest') || 
+      mood.includes('low') || mood.includes('gentle')) {
+    return 'low';
+  }
+  
+  return 'moderate';
+};
+
 export function EnhancedStoryScene({ 
   scene, 
   emotionalState, 
@@ -152,11 +207,11 @@ export function EnhancedStoryScene({
                 <SoundtrackPlayer
                   sceneId={scene.id.toString()}
                   storyId={storyId}
-                  mood={atmosphere.mood === "Tension builds in the silence" ? "tense" : "epic"}
-                  narrative={scene.narrative}
-                  character={archetype?.name || "Hero"}
-                  setting={scene.location}
-                  tension={atmosphere.mood.includes("tension") ? "building" : "moderate"}
+                  mood={detectSceneMood(scene, atmosphere)}
+                  narrative={scene.narrative || scene.content}
+                  character={archetype?.name || "Highland Warrior"}
+                  setting={scene.location || atmosphere.setting || "Scottish battlefield"}
+                  tension={detectTensionLevel(scene, atmosphere)}
                   autoPlay={true}
                 />
               </div>
