@@ -22,7 +22,8 @@ const directorStyles = [
   { id: "malick", name: "Terrence Malick", description: "Poetic, contemplative storytelling with ethereal visuals and philosophical themes" },
   { id: "kubrick", name: "Stanley Kubrick", description: "Precise, symmetrical shots with psychological depth and methodical pacing" },
   { id: "scorsese", name: "Martin Scorsese", description: "Character-driven crime epics with dynamic camera work and intense performances" },
-  { id: "wright", name: "Edgar Wright", description: "Fast-paced editing, visual comedy, and genre-blending with kinetic energy" }
+  { id: "wright", name: "Edgar Wright", description: "Fast-paced editing, visual comedy, and genre-blending with kinetic energy" },
+  { id: "custom", name: "Custom Director", description: "Define your own unique directorial vision and cinematic style" }
 ];
 
 const storyFormats = [
@@ -47,6 +48,7 @@ export default function CustomMovie() {
   const { isAdmin } = useAdmin();
   const [movieTitle, setMovieTitle] = useState("");
   const [selectedDirector, setSelectedDirector] = useState("nolan");
+  const [customDirectorDescription, setCustomDirectorDescription] = useState("");
   const [selectedFormat, setSelectedFormat] = useState("original");
   const [selectedImmersion, setSelectedImmersion] = useState("full");
   const [characterFocus, setCharacterFocus] = useState("");
@@ -61,6 +63,7 @@ export default function CustomMovie() {
     mutationFn: async (movieData: { 
       title: string; 
       directorStyle: string; 
+      customDirectorDescription?: string;
       storyFormat: string;
       immersionLevel: string;
       characterFocus: string;
@@ -107,6 +110,7 @@ export default function CustomMovie() {
       await createCustomMovieMutation.mutateAsync({
         title: movieTitle.trim(),
         directorStyle: selectedDirector,
+        customDirectorDescription: selectedDirector === "custom" ? customDirectorDescription.trim() : undefined,
         storyFormat: selectedFormat,
         immersionLevel: selectedImmersion,
         characterFocus: characterFocus.trim(),
@@ -270,6 +274,26 @@ export default function CustomMovie() {
                     </SelectContent>
                   </Select>
                 </div>
+
+                {/* Custom Director Description Input */}
+                {selectedDirector === "custom" && (
+                  <div className="space-y-2 md:col-span-2">
+                    <label className="text-sm font-medium text-gray-300 flex items-center">
+                      <Wand2 className="h-4 w-4 mr-2" />
+                      Custom Director Vision
+                    </label>
+                    <Textarea
+                      placeholder="Describe your unique directorial style... e.g., 'Atmospheric horror with long tracking shots, muted color palettes, and supernatural undertones like Ari Aster meets Tarkovsky'"
+                      value={customDirectorDescription}
+                      onChange={(e) => setCustomDirectorDescription(e.target.value)}
+                      className="bg-gray-900/80 border-gray-600 focus:border-cinema-gold text-white placeholder:text-gray-400 min-h-[80px]"
+                      rows={3}
+                    />
+                    <p className="text-xs text-gray-500">
+                      Define your cinematic vision: camera work, lighting, pacing, themes, visual style, etc.
+                    </p>
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-300 flex items-center">

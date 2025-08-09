@@ -13,6 +13,7 @@ export interface StoryGenerationRequest {
   playerStats?: PlayerStats;
   sceneContext?: string;
   directorStyle?: string;
+  customDirectorDescription?: string;
   storyFormat?: string;
   immersionLevel?: string;
   characterFocus?: string;
@@ -85,14 +86,15 @@ Requirements:
     }
   }
 
-  async generateCustomMovie(title: string, directorStyle: string = "nolan", storyFormat: string = "original", immersionLevel: string = "full", characterFocus: string = "", playerRole: string = "", timelineOption: string = "beginning", specificTimeline: string = "") {
+  async generateCustomMovie(title: string, directorStyle: string = "nolan", storyFormat: string = "original", immersionLevel: string = "full", characterFocus: string = "", playerRole: string = "", timelineOption: string = "beginning", specificTimeline: string = "", customDirectorDescription?: string) {
     const directorContexts: Record<string, string> = {
       nolan: "mind-bending narratives with non-linear storytelling and stunning cinematography",
       tarantino: "sharp dialogue, non-linear plots, and stylized violence with pop culture references",
       malick: "poetic, contemplative storytelling with ethereal visuals and philosophical themes",
       kubrick: "precise, symmetrical shots with psychological depth and methodical pacing",
       scorsese: "character-driven crime epics with dynamic camera work and intense performances",
-      wright: "fast-paced editing, visual comedy, and genre-blending with kinetic energy"
+      wright: "fast-paced editing, visual comedy, and genre-blending with kinetic energy",
+      custom: customDirectorDescription || "unique cinematic vision with distinctive visual style, pacing, and narrative techniques"
     };
 
     const formatContexts: Record<string, string> = {
@@ -170,7 +172,8 @@ The description should feel cinematic but hint at the living, breathing world pl
       malick: "Focus on poetic, philosophical narration with nature imagery, whispered voice-overs, and existential themes",
       kubrick: "Create precise, methodical pacing with symmetrical compositions and psychological undertones",
       scorsese: "Emphasize character-driven intensity with dynamic camera movement and urban energy",
-      wright: "Add rapid-fire visual storytelling with genre-blending elements and kinetic editing"
+      wright: "Add rapid-fire visual storytelling with genre-blending elements and kinetic editing",
+      custom: request.customDirectorDescription || "Create a unique cinematic vision with distinctive visual style, pacing, and narrative techniques"
     };
 
     const formatNotes: Record<string, string> = {

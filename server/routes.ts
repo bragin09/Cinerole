@@ -93,7 +93,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/movies/custom", async (req, res) => {
     try {
-      const { title, directorStyle, storyFormat, immersionLevel, characterFocus, playerRole, timelineOption, specificTimeline } = req.body;
+      const { title, directorStyle, customDirectorDescription, storyFormat, immersionLevel, characterFocus, playerRole, timelineOption, specificTimeline } = req.body;
       if (!title) {
         return res.status(400).json({ error: "Movie title is required" });
       }
@@ -107,7 +107,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         characterFocus || "",
         playerRole || "",
         timelineOption || "beginning",
-        specificTimeline || ""
+        specificTimeline || "",
+        customDirectorDescription
       );
       
       // Generate AI-powered movie poster matching director style and story
@@ -133,6 +134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         movieTitle: aiMovieData.title,
         genre: aiMovieData.genre,
         directorStyle: directorStyle || "nolan",
+        customDirectorDescription: customDirectorDescription,
         storyFormat: storyFormat || "original",
         immersionLevel: immersionLevel || "full",
         characterFocus: characterFocus || "",

@@ -132,6 +132,22 @@ export default function EnhancedNarrativeEngine() {
       },
       pacing: "explosive", 
       themes: ["friendship", "growth", "humor", "nostalgia"]
+    },
+    {
+      id: "custom",
+      name: "Custom Director",
+      description: "Define your own unique directorial vision and cinematic style",
+      cinematography: {
+        colorPalette: ["#000000", "#ffffff", "#b8860b", "#8b0000"],
+        lighting: "custom",
+        cameraMovement: "unique",
+        visualMetaphors: ["personal", "creative", "innovative", "artistic"],
+        framing: "custom",
+        pace: "variable",
+        subtext: "personal"
+      },
+      pacing: "variable",
+      themes: ["creativity", "vision", "innovation", "expression"]
     }
   ];
 
