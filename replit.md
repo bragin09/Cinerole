@@ -40,7 +40,7 @@ Enhanced vision: AAA-caliber cinematic narrative engine that creates living lege
     - **Atmospheric Immersion**: Dynamic elements like weather, sounds, temperature, lighting, mood.
     - **Cinematic Cuts**: Scene-ending quotes and transitions.
     - **Custom Choice Creation**: Players can create personalized story choices.
-    - **AI-Powered Story Generation**: Dynamic story continuation and scene generation.
+    - **CINEROLE AI Engine**: Revolutionary cinematic roleplay engine with extreme detail prompting. Transforms stories into ultra-immersive, camera-aware narrative simulations with film-quality language, pacing, and tone. Features detailed scene structure with filmic setup, character dialogue performance, environmental shifts, and cinematically embedded choices.
     - **VoiceScene System**: Cinematic character conversations with AI-generated dialogue and ElevenLabs voice synthesis. Includes character depth, memory simulation, and casual conversation enhancements.
     - **Mubert AI Soundtracks**: Credit-based AI music generation system that creates scene-specific cinematic soundtracks using Mubert API. Features immediate generation, scene caching, and integrated audio player.
     - **Timeline Selection**: For "Original Story" format, users can choose specific starting points.
