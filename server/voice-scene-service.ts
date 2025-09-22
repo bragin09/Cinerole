@@ -617,7 +617,7 @@ Respond in this exact JSON format:
       const response = await openai.chat.completions.create({
         model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
-        max_tokens: isRussian ? 400 : 200  // Russian text needs significantly more tokens
+        max_completion_tokens: isRussian ? 400 : 200  // Russian text needs significantly more tokens
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -782,7 +782,7 @@ OUTPUT: Natural conversation, NO character name prefixes, keep ${profile.name} p
       const response = await openai.chat.completions.create({
         model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
-        max_tokens: isRussian ? 300 : 150  // Russian text needs more tokens
+        max_completion_tokens: isRussian ? 300 : 150  // Russian text needs more tokens
       });
 
       const dialogue = response.choices[0]?.message?.content?.trim();

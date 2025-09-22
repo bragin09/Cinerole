@@ -83,13 +83,12 @@ Create 8-12 panels that capture the emotional journey and key moments of this st
 
     try {
       const response = await openai.chat.completions.create({
-        model: 'gpt-4o',
+        model: 'gpt-5', // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ],
-        temperature: 0.8,
-        max_tokens: 3000
+        max_completion_tokens: 3000
       });
 
       const content = response.choices[0]?.message?.content;

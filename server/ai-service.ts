@@ -137,7 +137,7 @@ The description should feel cinematic but hint at the living, breathing world pl
       const response = await openai.chat.completions.create({
         model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
-        max_tokens: 500
+        max_completion_tokens: 500
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -430,7 +430,7 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
       const response = await openai.chat.completions.create({
         model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
-        max_tokens: 2000
+        max_completion_tokens: 2000
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -798,7 +798,7 @@ Return JSON with this exact structure and FOUR choices:
       const response = await openai.chat.completions.create({
         model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
-        max_tokens: 2000
+        max_completion_tokens: 2000
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -893,7 +893,7 @@ Write with literary authority. Trust silence and subtext.`;
         model: "gpt-4",
         messages: [{ role: "user", content: prompt }],
         temperature: 0.8,
-        max_tokens: 800
+        max_completion_tokens: 800
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -951,7 +951,7 @@ Write dialogue that emerges from character truth and emotional authenticity. Inc
       const response = await openai.chat.completions.create({
         model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
-        max_tokens: 400
+        max_completion_tokens: 400
       });
 
       return response.choices[0]?.message?.content?.trim() || "The character remains silent, lost in thought.";
@@ -988,7 +988,7 @@ Return only your analysis, no formatting or system references.`;
       const response = await openai.chat.completions.create({
         model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
         messages: [{ role: "user", content: prompt }],
-        max_tokens: 400
+        max_completion_tokens: 400
       });
 
       return response.choices[0]?.message?.content?.trim() || "Your path remains shrouded in mystery.";
