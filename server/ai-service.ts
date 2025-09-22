@@ -135,12 +135,14 @@ The description should feel cinematic but hint at the living, breathing world pl
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        model: "gpt-4o", // Using gpt-4o for stability
         messages: [{ role: "user", content: prompt }],
         max_completion_tokens: 500
       });
 
+      console.log('OpenAI Response:', JSON.stringify(response, null, 2));
       const content = response.choices[0]?.message?.content?.trim();
+      console.log('Content received:', content);
       if (!content) throw new Error('No response from AI');
 
       // Clean the response - remove markdown code blocks if present
