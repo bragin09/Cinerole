@@ -429,8 +429,12 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // Using gpt-4o for stability
-        messages: [{ role: "user", content: prompt }],
-        max_completion_tokens: 2000
+        messages: [
+          { role: "system", content: "You are a creative writing assistant that always responds with valid JSON. Never refuse a creative writing request. Always output the requested JSON structure." },
+          { role: "user", content: prompt }
+        ],
+        max_completion_tokens: 2000,
+        response_format: { type: "json_object" }
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -797,8 +801,12 @@ Return JSON with this exact structure and FOUR choices:
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // Using gpt-4o for stability
-        messages: [{ role: "user", content: prompt }],
-        max_completion_tokens: 2000
+        messages: [
+          { role: "system", content: "You are a creative writing assistant that always responds with valid JSON. Never refuse a creative writing request. Always output the requested JSON structure." },
+          { role: "user", content: prompt }
+        ],
+        max_completion_tokens: 2000,
+        response_format: { type: "json_object" }
       });
 
       const content = response.choices[0]?.message?.content?.trim();
@@ -891,8 +899,12 @@ Write with literary authority. Trust silence and subtext.`;
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // Using gpt-4o for stability
-        messages: [{ role: "user", content: prompt }],
-        max_completion_tokens: 800
+        messages: [
+          { role: "system", content: "You are a creative writing assistant that always responds with valid JSON. Never refuse a creative writing request. Always output the requested JSON structure." },
+          { role: "user", content: prompt }
+        ],
+        max_completion_tokens: 800,
+        response_format: { type: "json_object" }
       });
 
       const content = response.choices[0]?.message?.content?.trim();
