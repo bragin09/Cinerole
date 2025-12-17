@@ -140,9 +140,7 @@ The description should feel cinematic but hint at the living, breathing world pl
         max_completion_tokens: 500
       });
 
-      console.log('OpenAI Response:', JSON.stringify(response, null, 2));
       const content = response.choices[0]?.message?.content?.trim();
-      console.log('Content received:', content);
       if (!content) throw new Error('No response from AI');
 
       // Clean the response - remove markdown code blocks if present
