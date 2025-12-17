@@ -428,7 +428,7 @@ Layer the three modes seamlessly. Write with literary authority, cinematic prese
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        model: "gpt-4o", // Using gpt-4o for stability
         messages: [{ role: "user", content: prompt }],
         max_completion_tokens: 2000
       });
@@ -796,7 +796,7 @@ Return JSON with this exact structure and FOUR choices:
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        model: "gpt-4o", // Using gpt-4o for stability
         messages: [{ role: "user", content: prompt }],
         max_completion_tokens: 2000
       });
@@ -890,9 +890,8 @@ Write with literary authority. Trust silence and subtext.`;
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-4o", // Using gpt-4o for stability
         messages: [{ role: "user", content: prompt }],
-        temperature: 0.8,
         max_completion_tokens: 800
       });
 
@@ -949,7 +948,7 @@ Write dialogue that emerges from character truth and emotional authenticity. Inc
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        model: "gpt-4o", // Using gpt-4o for stability
         messages: [{ role: "user", content: prompt }],
         max_completion_tokens: 400
       });
@@ -986,7 +985,7 @@ Return only your analysis, no formatting or system references.`;
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        model: "gpt-4o", // Using gpt-4o for stability
         messages: [{ role: "user", content: prompt }],
         max_completion_tokens: 400
       });
